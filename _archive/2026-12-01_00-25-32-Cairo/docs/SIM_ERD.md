@@ -3,7 +3,7 @@
 Status: Logical ERD baseline; migration and requirements reconciliation pending.
 
 ## Scope
-31 business tables, 8 business modules. No additional Admin Dashboard or Redis session tables. The diagram shows key columns and physical relationships, not every non-key attribute. Existing module database designs remain the column-level reference. PRDs are unchanged.
+31 business tables, 8 business modules. No additional Admin Dashboard or Redis session tables. The diagram shows key columns and physical relationships, not every non-key attribute. Existing module database designs remain the column-level reference. Security amendments are reflected in the companion Identity database design.
 
 ## Ownership
 
@@ -44,11 +44,13 @@ erDiagram
     }
     users {
         bigint id PK
+        bigint auth_version
         bigint academic_level_id FK
         bigint group_id FK
     }
     otp_verifications {
         bigint id PK
+        enum purpose
         bigint user_id FK
     }
     ban_records {
@@ -59,6 +61,7 @@ erDiagram
     }
     courses {
         bigint id PK
+        enum course_type
     }
     lectures {
         bigint id PK
@@ -305,3 +308,5 @@ One valid topological order; within a layer tables have no dependency on one ano
 
 ## Sources
 The eight module Database Design documents and SIM_Database_Review.md. Full attribute definitions and business constraints remain in those documents.
+
+Security revision: users.auth_version and expanded OTP purposes; no additional tables or foreign keys.

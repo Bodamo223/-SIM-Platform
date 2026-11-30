@@ -1,0 +1,41 @@
+{
+  "title": "Stack",
+  "overview": [
+    {
+      "type": "paragraph",
+      "origin": "source",
+      "source_pages": [
+        1
+      ],
+      "text": "الـ Stack يتبع مبدأ LIFO."
+    }
+  ],
+  "learning_objectives": [],
+  "prerequisites": [],
+  "topics": [
+    {
+      "id": "topic-1",
+      "title": "Stack",
+      "source_pages": [
+        1
+      ],
+      "blocks": [
+        {
+          "type": "definition",
+          "origin": "source",
+          "source_pages": [
+            1
+          ],
+          "term": "LIFO",
+          "description": "آخر عنصر يدخل هو أول عنصر يخرج."
+        }
+      ]
+    }
+  ],
+  "glossary": [],
+  "revision": [],
+  "source_references": [
+    1
+  ],
+  "limitations": []
+}

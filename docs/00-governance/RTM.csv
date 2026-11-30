@@ -1,0 +1,26 @@
+﻿Requirement ID,Module,Capability,Data,API family (not exact route list),Planned acceptance tests,Status
+IAM-01,Identity_and_Access,Registration and email verification,users; otp_verifications,POST /auth/register; /auth/otp/*,"Registration, duplicate identity, OTP expiry",Planned; not executed
+IAM-02,Identity_and_Access,Student ID login and privileged OTP,users; Redis sessions,POST /auth/login; /auth/otp/verify,"Role login, challenge bypass",Planned; not executed
+IAM-03,Identity_and_Access,Password/email/phone/profile changes and recovery,users; otp_verifications,/profile; /auth/reset-password,"Proof binding, uniqueness, session revocation",Planned; not executed
+IAM-04,Identity_and_Access,"Student administration, ban/unban, hard delete",users; ban_records,/admin/students/*; /admin/ban-history,"Ban persistence, deletion rollback",Planned; not executed
+IAM-05,Identity_and_Access,Owner roles and academic lookups,users; academic_levels; groups,/owner/users/*; /academic-levels; /groups,"Owner-only role transitions, FK restrict",Planned; not executed
+IAM-06,Identity_and_Access,Presence and logout,users; Redis,/auth/logout; /auth/me,"Multi-device presence, global revocation",Planned; not executed
+SCH-01,Schedule_Builder,Catalog and confirmed selections 13–21h,student_schedules; schedule_selections; course_schedule_options,GET /courses/catalog; POST /schedule/confirm,"Boundaries, zero-credit, conflicts, reconfirm",Planned; not executed
+SCH-02,Schedule_Builder,Weekly schedule and histories,schedule_confirmation_history; schedule_modification_history,GET /schedule; /schedule/weekly,"Persistence, incomplete state, exception display",Planned; not executed
+SCH-03,Schedule_Builder,Owner semester lifecycle,semesters; term tables,/owner/semesters/*,"Step-up, reset rollback, stale jobs",Planned; not executed
+CRS-01,Courses,Course catalog and admin maintenance,courses,/courses; /admin/courses,"Category, access, no deletion",Planned; not executed
+CRS-02,Courses,Lecture and section files,lectures; sections; educational_files,/admin/courses/*; /courses/*/file/*,"Upload, download auth, delete cleanup",Planned; not executed
+CRS-03,Courses,AI summaries,ai_summaries; educational_files,/courses/*/summary; /admin/courses/*/summary/retry; /withdraw,"Schema, quota, stale claims, recovery, withdrawal",Planned; not executed
+CRS-04,Courses,Options and one-time changes,course_schedule_options; one_time_schedule_changes,/admin/courses/*/schedule-options/*,"Overlap, revoke, notifications",Planned; not executed
+CRS-05,Courses,Content analytics,content_views,/courses/*/views; /admin/courses/*/analytics,"Counts, dedup, authorization",Planned; not executed
+ASN-01,Assignments,CRUD and deadline tracking,assignments; assignment_submission_statuses,/assignments; /admin/assignments,"Deadline transitions, access",Planned; not executed
+ASN-02,Assignments,Student confirmation and statistics,assignment_submission_statuses,/assignments/*/submission-status; /assignments/statistics,"Confirm/revert, expiry, statistics",Planned; not executed
+EXM-01,Exams,"Exam management, conflicts, visibility",exams,/exams; /admin/exams,"Types, expiry, shared-student conflicts",Planned; not executed
+PRJ-01,Projects_and_Teams,Projects and team formation,projects; teams; team_members,/projects; /projects/*/teams,"Capacity, one team, leadership",Planned; not executed
+PRJ-02,Projects_and_Teams,Invitations and join requests,team_invitations; team_join_requests,/projects/*/invitations; /projects/*/teams/*/join-requests,"Race acceptance, permissions",Planned; not executed
+PRJ-03,Projects_and_Teams,Leave/remove/reassign and admin monitoring,teams; team_members,/projects/*/teams/*; /admin/projects/*,"Leader transfer, cleanup, audit gate",Planned; not executed
+NTF-01,Notifications,"Notifications, read/delete and counters",notifications; notification_recipients,/notifications; /notifications/counters,"Audience, unread, 30-day retention",Planned; not executed
+NTF-02,Notifications,Push and preferences,notification_preferences; push_subscriptions,/notifications/preferences; /notifications/push-subscriptions,"Disable, logout, invalid subscription",Planned; not executed
+NTF-03,Notifications,Manual announcements,notifications; notification_recipients,/admin/notifications,"Audience, audit, unauthorized mutation",Planned; not executed
+AUD-01,Audit_Log,Administrative history and retention,audit_logs,/admin/audit-logs,"Snapshots, rollback, secret exclusion",Planned; not executed
+DSH-01,Admin_Dashboard,"Aggregates, search, attention, upcoming, activity",Read-only module queries,/admin/dashboard/*,"Role gate, accurate counts, no unsupported fields",Planned; not executed

@@ -1,0 +1,203 @@
+erDiagram
+    academic_levels {
+        bigint id PK
+    }
+    groups {
+        bigint id PK
+    }
+    users {
+        bigint id PK
+        bigint auth_version
+        bigint academic_level_id FK
+        bigint group_id FK
+    }
+    otp_verifications {
+        bigint id PK
+        enum purpose
+        bigint user_id FK
+    }
+    ban_records {
+        bigint id PK
+        bigint user_id FK
+        bigint banned_by FK
+        bigint unbanned_by FK
+    }
+    courses {
+        bigint id PK
+        enum course_type
+    }
+    lectures {
+        bigint id PK
+        bigint course_id FK
+    }
+    sections {
+        bigint id PK
+        bigint course_id FK
+    }
+    educational_files {
+        bigint version
+        bigint id PK
+        bigint lecture_id FK
+        bigint section_id FK
+    }
+    ai_summaries {
+        string status
+        string file_path
+        bigint source_file_id
+        bigint source_version
+        string generation_token
+        string model_name
+        string schema_version
+        string prompt_version
+        int attempt_count
+        datetime next_attempt_at
+        datetime processing_started_at
+        datetime generated_at
+        string last_error_code
+        datetime last_manual_retry_at
+        bigint id PK
+        bigint lecture_id FK
+        bigint section_id FK
+    }
+    content_views {
+        bigint id PK
+        bigint lecture_id FK
+        bigint section_id FK
+        bigint user_id FK
+    }
+    course_schedule_options {
+        bigint id PK
+        bigint course_id FK
+    }
+    one_time_schedule_changes {
+        bigint id PK
+        bigint schedule_option_id FK
+    }
+    semesters {
+        bigint id PK
+        tinyint number
+        datetime started_at
+        datetime ended_at
+    }
+    student_schedules {
+        bigint id PK
+        bigint user_id FK
+    }
+    schedule_selections {
+        bigint id PK
+        bigint schedule_id FK
+        bigint course_id FK
+        bigint lecture_option_id FK
+        bigint section_option_id FK
+    }
+    schedule_confirmation_history {
+        bigint id PK
+        bigint schedule_id FK
+    }
+    schedule_modification_history {
+        bigint id PK
+        bigint schedule_id FK
+    }
+    assignments {
+        bigint id PK
+        bigint course_id FK
+    }
+    assignment_submission_statuses {
+        bigint id PK
+        bigint assignment_id FK
+        bigint user_id FK
+    }
+    exams {
+        bigint id PK
+        bigint course_id FK
+    }
+    projects {
+        bigint id PK
+        bigint course_id FK
+    }
+    teams {
+        bigint id PK
+        bigint project_id FK
+        bigint leader_id FK
+    }
+    team_members {
+        bigint id PK
+        bigint project_id FK
+        bigint team_id FK
+        bigint user_id FK
+    }
+    team_invitations {
+        bigint id PK
+        bigint team_id FK
+        bigint user_id FK
+    }
+    team_join_requests {
+        bigint id PK
+        bigint team_id FK
+        bigint user_id FK
+    }
+    notifications {
+        bigint id PK
+        bigint created_by FK
+    }
+    notification_recipients {
+        bigint id PK
+        bigint notification_id FK
+        bigint user_id FK
+    }
+    notification_preferences {
+        bigint id PK
+        bigint user_id FK
+    }
+    push_subscriptions {
+        bigint id PK
+        bigint user_id FK
+    }
+    audit_logs {
+        bigint id PK
+        bigint actor_id FK
+    }
+    academic_levels o|--o{ users : "academic_level_id"
+    groups o|--o{ users : "group_id"
+    users o|--o{ otp_verifications : "user_id"
+    users o|--o{ ban_records : "user_id"
+    users o|--o{ ban_records : "banned_by"
+    users o|--o{ ban_records : "unbanned_by"
+    courses ||--o{ lectures : "course_id"
+    courses ||--o{ sections : "course_id"
+    courses ||--o{ course_schedule_options : "course_id"
+    courses ||--o{ assignments : "course_id"
+    courses ||--o{ exams : "course_id"
+    lectures o|--o| educational_files : "lecture_id"
+    sections o|--o| educational_files : "section_id"
+    lectures o|--o| ai_summaries : "lecture_id"
+    sections o|--o| ai_summaries : "section_id"
+    lectures o|--o{ content_views : "lecture_id"
+    sections o|--o{ content_views : "section_id"
+    users ||--o{ content_views : "user_id"
+    course_schedule_options ||--o{ one_time_schedule_changes : "schedule_option_id"
+    users ||--o| student_schedules : "user_id"
+    student_schedules ||--o{ schedule_selections : "schedule_id"
+    courses ||--o{ schedule_selections : "course_id"
+    course_schedule_options o|--o{ schedule_selections : "lecture_option_id"
+    course_schedule_options o|--o{ schedule_selections : "section_option_id"
+    student_schedules ||--o{ schedule_confirmation_history : "schedule_id"
+    student_schedules ||--o{ schedule_modification_history : "schedule_id"
+    assignments ||--o{ assignment_submission_statuses : "assignment_id"
+    users ||--o{ assignment_submission_statuses : "user_id"
+    courses ||--o| projects : "course_id"
+    projects ||--o{ teams : "project_id"
+    users ||--o{ teams : "leader_id"
+    projects ||--o{ team_members : "project_id"
+    teams ||--o{ team_members : "team_id, project_id"
+    users ||--o{ team_members : "user_id"
+    teams ||--o{ team_invitations : "team_id"
+    users ||--o{ team_invitations : "user_id"
+    teams ||--o{ team_join_requests : "team_id"
+    users ||--o{ team_join_requests : "user_id"
+    users o|--o{ notifications : "created_by"
+    notifications ||--o{ notification_recipients : "notification_id"
+    users ||--o{ notification_recipients : "user_id"
+    users ||--o| notification_preferences : "user_id"
+    users ||--o{ push_subscriptions : "user_id"
+    users o|--o{ audit_logs : "actor_id"

@@ -46,7 +46,7 @@ Students can select courses across academic levels, including courses carried ov
 
 ### 3.3 Course Information
 
-Each course displays its name, unique course code and credit hours. Credit hours are nonnegative integers; zero-credit courses are permitted.
+Each course displays its name, unique course code, credit hours and course type (specialization, faculty or university). Credit hours are nonnegative integers; zero-credit courses are permitted.
 
 ## 4. Credit-Hour Rules
 
@@ -270,3 +270,6 @@ These review items do not introduce new approved product requirements.
 ---
 
 **End of PRD**
+
+## Security amendment
+Owner semester reset/end requires registered-email OTP verification bound to the exact semester and operation before destructive execution. Existing term lifecycle and reset scope are otherwise unchanged.
