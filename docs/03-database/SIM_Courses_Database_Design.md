@@ -20,7 +20,7 @@ All unspecified columns NOT NULL. course_type is required, with no default; exis
 Courses 1:M lectures and sections. Each lecture/section 1:0..1 educational file and AI summary, 1:M content views. Users 1:M content views.
 
 ## Content and Analytics
-Store final PDF files and Gemini JSON summaries in File Storage; DB stores paths and metadata. Generate summary on upload and regenerate on replacement. Each successful PDF viewer load counts one immutable view, including Admin and Owner. Failed loads and direct downloads do not count. No updated_at on views. Total Views COUNT(*), Unique Viewers COUNT(DISTINCT user_id), Views Per User grouped by user_id, Last Viewed At MAX(created_at). Course-level unique viewers deduplicate across lectures and sections.
+Store final PDF files and Gemini JSON summaries in File Storage; DB stores paths and metadata. Generate summary on upload and regenerate on replacement. Record successful display reports as immutable view events. Deduplicate student events within 30 minutes per student and content. Preserve approved Admin and Owner view accounting. Failed loads and direct downloads do not count. No updated_at on views. Total Views COUNT(*), Unique Viewers COUNT(DISTINCT user_id), Views Per User grouped by user_id, Last Viewed At MAX(created_at). Course-level unique viewers deduplicate across lectures and sections.
 
 ## Deletion
 Course deletion/deactivation prohibited. Lecture/section hard deletion cascades metadata, summaries and views. Independent file deletion removes summary metadata and file metadata in one transaction; physical files cleaned after commit. Physical storage cleanup is performed by application after commit. Identity & Access calls Courses to remove user views within coordinated account-deletion transaction before deleting user. Term reset retains course definitions and removes term content and analytics.
@@ -29,7 +29,7 @@ Course deletion/deactivation prohibited. Lecture/section hard deletion cascades 
 User Schedule owns enrollments. Courses accesses selections through service interfaces. Audit Log owns administrative records; Courses emits events. File Storage owns physical operations. Weekly schedule options and one-time changes are owned by Courses but documented separately in Schedule Builder design.
 
 ## Future Feature
-Student PDF summaries are outside current design; student_summaries is a proposed future table.
+The approved shared AI summary uses ai_summaries. No separate student-summaries table is authorized.
 
 ## Standards
 MySQL InnoDB, utf8mb4_unicode_ci, snake_case, Laravel migrations, UTC timestamps, transactions, NOT NULL by default, no redundant indexes, ON UPDATE RESTRICT.
@@ -53,3 +53,7 @@ MySQL InnoDB, utf8mb4_unicode_ci, snake_case, Laravel migrations, UTC timestamps
 | last_manual_retry_at | DATETIME NULL |
 
 CHECK version > 0 and source_version > 0; CHECK attempt_count <= 3; CHECK ready iff file_path and generated_at are non-NULL (clear both on invalidation); CHECK deferred implies next_attempt_at non-NULL; processing requires processing_started_at. INDEX(status,next_attempt_at), INDEX(status,processing_started_at). Keep existing XOR parent and unique parent keys. Source identity is not an additional FK; source ID/version, parent, term and generation token are checked under the same lock protocol for claims and publication. New upload starts version 1 with new auto-increment ID. No new table or relationship. Manual retry changes token, resets attempt_count, updates last_manual_retry_at atomically; compare Pacific local day under row lock. Reserve attempt before outbound send, never refund ambiguous failure. Quota reservations are atomic Redis state with fail-closed recovery. Persist pending row with PDF metadata; reconcile lost jobs. For preexisting summaries, do not fabricate provenance: migrate by withdrawing/recreating eligible summaries, or validate and explicitly backfill trusted metadata before enforcing constraints. No migrations executed.
+
+## Implementation planning alignment — 2026-12-02
+
+D03 removes course prerequisites entirely. D11 allows one active exception per original option/date and requires revocation before replacement. Temporary conflicts notify without changing selections or completeness. D13 records successful PDF display reported by the frontend and suppresses duplicate student/content events within 30 minutes. D15 publishes only after successful validation, conversion, compression and storage. AI pending or failure does not gate PDF delivery. Apply D05 and D22 to manual summary actions and verify D17/D18/D20 before activation.

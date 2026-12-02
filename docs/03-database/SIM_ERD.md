@@ -3,7 +3,7 @@
 Status: Logical ERD baseline; migration and requirements reconciliation pending.
 
 ## Scope
-31 business tables, 8 business modules. No additional Admin Dashboard or Redis session tables. The diagram shows key columns and physical relationships, not every non-key attribute. Existing module database designs remain the column-level reference. Security amendments are reflected in the companion Identity database design.
+31 business tables, nine business modules. No additional Admin Dashboard or Redis session tables. The diagram shows key columns and physical relationships, not every non-key attribute. Existing module database designs remain the column-level reference. Security amendments are reflected in the companion Identity database design.
 
 ## Ownership
 
@@ -13,8 +13,11 @@ Status: Logical ERD baseline; migration and requirements reconciliation pending.
 ### Courses
 `courses`, `lectures`, `sections`, `educational_files`, `ai_summaries`, `content_views`, `course_schedule_options`, `one_time_schedule_changes`
 
-### Schedule Builder / Lifecycle
-`semesters`, `student_schedules`, `schedule_selections`, `schedule_confirmation_history`, `schedule_modification_history`
+### SemesterManagement
+Owns `semesters` and retains completed IDs, numbers and dates permanently.
+
+### User Schedule
+`student_schedules`, `schedule_selections`, `schedule_confirmation_history`, `schedule_modification_history`
 
 ### Assignments
 `assignments`, `assignment_submission_statuses`
@@ -31,7 +34,7 @@ Status: Logical ERD baseline; migration and requirements reconciliation pending.
 ### Audit Log
 `audit_logs`
 
-Semester lifecycle ownership is not finalized; the grouping is for documentation. Courses owns both schedule options and exceptions.
+SemesterManagement owns the lifecycle. Courses owns weekly options and exceptions.
 
 ## Logical ERD
 ```mermaid
@@ -291,15 +294,8 @@ All foreign keys use ON UPDATE RESTRICT. Parent optionality refers to the child 
 | `audit_logs` | `actor_id` | `users` | `id` | SET NULL | Yes | 0..N |
 
 ## Migration order
-One valid topological order; within a layer tables have no dependency on one another. Roll back in reverse order. Create supporting parent unique keys before dependent composite FKs.
 
-1. `academic_levels`, `groups`, `courses`, `semesters`
-
-2. `users`, `lectures`, `sections`, `course_schedule_options`, `assignments`, `exams`, `projects`
-
-3. `otp_verifications`, `ban_records`, `educational_files`, `ai_summaries`, `content_views`, `one_time_schedule_changes`, `student_schedules`, `assignment_submission_statuses`, `teams`, `notifications`, `notification_preferences`, `push_subscriptions`, `audit_logs`
-
-4. `schedule_selections`, `schedule_confirmation_history`, `schedule_modification_history`, `team_members`, `team_invitations`, `team_join_requests`, `notification_recipients`
+Use the approved linear sequence in [Migration Plan](../08-implementation-planning/SIM_Migration_Plan.md). Roll back in reverse order and create the composite team parent key before the dependent foreign key.
 
 ## Constraints not expressed by cardinality
 - All PKs BIGINT UNSIGNED AUTO_INCREMENT. Matching unsigned FK types.
@@ -317,7 +313,7 @@ One valid topological order; within a layer tables have no dependency on one ano
 ## Implementation limits and decisions
 - The migration ordering and diagram grouping are engineering decisions; no PRD changes.
 - Single Owner and single active semester require concurrency-safe enforcement; no new physical constraints are silently introduced.
-- Exact lock ordering, semester history retention, exception overlap policy, audit scope reconciliation and conflicting source versions remain open.
+- Exact lock ordering, operation-specific locking and other details listed in the Open Decisions Register remain open.
 - The diagram reflects the reviewed design documents and the composite FK correction from SIM_Database_Review.md. It does not certify migration execution or resolve contradictory PRDs.
 - Validate MySQL CHECK/FK compatibility, cascade paths, rollback and runtime integrity with integration tests.
 
@@ -329,3 +325,7 @@ Security revision: users.auth_version and expanded OTP purposes; no additional t
 
 ## AI lifecycle revision 0.2
 No new tables or FKs; source_file_id is a checked identity snapshot, not an FK. Existing XOR/unique relationships remain. See Courses DB design for nullability, constraints and indexes.
+
+## Implementation planning alignment — 2026-12-02
+
+D01–D03 and D21 preserve all 31 tables and existing relationships. The semester owner is SemesterManagement. The [migration plan](../08-implementation-planning/SIM_Migration_Plan.md) records the approved linear creation order and verifies all static parents. MySQL execution and rollback remain a verification gate.

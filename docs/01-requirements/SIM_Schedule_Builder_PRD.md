@@ -42,7 +42,7 @@ Regular options run from Saturday through Thursday. Friday is excluded from regu
 
 ### 3.2 Course Selection
 
-Students can select courses across academic levels, including courses carried over from previous levels. Prerequisites are displayed for information only and do not prevent selection.
+Students can select courses across academic levels, including courses carried over from previous levels. Students choose college-registered courses. Course prerequisites have been removed (D03).
 
 ### 3.3 Course Information
 
@@ -204,7 +204,7 @@ Notifications Module owns notification creation, recipient handling and delivery
 - Multiple saved schedules or server-side draft schedules.
 - Schedule export as PDF or image, or printing functionality.
 - Capacity management for regular schedule options.
-- Prerequisite enforcement.
+- Course prerequisite storage, display and enforcement (removed under D03).
 - Exams and quizzes within the weekly timetable.
 
 ## 15. Data Requirements and Ownership
@@ -218,7 +218,7 @@ Notifications Module owns notification creation, recipient handling and delivery
 | Schedule selection (`schedule_selections`) | User Schedule |
 | Confirmation history (`schedule_confirmation_history`) | User Schedule |
 | Modification history (`schedule_modification_history`) | User Schedule |
-| Semester (`semesters`) | Lifecycle ownership to be confirmed |
+| Semester (`semesters`) | SemesterManagement |
 
 Identity & Access owns users. Each selection belongs to one schedule and one course and references the chosen lecture and section options. A course cannot appear twice in the same schedule. Invalidated option references may be null until corrected.
 
@@ -250,7 +250,7 @@ The platform supports two terms only, with no summer term. Owner manually starts
 
 At term end, the platform coordinates removal of term-specific operational data across owning modules, including student schedules, selections, both histories, regular schedule options and one-time changes. Students rebuild their schedules in the next term. User accounts remain.
 
-Only current-term operational data is retained; the approved operational schema does not include semester_id columns. The exact reset boundary for stable course definitions, identity lookup data and Audit Log records must be reconciled with the later broad reset instruction before destructive implementation. Retention of ended semester records and ownership of the semester lifecycle remain open.
+Only current-term academic data is retained. SemesterManagement owns permanent semester records and coordinates cleanup under BASELINE_RULES. Operational tables have no semester_id FKs.
 
 ## 18. Engineering Considerations and Remaining Review Items
 
@@ -261,9 +261,9 @@ Only current-term operational data is retained; the approved operational schema 
 - Preserve applicable administrative audit records through Audit Log rather than duplicating actor data in exception records.
 - Store DATETIME values in UTC and display them in Africa/Cairo; weekly TIME and occurrence DATE represent local academic timetable values, subject to implementation confirmation.
 - Define concurrency control, event delivery and history JSON payload details during implementation design.
-- Confirm handling of multiple active exceptions for the same occurrence; no new uniqueness rule is assumed.
+- Only one active exception may exist per original option/date. Revoke before replacing.
 - The approved cascade deletion of regular options also removes their exception records. Retention after parent-option deletion is not guaranteed; revocation alone preserves the record.
-- Reconcile the precise term-reset boundary and semester ownership before implementation, as documented in the companion database design.
+- Verify the reset boundary, fencing and retention of completed semester rows.
 
 These review items do not introduce new approved product requirements.
 
@@ -272,4 +272,4 @@ These review items do not introduce new approved product requirements.
 **End of PRD**
 
 ## Security amendment
-Owner semester reset/end requires registered-email OTP verification bound to the exact semester and operation before destructive execution. Existing term lifecycle and reset scope are otherwise unchanged.
+Owner semester start and reset/end each require registered-email OTP verification bound to the exact semester and operation before destructive execution. Existing term lifecycle and reset scope are otherwise unchanged.

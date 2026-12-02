@@ -1,5 +1,7 @@
 # SIM — Security alignment review
 
+> Historical review. For current decisions and blockers, use [Baseline Rules](../00-governance/BASELINE_RULES.md), [ADR Register](../00-governance/ADR_REGISTER.md) and [Open Decisions](../00-governance/OPEN_DECISIONS.md).
+
 Status: updated design documents; static verification only.
 
 - 129 route table entries, 129 unique normalized method/path templates; 0 duplicates.

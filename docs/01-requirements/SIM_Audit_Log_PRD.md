@@ -9,14 +9,14 @@ Provide Admin and Owner with a shared history of successful administrative mutat
 | Module | Operations |
 |---|---|
 | Identity & Access | Administrative account creation, update, deletion, ban, unban, promotion, demotion; academic level and group creation, update and deletion |
-| Courses | Course creation and update; lecture, section and educational file creation, update/replacement and deletion; schedule option and one-time change management |
-| Schedule Builder | Semester start and end; administrative schedule-related mutations not already recorded by Courses |
+| Courses | Course creation and update; lecture, section and educational file creation, update/replacement and deletion; schedule option and one-time change management; manual AI summary retry and withdrawal |
+| SemesterManagement | Semester start and end/reset |
 | Assignments | Create, update, delete |
 | Exams | Create, update, delete |
 | Projects & Teams | Project create, update, delete; administrative leader changes |
 | Notifications | Manual send and administrative deletion |
 
-Record each operation once in its owning module. Do not introduce new administrative permissions. Projects & Teams and other previously unspecified audit coverage are decisions made under the Owner's delegation and must be reflected in the respective PRDs during integration review. Automated cleanup and student actions are excluded.
+Record each operation once in its owning module. Do not introduce new administrative permissions. D04 and D05 define the approved Projects and AI audit scopes. Automated cleanup and student actions are excluded.
 
 ## Record contents
 Actor ID, name, Student ID and role snapshots; module, action, entity type and ID, optional entity name snapshot, old/new values, UTC timestamp. Preserve history after actor or entity deletion. Never record passwords, OTPs, session tokens, push credentials or other secrets. Use allowlisted fields; record only relevant values.
@@ -40,3 +40,7 @@ Write audit records in the same MySQL transaction as the successful mutation. Ro
 
 ## Remaining implementation review
 Confirm module ownership and event mappings against all module PRDs, including Projects & Teams; define exact snapshot allowlists, pagination size, cleanup batch size and authorization tests. No migrations or runtime tests have been executed.
+
+## Implementation planning alignment — 2026-12-02
+
+D04 records only successful administrative project create, update, delete and leader changes. D05 uses update on ai_summary with safe before/after status and actor information for manual retry and withdrawal. Exclude automated AI and student team activity. Apply explicit allowlists and atomic audit writes. Preserve 365-day audit retention. D16 proposes 14 days for separate operational logs.

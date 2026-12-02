@@ -99,6 +99,10 @@ Students may access exams only for courses in their confirmed schedules, includi
 - Exact concurrency-safe locking and coordination with schedule updates.
 - Consistent timezone convention for separate exam date/time fields.
 - Notification delivery and audit retention follow their owning modules.
-- Exact expiry boundary and notification recipients when an exam changes course require implementation clarification.
+- Verify the D09 expiry boundary and privacy of previous-only, new-course and overlapping recipients.
 
 No additional tables or functional requirements are approved by this document.
+
+## Implementation planning alignment — 2026-12-02
+
+An exam expires exactly at its end time. Hide expired exams from student listings and detail responses while retaining admin access until reset. On a course change, notify previous-only students of the change using a projection that excludes unauthorized details, notify the new course and send a single appropriate notification to students in both audiences. Recheck authorization at delivery (D09).

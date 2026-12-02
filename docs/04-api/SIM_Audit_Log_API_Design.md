@@ -23,7 +23,7 @@ AuditRecord: id, actor_id (nullable), actor_name, actor_student_id (string), act
 
 ## 5. Business rules and integration
 
-Actor_id positive integer, filter does not require current user existence. Module allowlist identity_access,courses,schedule_builder,assignments,exams,projects_teams,notifications; action allowlist create,update,delete,ban,unban,promote,demote,send,start,end,revoke. Dates valid YYYY-MM-DD in Cairo; inclusive dates converted to UTC half-open interval, date_from <= date_to. Sort created_at DESC,id DESC. Example `GET /api/v1/admin/audit-logs?module=assignments&action=update&page=1`. Example response `{"data":{"id":1,"actor_id":4,"actor_name":"Admin","actor_student_id":"01234567890","actor_role":"admin","module":"assignments","action":"update","entity_type":"assignment","entity_id":7,"entity_name":"ERD","old_values":{"max_marks":10},"new_values":{"max_marks":20},"created_at":"2026-11-26T08:00:00Z"}}`. No write/delete/export endpoints. Internal AuditLogService saves required record in same transaction; explicit snapshot allowlists exclude credentials, OTP, sessions, push secrets. Retention 365 days; preserve history after actor/entity deletion and term reset. Admin Dashboard reads filtered projection, not separate log. Project audit scope remains unresolved between PRDs. Actor filtering by historical name/ID for deleted actors is not specified; no additional filter assumed.
+Actor_id positive integer, filter does not require current user existence. Module allowlist identity_access,courses,schedule_builder,assignments,exams,projects_teams,notifications; action allowlist create,update,delete,ban,unban,promote,demote,send,start,end,revoke. Dates valid YYYY-MM-DD in Cairo; inclusive dates converted to UTC half-open interval, date_from <= date_to. Sort created_at DESC,id DESC. Example `GET /api/v1/admin/audit-logs?module=assignments&action=update&page=1`. Example response `{"data":{"id":"1","actor_id":"4","actor_name":"Admin","actor_student_id":"<STUDENT_ID>","actor_role":"admin","module":"assignments","action":"update","entity_type":"assignment","entity_id":"7","entity_name":"ERD","old_values":{"max_marks":10},"new_values":{"max_marks":20},"created_at":"2026-11-26T08:00:00Z"}}`. No write/delete/export endpoints. Internal AuditLogService saves required record in same transaction; explicit snapshot allowlists exclude credentials, OTP, sessions, push secrets. Retention 365 days; preserve history after actor/entity deletion and term reset. Admin Dashboard reads filtered projection, not separate log. Project audit scope remains unresolved between PRDs. Actor filtering by historical name/ID for deleted actors is not specified; no additional filter assumed.
 
 ## 6. Verification checklist
 
@@ -32,3 +32,15 @@ Test admin/owner only, filters, snapshot correctness, null actor reference, roll
 ## 7. Implementation
 
 Register module routes centrally in routes/api.php under v1. Use owning module controllers, services, policies, requests and resources; no repository or DTO required by default. No runtime tests performed.
+
+## Implementation planning alignment — 2026-12-02
+
+D04 records only successful administrative project create, update, delete and leader changes. D05 uses update on ai_summary with safe before/after status and actor information for manual retry and withdrawal. Exclude automated AI and student team activity. Apply explicit allowlists and atomic audit writes. Preserve 365-day audit retention. D16 proposes 14 days for separate operational logs.
+
+## Implementation planning alignment — 2026-12-02
+
+D14 applies to all JSON response resources, nested projections and DB identifiers in allowlisted snapshots. Serialize them as decimal strings. Counts, grades, status values, OTP/proof tokens and academic Student IDs retain their contract types. Validate numeric path identifiers for unsigned BIGINT format and range without JavaScript number coercion. Confirm request-side compatibility and precision above 2^53−1 under FND-08 and FE-01. No route additions.
+
+## Implementation planning alignment — 2026-12-02
+
+The existing audit_logs.module enum includes schedule_builder and has no SemesterManagement value. D01 changes ownership, and D04/D05 do not change that enum. Before enabling lifecycle audit producers, agree whether existing start/end records use the legacy serialized token with a SemesterManagement UI label or whether to approve an enum/API change. Preserve historical filters and snapshots. See OD-09.

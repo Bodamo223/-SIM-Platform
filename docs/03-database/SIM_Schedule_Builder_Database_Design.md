@@ -7,7 +7,7 @@
 
 ## 1. Scope and ownership
 
-Schedule Builder (User Schedule) owns student schedules, selections and confirmation/modification history. Courses owns regular schedule options and one-time schedule changes. The semester table supports the Owner-controlled term lifecycle; its module ownership is not explicitly finalized in the available decisions.
+UserSchedule owns student schedules, selections and histories. Courses owns weekly options and one-time changes. SemesterManagement owns semesters and coordinates the lifecycle.
 
 Modules use service interfaces and domain events rather than directly accessing another module's internal tables. All seven tables reside in the same database.
 
@@ -252,7 +252,7 @@ The semesters table has no direct FK relationship to operational tables. users a
 ## 5. Business rules and persistence
 
 - Students manually select courses they registered for at college; no university database integration.
-- Students may select courses across academic levels. Prerequisites are informational only.
+- Students may select their registered courses across academic levels. Course prerequisites have been removed completely (D03).
 - Credit hours are integers; zero-credit courses are allowed.
 - Minimum confirmed total: 13; maximum: 21. Adding courses cannot exceed 21; dropping courses must respect the minimum rule.
 - One lecture option and one section option per selected course are required.
@@ -297,10 +297,10 @@ The semesters table has no direct FK relationship to operational tables. users a
 
 The seven table structures above consolidate the approved design. The following are explicitly not new approved decisions:
 
-- The exact semester lifecycle module owner and retention of ended semester records require confirmation.
+- Completed rows are retained permanently by SemesterManagement. Verify fencing despite the absence of operational semester FKs.
 - The earlier architecture retains stable course definitions and Audit Log records across terms, whereas later discussion described deleting everything except users. Confirm the precise reset boundary before implementing destructive operations; preserve referenced identity lookup records unless explicitly revised.
 - ON DELETE CASCADE on one_time_schedule_changes removes exception history if its parent option is deleted before term end. Revocation alone preserves the record. Full history retention after parent deletion is not guaranteed by the approved schema.
-- No uniqueness constraint for simultaneous active exceptions on the same occurrence has been approved; the handling of multiple active exceptions remains unspecified.
+- Only one active exception per original option/date. Revoke before replacing. Finalize concurrency enforcement against the existing schema before implementing.
 - The exact concurrency/locking strategy, event delivery implementation and JSON history payload schema remain implementation decisions.
 - Supporting FK indexes are documented as required by InnoDB, not as newly approved performance indexes.
 - Weekly local TIME and occurrence DATE interpretation is documented to distinguish them from UTC DATETIME storage; confirm this convention during implementation if needed.

@@ -1,5 +1,7 @@
 # SIM Platform — Comprehensive Database Review
 
+> Historical review. For current decisions and blockers, use [Baseline Rules](../00-governance/BASELINE_RULES.md), [ADR Register](../00-governance/ADR_REGISTER.md) and [Open Decisions](../00-governance/OPEN_DECISIONS.md).
+
 Date: 2026-11-25  
 Status: Logical design reviewed; requirements reconciliation and runtime verification pending  
 Architecture: Laravel modular monolith, MySQL/InnoDB, React, Redis

@@ -1,0 +1,51 @@
+{
+  "data": {
+    "lecture": { "id": 100, "title": "شجرة البحث الثنائية وتطبيقات التوازن (BST & AVL Trees)", "lecture_number": 4, "course": { "id": 7, "name": "هياكل البيانات والخوارزميات (CS204)" } },
+    "explanation": {
+      "status": "ready",
+      "sections": {
+        "introduction": {
+          "intro": "تُعد أشجار البحث الثنائية (Binary Search Trees - BST) إحدى الركائز الأساسية في علوم الحاسب لتخزين البيانات واسترجاعها بسرعة فائقة. في هذه المحاضرة، نستعرض الخصائص الهيكلية لشجرة BST، ونحلل أسباب تدهور أدائها إلى خطي عند إدخال بيانات مرتبة، ونتعرف على كيفية معالجة ذلك عبر شجرة AVL ذاتية التوازن من خلال عمليات التدوير الهندسي المنتظم.",
+          "objectives": [
+            "تحليل التعقيد الزمني لعمليات البحث والإدراج والحذف في الحالات المختلفة.",
+            "استيعاب خاصية الترتيب الصارمة لشجرة BST وتطبيقها على العمليات الأساسية.",
+            "إتقان حساب عامل التوازن (Balance Factor) وتطبيق الدورانات الأربعة لأشجار AVL.",
+            "فهم مشكلة الأشجار المنحرفة (Skewed) وكيف تؤدي إلى تعقيد `O(n)`."
+          ]
+        },
+        "main_explanation": {
+          "topics": [
+            {
+              "title": "مفهوم شجرة البحث الثنائية (BST Property)",
+              "blocks": [
+                {
+                  "type": "definition",
+                  "term": "خاصية شجرة البحث الثنائية (BST Invariant)",
+                  "text": "لكل عقدة `u` في الشجرة: قيم كافة العقد الموجودة في الشجرة الفرعية اليسرى أصغر من أو تساوي قيمة العقدة `val(u)`، وقيم كافة العقد في الشجرة الفرعية اليمنى أكبر منها قطعاً.",
+                  "slide": 2
+                }
+              ]
+            },
+            {
+              "title": "العمليات الأساسية ومصفوفة التعقيد الحسابي",
+              "blocks": [
+                { "type": "paragraph", "text": "يعتمد أداء شجرة البحث الثنائية بشكل مباشر على ارتفاع الشجرة (`h`). في الشجرة المتوازنة يكون الارتفاع O(log n)، بينما في الشجرة المنحرفة (Skewed Tree) يصل الارتفاع إلى O(n)." },
+                {
+                  "type": "table",
+                  "columns": ["Operation", "Average", "Worst (Skewed)"],
+                  "rows": [
+                    ["Search", { "text": "O(log n)", "tone": "info" }, { "text": "O(n)", "tone": "danger" }],
+                    ["Insert", { "text": "O(log n)", "tone": "info" }, { "text": "O(n)", "tone": "danger" }],
+                    ["Delete", { "text": "O(log n)", "tone": "info" }, { "text": "O(n)", "tone": "danger" }]
+                  ]
+                },
+                { "type": "callout", "variant": "warning", "title": "Notice", "text": "Degenerates to linked list on sorted input stream." }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "pdf": { "status": "ready", "file_name": "cs204-lecture-04.pdf", "page_count": 18, "url": "/api/lectures/100/pdf" }
+  }
+}

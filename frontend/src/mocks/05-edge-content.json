@@ -1,0 +1,74 @@
+{
+  "data": {
+    "lecture": {
+      "id": 105,
+      "title": "عنوان طويل جدًا للمحاضرة لاختبار الالتفاف في الهيدر على الموبايل: Advanced Concurrency Patterns, Distributed Locks and Eventual Consistency in Microservices",
+      "lecture_number": null,
+      "course": { "id": 40, "name": "Advanced Software Engineering Topics" }
+    },
+    "explanation": {
+      "status": "ready",
+      "sections": {
+        "introduction": {
+          "intro": "تسع نقاط في الأهداف لاختبار الـ grid لما العدد فردي. نص فيه **bold غير مغلق وكمان `code غير مغلق وكمان $math غير مغلق",
+          "objectives": ["هدف 1", "هدف 2", "هدف 3", "هدف 4", "هدف 5 أطول من الباقي بكتير عشان نشوف الكروت بتتعامل إزاي لما الأطوال تختلف جدًا", "هدف 6", "هدف 7", "هدف 8", "هدف 9"]
+        },
+        "main_explanation": {
+          "topics": [
+            {
+              "title": "خلط عربي وإنجليزي واتجاه النص",
+              "blocks": [
+                { "type": "paragraph", "text": "استخدم `useState` مع `useEffect` عشان تعمل fetch لـ API اسمه getUserSubscriptionPaymentMethodConfigurationByIdWithoutAnyLineBreaksAtAll_andKeepsGoing_andGoing_andGoing وده لازم ميكسرش الصفحة." },
+                { "type": "paragraph", "text": "(Binary Search Tree) هو الاسم الكامل، و O(n log n) هو التعقيد، والأرقام 1234 و 56.78 ظاهرة صح؟" }
+              ]
+            },
+            {
+              "title": "محاولات حقن (XSS) لازم تظهر كنص عادي",
+              "blocks": [
+                { "type": "paragraph", "text": "<script>alert('xss')</script> و <img src=x onerror=alert(1)> و [link](javascript:alert(1))" },
+                { "type": "callout", "variant": "note", "title": "<b>عنوان HTML</b>", "text": "<h1>لازم ميظهرش كعنوان كبير</h1>" }
+              ]
+            },
+            {
+              "title": "كود بسطر طويل جدًا ولغة غير معروفة",
+              "blocks": [
+                { "type": "code", "language": "cobol", "code": "# تعليق عربي في الكود\nconst veryLongLine = someFunction(argumentNumberOne, argumentNumberTwo, argumentNumberThree, argumentNumberFour, argumentNumberFive, argumentNumberSix);\nprint('مرحبا')" },
+                { "type": "code", "language": "sql", "caption": "استعلام", "code": "SELECT u.id, u.name FROM users u WHERE u.active = 1 ORDER BY u.created_at DESC LIMIT 10;" }
+              ]
+            },
+            {
+              "title": "جدول عريض بست أعمدة",
+              "blocks": [
+                {
+                  "type": "table",
+                  "caption": "جدول عريض لاختبار الـ scroll الأفقي",
+                  "columns": ["الاسم", "النوع", "الحجم", "السرعة", "التكلفة", "الاستخدام الأمثل"],
+                  "rows": [
+                    ["Redis", "In-memory", "صغير", "عالية جدًا", "متوسطة", "Caching و Sessions و Rate limiting"],
+                    ["MySQL", "Relational", "كبير", "متوسطة", "منخفضة", "بيانات منظمة وعلاقات"],
+                    ["MongoDB", "Document", "كبير", "عالية", "متوسطة", "بيانات غير منتظمة"]
+                  ]
+                }
+              ]
+            },
+            { "title": "توبيك بدون بلوكات", "blocks": [] },
+            {
+              "title": "بلوكات غير معروفة (لازم تتجاهل بأمان)",
+              "blocks": [
+                { "type": "paragraph", "text": "الفقرة دي لازم تظهر." },
+                { "type": "video", "url": "https://example.com/v.mp4" },
+                { "type": "paragraph" },
+                { "type": "table", "columns": ["A"], "rows": [] },
+                { "type": "paragraph", "text": "والفقرة دي كمان لازم تظهر بعد البلوكات المكسورة." }
+              ]
+            }
+          ]
+        },
+        "examples_questions": { "items": [] },
+        "common_mistakes": { "items": [{ "kind": "something_new", "title": "نوع غير معروف" }] },
+        "final_summary": { "points": ["نقطة وحيدة"] }
+      }
+    },
+    "pdf": { "status": "ready", "file_name": "a-very-long-file-name-for-testing-truncation-in-the-pdf-title-bar-lecture-final-v3-REAL-final.pdf", "page_count": 1, "url": "/api/lectures/105/pdf" }
+  }
+}

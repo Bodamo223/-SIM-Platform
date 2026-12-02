@@ -67,7 +67,7 @@ The Admin must provide:
 
 Deadline consists of both date and time.
 
-The Admin can specify any deadline, including a past date.
+The Admin must submit a deadline strictly in the future by server time.
 
 Multiple assignments can belong to the same course.
 
@@ -153,7 +153,7 @@ Missed	The deadline has passed without a recorded submission.
 
 ### 4.4 Deadline Changes
 
-The Admin can modify a deadline at any time.
+The Admin may change the deadline to a future instant, including reopening an expired assignment.
 
 When the deadline is extended:
 
@@ -161,10 +161,7 @@ When the deadline is extended:
 * They can record submission before the new deadline.
 * Students already marked Submitted retain their status.
 
-When the deadline is shortened:
-
-* Students who have not submitted become Missed if the new deadline has passed.
-* A student previously marked Submitted becomes Missed if the new deadline is changed to a time that has already passed.
+When shortening a deadline, its new value must still be in the future. Retain explicit submissions.
 
 The system must apply the resulting status rules consistently after every deadline modification.
 
@@ -365,8 +362,12 @@ The following decisions belong to the Architecture Design phase:
 
 These considerations do not change the confirmed product requirements.
 
-Open clarification: the existing extension rule restores Missed to Not Submitted, but does not specify what happens when the extended deadline is still in the past. The expired-deadline rule also applies; precedence needs confirmation. Record initialization (eager or lazy) remains undecided.
+D08 resolves past extensions and lazy creation. See the Open Decisions Register for materialization design.
 
 ⸻
 
 End of Requirements Analysis
+
+## Implementation planning alignment — 2026-12-02
+
+New or changed deadlines must be strictly future by authoritative server time. At or after the deadline, an eligible missing or unsubmitted status is effectively missed. Before the deadline, a missing status is not_submitted. Persist explicit student actions as needed without eager rows. Future extensions restore eligible missed statuses to not_submitted and retain explicit submissions. Recheck the current deadline under lock for writes, use a consistent clock for listings and statistics, and review existing-row scheduler semantics before implementation (D08).

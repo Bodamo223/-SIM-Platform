@@ -28,9 +28,9 @@ Exam: id, course_id, type, date, start_time, end_time, location, topics (string[
 
 ## 5. Business rules and integration
 
-Course exists; type allowlist as above; date valid YYYY-MM-DD; time HH:mm:ss, end strictly later on same date; location nonblank max 255; topics nonempty JSON list of nonblank strings. No separate title. Example: `{"course_id":5,"type":"quiz","date":"2026-12-10","start_time":"10:00:00","end_time":"11:00:00","location":"Lab 2","topics":["ERD"]}`. Response `{"data":{"id":12,"course_id":5,"type":"quiz","date":"2026-12-10","start_time":"10:00:00","end_time":"11:00:00","location":"Lab 2","topics":["ERD"],"created_at":"2026-11-26T08:00:00Z","updated_at":"2026-11-26T08:00:00Z"}}`.
+Course exists; type allowlist as above; date valid YYYY-MM-DD; time HH:mm:ss, end strictly later on same date; location nonblank max 255; topics nonempty JSON list of nonblank strings. No separate title. Example: `{"course_id":"5","type":"quiz","date":"2026-12-10","start_time":"10:00:00","end_time":"11:00:00","location":"Lab 2","topics":["ERD"]}`. Response `{"data":{"id":"12","course_id":"5","type":"quiz","date":"2026-12-10","start_time":"10:00:00","end_time":"11:00:00","location":"Lab 2","topics":["ERD"],"created_at":"2026-11-26T08:00:00Z","updated_at":"2026-11-26T08:00:00Z"}}`.
 
-Student access uses persisted course selections. Proposed chronological ascending default; expiry at end time in Cairo is proposed pending reconciliation; admins see expired records. Overlap same date iff A.start < B.end and B.start < A.end, same course or at least one shared enrolled student across courses. Exclude current exam on edit. Do not check weekly schedule or add exam validation to schedule confirmation. Serialize competing exam writes with stable locking target even when no exam exists, coordinate enrollment changes, recheck under lock. Error example `{"message":"Exam conflicts with an existing exam.","code":"EXAM_CONFLICT"}`; do not expose unrelated student identities. Audit writes same transaction; notifications after commit, capture recipients before deletion. Recipient scope on course change unresolved; do not silently expand. Exact lock protocol and expiry boundary require implementation validation.
+Student access uses persisted course selections. Proposed chronological ascending default; expiry is at the Cairo end time; admins see expired records. Overlap same date iff A.start < B.end and B.start < A.end, same course or at least one shared enrolled student across courses. Exclude current exam on edit. Do not check weekly schedule or add exam validation to schedule confirmation. Serialize competing exam writes with stable locking target even when no exam exists, coordinate enrollment changes, recheck under lock. Error example `{"message":"Exam conflicts with an existing exam.","code":"EXAM_CONFLICT"}`; do not expose unrelated student identities. Audit writes same transaction; notifications after commit, capture recipients before deletion. On course change use the old-only/new/overlap audience rules of D09. Exact lock protocol and expiry boundary require implementation validation.
 
 ## 6. Verification checklist
 
@@ -39,3 +39,11 @@ Test same-course/shared-student overlap, adjacency, unrelated courses, concurren
 ## 7. Implementation
 
 Register module routes centrally in routes/api.php under v1. Use owning module controllers, services, policies, requests and resources; no repository or DTO required by default. No runtime tests performed.
+
+## Implementation planning alignment — 2026-12-02
+
+An exam expires exactly at its end time. Hide expired exams from student listings and detail responses while retaining admin access until reset. On a course change, notify previous-only students of the change using a projection that excludes unauthorized details, notify the new course and send a single appropriate notification to students in both audiences. Recheck authorization at delivery (D09).
+
+## Implementation planning alignment — 2026-12-02
+
+D14 applies to all JSON response resources, nested projections and DB identifiers in allowlisted snapshots. Serialize them as decimal strings. Counts, grades, status values, OTP/proof tokens and academic Student IDs retain their contract types. Validate numeric path identifiers for unsigned BIGINT format and range without JavaScript number coercion. Confirm request-side compatibility and precision above 2^53−1 under FND-08 and FE-01. No route additions.

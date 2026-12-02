@@ -1,13 +1,17 @@
 # Target workspace structure
 
-Existing code is not included. Preserve actual repository roots; backend and infra are planned if absent.
+The private Monorepo tracks frontend and backend files directly. The Owner approved importing the React files without their independent Git history.
 
 ```text
 SIM-Platform/
-├── frontend/                 # existing React repository
-├── backend/                  # Laravel repository (planned)
+├── .git/                     # single target Git root
+├── frontend/                 # tracked React sources and assets
+├── backend/                  # Laravel application
 ├── infra/                    # deployment assets (planned)
-├── _archive/                 # historical documents, after approval
+├── .github/                  # future CI and repository workflow
+├── .gitignore
+├── AGENTS.md
+├── _archive/                 # preserve existing historical documentation
 ├── README.md
 ├── CODEX_ORGANIZE.md
 ├── PROJECT_STRUCTURE.md
@@ -70,6 +74,7 @@ SIM-Platform/
     │   ├── SIM_AI_Summary_Generation_Schema.draft.json
     │   ├── SIM_AI_Summary_System_Prompt.draft.md
     │   └── SIM_Curriculum_Coverage_Review.md
+    ├── 08-implementation-planning/
     └── 09-reference/
         └── SIM 132 Study Plan.pdf
 ```
@@ -79,6 +84,7 @@ SIM-Platform/
 backend/app/
 ├── Modules/
 │   ├── IdentityAccess/
+│   ├── SemesterManagement/
 │   ├── Courses/
 │   ├── UserSchedule/
 │   ├── Assignments/
@@ -90,4 +96,4 @@ backend/app/
 ├── Shared/
 └── Providers/
 ```
-Each module contains Controllers, Models, Services, Requests, Resources, Policies, Events, Listeners, Jobs and routes.php only as required. Courses additionally contains Clients. Keep Laravel native database/, routes/, config/, storage/, tests/. React existing structure is preserved until frontend integration; proposed src/features/ai-summary/ contains components, renderers, registry, hooks, services, utils and styles. No placeholder code generated.
+See [Laravel Project Structure](docs/08-implementation-planning/SIM_Laravel_Project_Structure.md) and the [Git Strategy](docs/08-implementation-planning/SIM_Git_Strategy.md). AdminDashboard is read-only. Preserve Laravel native directories and existing React layout.

@@ -46,3 +46,11 @@ Test read/delete isolation, counters and calendar boundaries, admin recipient st
 ## 7. Implementation
 
 Register module routes centrally in routes/api.php under v1. Use owning module controllers, services, policies, requests and resources; no repository or DTO required by default. No runtime tests performed.
+
+## Implementation planning alignment — 2026-12-02
+
+The categories are courses, schedule, assignments, exams, projects, announcements, account and system. Derive Today, Yesterday and Older using Africa/Cairo calendar dates. Retain notifications for 30 days. A subscription is account-owned. Suppress old-account delivery during shared-browser account switches, remove subscriptions on logout per the existing policy, block banned recipients, drop expired or invalid subscriptions, and recheck account and endpoint at dispatch. Keep unverified cross-owner transfer fail-closed (D12).
+
+## Implementation planning alignment — 2026-12-02
+
+D14 applies to all JSON response resources, nested projections and DB identifiers in allowlisted snapshots. Serialize them as decimal strings. Counts, grades, status values, OTP/proof tokens and academic Student IDs retain their contract types. Validate numeric path identifiers for unsigned BIGINT format and range without JavaScript number coercion. Confirm request-side compatibility and precision above 2^53−1 under FND-08 and FE-01. No route additions.

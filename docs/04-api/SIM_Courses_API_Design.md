@@ -7,7 +7,7 @@ Base path: `/api/v1` | HTTPS | JSON except multipart uploads and binary PDF resp
 
 Reviewed the mounted `SIM_Documents/SIM_Courses_PRD.md` (including Approved AI Summary Update), `SIM_Documents/SIM_Courses_Database_Design.md`, `SIM_Schedule_Builder_PRD.md`, `SIM_Schedule_Builder_Database_Design.md`, `SIM_Database_Review.md`, `SIM_Detailed_Software_Architecture.md` and existing Identity & Access API conventions. Courses owns eight tables: six content tables plus regular schedule options and one-time changes. User Schedule owns enrollment and schedule validation. Audit Log owns administrative records. Revision applies the approved course_type and student list amendments; see companion revised PRD/schema.
 
-The reviewed Courses and Schedule Builder PRDs use 13–21 confirmed credit hours. Course definitions cannot be deleted or deactivated. Earlier architecture wording differs; preserve the later detailed module rules for this contract and confirm version precedence before release. Informational prerequisites are mentioned in Schedule Builder but lack a confirmed storage representation: no prerequisite mutation endpoint or invented schema is introduced. Gemini summaries are generated per educational file, not per student; no student summary-generation endpoint.
+The reviewed Courses and Schedule Builder PRDs use 13–21 confirmed credit hours. Course definitions cannot be deleted or deactivated. Earlier architecture wording differs; preserve the later detailed module rules for this contract and confirm version precedence before release. D03 removes course prerequisites entirely. Gemini summaries are generated per educational file, not per student; no student summary-generation endpoint.
 
 ## 2. Common contracts and authorization
 
@@ -64,7 +64,7 @@ Example POST request:
 Example 201:
 
 ```json
-{"data":{"id":5,"name":"Database Systems","course_code":"CS205","credit_hours":3,"course_type":"specialization","enrolled_students_count":0,"created_at":"2026-11-26T08:00:00Z","updated_at":"2026-11-26T08:00:00Z"}}
+{"data":{"id":"5","name":"Database Systems","course_code":"CS205","credit_hours":3,"course_type":"specialization","enrolled_students_count":0,"created_at":"2026-11-26T08:00:00Z","updated_at":"2026-11-26T08:00:00Z"}}
 ```
 
 ## 5. Lecture and section management (6 route templates)
@@ -89,7 +89,7 @@ Example multipart form fields: `number=1`, `topic=Relational model`, `file=<bina
 Example 201:
 
 ```json
-{"data":{"id":12,"course_id":5,"number":1,"topic":"Relational model","has_file":true,"file":{"id":43,"file_size":829144,"updated_at":"2026-11-26T08:00:00Z"},"has_summary":false}}
+{"data":{"id":"12","course_id":"5","number":1,"topic":"Relational model","has_file":true,"file":{"id":"43","file_size":829144,"updated_at":"2026-11-26T08:00:00Z"},"has_summary":false}}
 ```
 
 ## 6. PDF delivery, view tracking and summaries (4 route templates)
@@ -140,7 +140,7 @@ Type lecture/section; day saturday–thursday; HH:mm:ss valid time-of-day, end l
 | PATCH `/admin/courses/{course}/schedule-options/{option}/changes/{change}` | Management | permitted original_date/type/new fields | 200 ScheduleChange | 422 invalid merged values; 409 CHANGE_REVOKED or concurrent conflict |
 | POST `/admin/courses/{course}/schedule-options/{option}/changes/{change}/revoke` | Management | none | 200 ScheduleChange | 409 CHANGE_ALREADY_REVOKED |
 
-Original_date is the local date of the regular occurrence, must match option weekday; original_location captured server-side and kept as historical snapshot. `cancelled`: no new fields; `rescheduled`: new_date/new_start_time/new_end_time required, new_location null; `location_changed`: new_location required, all other new fields null. Follow approved DB CHECK rules. Use YYYY-MM-DD, time-of-day and end later than start, nonblank location max 255. PATCH type changes must clear irrelevant fields, then validate full state. Proposed edit/revoke of active records only; no hard-delete endpoint. Revocation sets revoked_at, restores original occurrence subject to base option still existing. Regular option itself remains unchanged. Proposed admin list order original_date then ID; history scope includes revoked records while parent survives. PRD permits notifications on create/edit/revoke and temporary conflicts, but precise allowed dates and multiple active exceptions for one occurrence are unresolved. Do not silently choose a conflicting exception: settle policy before enabling affected writes. Parent deletion cascades exception records per schema. No change to student selections for temporary conflicts. Notify after commit.
+Original_date is the local date of the regular occurrence, must match option weekday; original_location captured server-side and kept as historical snapshot. `cancelled`: no new fields; `rescheduled`: new_date/new_start_time/new_end_time required, new_location null; `location_changed`: new_location required, all other new fields null. Follow approved DB CHECK rules. Use YYYY-MM-DD, time-of-day and end later than start, nonblank location max 255. PATCH type changes must clear irrelevant fields, then validate full state. Proposed edit/revoke of active records only; no hard-delete endpoint. Revocation sets revoked_at, restores original occurrence subject to base option still existing. Regular option itself remains unchanged. Proposed admin list order original_date then ID; history scope includes revoked records while parent survives. PRD permits notifications on create/edit/revoke and temporary conflicts, but precise allowed dates still require review. Allow one active exception per original option/date. Revoke before replacing and reject concurrent duplicates. Parent deletion cascades exception records per schema. No change to student selections for temporary conflicts. Notify after commit.
 
 Example POST:
 
@@ -159,7 +159,7 @@ Example POST:
 
 Test catalog vs selected content access; no selection and incomplete selection; cross-parent ID tampering; Admin/Owner access; banned/guest denial; uniqueness and number ordering; zero hours and credit invalidation; initial file requirement; compression and conversion failure; delete/upload lifecycle; stale summary job; PDF authorization on every range; download vs successful display; repeated view reports; distinct viewers across content; account deletion; enrollment refresh; option edit/delete and invalidation; all exception payloads and revocation; temporary conflict notification; audit rollback; term reset and concurrency. Test actual migrations and PHP/React integration. No implementation, runtime tests or frontend source inspection performed here.
 
-Pending decisions: canonical source versions, prerequisite representation, exact Gemini summary schema and UI, upload processing/size transport constraints, reliable view deduplication, one-time exception overlap and date rules, timetable locking, audit scope, pagination/UI alignment and lifecycle recovery. These are explicitly not claimed as finalized behavior. Only explicitly approved amendments are applied in this revision; other requirements remain unchanged.
+Pending decisions: canonical source versions, exact Gemini summary schema and UI, upload processing/size transport constraints, reliable view deduplication, one-time exception overlap and date rules, timetable locking, audit scope, pagination/UI alignment and lifecycle recovery. These are explicitly not claimed as finalized behavior. Only explicitly approved amendments are applied in this revision; other requirements remain unchanged.
 
 ## 12. Route inventory
 
@@ -175,3 +175,11 @@ Existing GET summary remains 200 `{data: {metadata: {...}, ...validated_payload}
 | POST `/admin/courses/{course}/{contentType}/{item}/summary/withdraw` | Admin/Owner | 200 failed state | 409 not ready/current |
 
 Both accept empty body; check parent and current file under lock, audit successful state changes in same DB transaction, enqueue after commit for retry, clear ready metadata and schedule cleanup after commit for withdrawal. Retry one manual operation per file per Pacific day, max three generation attempts per operation, shared quota enforced by worker; no bypass. Withdraw sets error SUMMARY_WITHDRAWN. Preserve delete/upload replacement and existing PDF endpoints. New total 30 Courses method/path templates, 131 platform templates assuming unchanged other modules; no Laravel runtime route verification yet.
+
+## Implementation planning alignment — 2026-12-02
+
+D03 removes course prerequisites entirely. D11 allows one active exception per original option/date and requires revocation before replacement. Temporary conflicts notify without changing selections or completeness. D13 records successful PDF display reported by the frontend and suppresses duplicate student/content events within 30 minutes. D15 publishes only after successful validation, conversion, compression and storage. AI pending or failure does not gate PDF delivery. Apply D05 and D22 to manual summary actions and verify D17/D18/D20 before activation.
+
+## Implementation planning alignment — 2026-12-02
+
+D14 applies to all JSON response resources, nested projections and DB identifiers in allowlisted snapshots. Serialize them as decimal strings. Counts, grades, status values, OTP/proof tokens and academic Student IDs retain their contract types. Validate numeric path identifiers for unsigned BIGINT format and range without JavaScript number coercion. Confirm request-side compatibility and precision above 2^53−1 under FND-08 and FE-01. No route additions.

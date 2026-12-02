@@ -39,3 +39,11 @@ Register module routes centrally in routes/api.php under v1. Use owning module c
 
 ## AI summary alignment 0.2
 Use Courses management resources and the two Courses retry/withdraw routes; no new Admin Dashboard endpoints or direct AI table writes.
+
+## Implementation planning alignment — 2026-12-02
+
+The Admin Dashboard remains read-only. Recent Activity reads approved project and manual AI audit through Audit Log. Apply the shared D14 identifier policy to each projection.
+
+## Implementation planning alignment — 2026-12-02
+
+D14 applies to all JSON response resources, nested projections and DB identifiers in allowlisted snapshots. Serialize them as decimal strings. Counts, grades, status values, OTP/proof tokens and academic Student IDs retain their contract types. Validate numeric path identifiers for unsigned BIGINT format and range without JavaScript number coercion. Confirm request-side compatibility and precision above 2^53−1 under FND-08 and FE-01. No route additions.

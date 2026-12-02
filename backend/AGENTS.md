@@ -279,7 +279,7 @@ If you see a security problem in existing code, **tell the user clearly**, even 
 
 ## 10. Git rules
 
-- Never commit directly to `main`. Work on a branch: `feature/short-name`, `fix/short-name`.
+- Never commit directly to `main`. Work on a branch: task branches with the task ID (for example, task/fnd-01-repository-tracking).
 - Do not commit, push, or open pull requests unless the user asks.
 - Commit messages: short, clear, present tense, with a type:
   - `feat: add order cancellation endpoint`
@@ -375,3 +375,9 @@ The goal is to **understand**, not only to get working code.
 - Never add a dependency silently.
 - Never leave a half-finished change without saying what is missing.
 - Never pretend to know something. Say "I'm not sure" and show how to check.
+
+## Engineering baseline and Owner-led implementation
+
+Use [Baseline Rules](../docs/00-governance/BASELINE_RULES.md) and [AI Assistance Policy](../docs/08-implementation-planning/SIM_AI_Assistance_Policy.md). The Owner writes backend implementation and tests manually. AI explains, reviews and documents. Require specific Owner authorization before generating, replacing or editing backend code or tests. The permission applies even when shell or full-stack work is allowed. Documentation, configuration, infrastructure and CI changes require authorization for that task. For Laravel changes follow the approved modular layout and versioned API contract. The Owner writes the implementation and tests.
+
+The future private Monorepo uses task IDs in branch names, English Conventional Commits, reviewed PRs with passing checks and squash merges. Existing restrictions on Git commands, local changes and destructive operations still apply. The current work mode remains in effect.

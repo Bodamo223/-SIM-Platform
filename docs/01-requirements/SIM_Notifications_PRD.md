@@ -44,3 +44,7 @@ Use PWA, Service Worker, Web Push API, VAPID, Laravel Reverb and Laravel Queues.
 
 ## Implementation decisions still pending
 Exact account/system event triggers, week start, category filter control, retry/deduplication strategy, concurrency and shared-browser subscription reassignment are not finalized. The database design does not record push delivery status. These are not additional approved requirements.
+
+## Implementation planning alignment — 2026-12-02
+
+The categories are courses, schedule, assignments, exams, projects, announcements, account and system. Derive Today, Yesterday and Older using Africa/Cairo calendar dates. Retain notifications for 30 days. A subscription is account-owned. Suppress old-account delivery during shared-browser account switches, remove subscriptions on logout per the existing policy, block banned recipients, drop expired or invalid subscriptions, and recheck account and endpoint at dispatch. Keep unverified cross-owner transfer fail-closed (D12).

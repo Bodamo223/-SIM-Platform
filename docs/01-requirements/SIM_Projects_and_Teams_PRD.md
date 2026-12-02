@@ -34,7 +34,7 @@ If the leader leaves, loses membership through a schedule change, or has their a
 
 ## 7. Invitations
 
-The current leader sends invitations to eligible students. An invited student must accept before becoming a member. The invited student may reject the invitation. Only pending invitations are stored; acceptance or rejection deletes the invitation record. Acceptance adds membership and deletes the invitation atomically. Multiple pending invitations from different teams are allowed. Other pending invitations remain after joining a team but cannot be accepted until the student leaves that team and is otherwise eligible. Duplicate pending invitations for the same team and student are prohibited.
+The current leader sends invitations to eligible students. An invited student must accept before becoming a member. The invited student may reject the invitation. Only pending invitations are stored; acceptance or rejection deletes the invitation record. Acceptance adds membership and deletes the invitation atomically. Multiple pending invitations from different teams are allowed. Joining cancels other same-project pending invitations and join requests. Duplicate pending invitations for the same team and student are prohibited.
 
 ## 8. Join requests
 
@@ -46,7 +46,7 @@ The Notifications Module handles project updates, invitations, join requests, re
 
 ## 10. Administrative monitoring and audit
 
-Admin and Owner may inspect teams, members, leaders and pending invitations/requests. They may change the leader but may not perform student membership operations on behalf of leaders. No Projects & Teams audit logging requirement has been approved.
+Admin and Owner may inspect teams, members, leaders and pending invitations/requests. They may change the leader but may not perform student membership operations on behalf of leaders. Audit successful administrative project creation, modification, deletion and leader reassignment.
 
 ## 11. Data requirements
 
@@ -76,7 +76,7 @@ Courses provides course identifiers. Schedule Builder is the source of truth for
 - Only the invited student can accept or reject their invitation.
 - Only the current leader can accept or reject join requests, remove other members or delete the team.
 - Resolved invitations and requests are deleted; duplicates are prevented.
-- Other pending invitations remain after joining but cannot be accepted while membership exists.
+- Joining cancels other same-project pending invitations and join requests.
 - Leadership transfers to the oldest remaining member when necessary; empty teams are deleted.
 - Pending invitations and requests survive leadership changes in surviving teams.
 - Admin/Owner may change the leader but cannot directly manage membership or resolve join requests.
@@ -85,4 +85,8 @@ Courses provides course identifiers. Schedule Builder is the source of truth for
 
 ## 14. Open implementation and policy decisions
 
-Invitation/request expiry and cancellation, treatment of other pending join requests after a successful acceptance, and exact concurrency-control implementation remain unspecified. No new policies are assumed. The earlier project-wide administrator-set capacity and creator-only team deletion rules are superseded by the approved creator-set fixed capacity and current-leader deletion rules.
+No automatic time-based expiration. Confirm atomic cancellation semantics and exact locking before enabling acceptance. No new policies are assumed. The earlier project-wide administrator-set capacity and creator-only team deletion rules are superseded by the approved creator-set fixed capacity and current-leader deletion rules.
+
+## Implementation planning alignment — 2026-12-02
+
+Successful membership cancels all other pending invitations and join requests for that student in the same project. Students may request again after leaving and rechecking eligibility. No time-based expiration. Upcoming work must confirm how the pending-only contract represents cancellation and stale concurrent accepts before enabling it. No new status, table or endpoint is approved. Audit only successful administrative project create/update/delete and leader reassignment. Student actions and automatic succession stay outside the Administrative Audit Log (D04/D10).

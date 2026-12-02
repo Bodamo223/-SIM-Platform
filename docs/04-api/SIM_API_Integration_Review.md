@@ -26,14 +26,9 @@ Status: approved amendments applied; static route inventory verified; full requi
 
 No duplicate normalized method/path templates. This checks the Markdown route tables, not Laravel routing or runtime behavior. Restrict numeric IDs and contentType; register literals before dynamic paths. The count excludes framework endpoints and expansion of shared lecture/section templates.
 
-## Remaining gates
-- Projects reassignment policy and audit scope conflict; dashboard project deadlines are not supported by Projects PRD. Global search links must use project list/team routes rather than removed detail GETs.
-- Course prerequisites representation, detailed category subtypes/graduation requirements not authorized by the three-value decision; reconcile legacy UI labels before integration. File replacement is currently delete then upload; direct atomic replacement not approved. View deduplication and proof of successful display need technical design; client reports cannot prove viewing.
-- Semester ownership and reset scope, concurrency locks, stale jobs, exam expiry and change recipients, assignment deadline extension rules, notification category/week/recipient rules and shared browser subscriptions.
-- OTP challenge and proof security, session revocation on recovery, role/profile permissions, presence boundaries, CSRF/CORS, rate limits, file access, JS integer handling.
-- Verify exact frontend response schemas, migration execution, actual route:list, authorization matrix, integration/concurrency tests and all remaining PRD conflicts before release. No claim of zero bugs or complete line-by-line reconciliation.
+## Current planning gates
 
-Only approved business changes were applied; existing unrelated PRDs remain unchanged.
+The 131 templates are covered by per-route RTM entries. Three existing semester templates are owned by SemesterManagement. D07 adds Owner start proof to the existing request and OTP action scope. D14 standardizes decimal-string response IDs across module contracts. D03 removes prerequisite display. D04–D13 and D15 align existing operations without adding endpoints. See [Open Decisions](../00-governance/OPEN_DECISIONS.md) for remaining contract and privacy decisions and [Test Strategy](../08-implementation-planning/SIM_Test_Strategy.md) for planned runtime checks.
 
 ## Security alignment revision
 Identity login uses student_id; privileged login and Owner step-up reuse OTP endpoints. Email change is two-stage; session epoch and timeouts enforced on protected routes. Semester end and role changes accept verification_token. No new method/path templates; runtime and cross-store tests pending. See SIM_Security_Design_v1.3.md and security alignment review.

@@ -1,0 +1,959 @@
+.page {
+  width: 100%;
+  min-height: calc(100vh - 80px);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  text-align: right;
+  unicode-bidi: isolate;
+
+  p {
+    font-size: 14px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+
+    header {
+      width: 100%;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: end;
+      padding: 25px 35px;
+      gap: 15px;
+      background-color: var(--color-surface-alt);
+      border: 1px solid var(--color-border);
+      border-radius: 15px;
+      box-shadow: var(--shadow-card);
+
+      .badge {
+        border: 1px solid var(--color-border);
+        background-color: var(--color-surface);
+        color: var(--color-primary-hover);
+        font-size: 13px;
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 99px;
+        white-space: nowrap;
+        flex-shrink: 0;
+        width: fit-content;
+      }
+
+      .welcome-container {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+
+        .welcome-message {
+          h1 {
+            color: var(--color-text);
+          }
+
+          p {
+            font-size: 14px;
+            margin-left: auto;
+            max-width: 600px;
+          }
+        }
+
+        .credit-hours {
+          border: 1px solid var(--color-border);
+          border-radius: 15px;
+          background-color: var(--color-surface);
+          padding: 20px;
+          height: fit-content;
+          display: flex;
+          gap: 15px;
+          text-align: right;
+          align-items: center;
+
+          .icon {
+            background-color: var(--color-primary-light);
+            padding: 5px;
+            border: 1px solid var(--color-border);
+            border-radius: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 50px;
+            width: 50px;
+            flex-shrink: 0;
+
+            i {
+              font-size: 25px;
+              color: var(--color-primary);
+            }
+          }
+
+          p {
+            font-size: 14px;
+            line-height: 1;
+          }
+
+          .credit-limit {
+            color: var(--color-primary);
+            font-size: 21px;
+          }
+
+          .credit-current {
+            color: var(--color-text);
+          }
+
+          .credit-current-value {
+            color: var(--color-primary);
+            font-weight: bold;
+          }
+        }
+      }
+
+      .steps {
+        display: flex;
+        gap: 15px;
+        width: 100%;
+        padding: 20px;
+        border: 1px solid var(--color-border);
+        border-radius: 15px;
+        background-color: var(--color-surface);
+
+        .step {
+          display: flex;
+          border-radius: 10px;
+          flex-grow: 1;
+          padding: 10px 10px 10px 15px;
+          gap: 15px;
+          justify-content: end;
+          align-items: center;
+          line-height: 1.6;
+          border: 2px solid transparent;
+          transition: 0.5s;
+
+          .step-description {
+            h4 {
+              font-size: 17px;
+            }
+
+            p {
+              font-size: 14px;
+            }
+          }
+
+          .icon {
+            position: relative;
+            border: 1px solid var(--color-border);
+            border-radius: 50%;
+            height: 50px;
+            width: 50px;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            padding: 12px;
+
+            p {
+              position: absolute;
+              inset: 0;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              opacity: 1;
+              transform: scale(1);
+              font-size: 17px;
+              font-weight: 700;
+              color: var(--color-text);
+            }
+
+            i {
+              position: absolute;
+              align-items: center;
+              opacity: 0;
+              transform: scale(0.5);
+              height: 50%;
+              width: 50%;
+              font-size: 12px;
+              background-color: var(--color-primary);
+              display: flex;
+              justify-content: center;
+              align-content: center;
+              border-radius: 50%;
+            }
+          }
+
+          &.current-step {
+            border: 2px solid var(--color-primary-hover);
+            background-color: var(--color-surface-alt);
+
+            .step-description {
+              p {
+                color: var(--color-primary-hover);
+              }
+            }
+
+            .icon {
+              background-color: var(--color-primary);
+
+              p {
+                color: white;
+              }
+            }
+          }
+
+          &.finished-step {
+            .icon {
+              background-color: var(--color-surface-alt);
+
+              p {
+                opacity: 0;
+                transform: scale(0.5);
+              }
+
+              i {
+                color: var(--color-surface-alt);
+                opacity: 1;
+                transform: scale(1);
+              }
+            }
+          }
+
+          &.remaining-step {
+            opacity: 0.4;
+          }
+        }
+      }
+    }
+
+    .wrapper {
+      --step-min-height: 400px;
+      min-height: var(--step-min-height);
+      overflow-x: clip;
+
+      .step-panel {
+        width: 100%;
+      }
+
+      .step-card {
+        border-radius: var(--radius);
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .step-header {
+        display: flex;
+        justify-content: end;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .step-title-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+        text-align: right;
+
+        h2 {
+          font-size: 22px;
+          font-weight: 800;
+          color: var(--color-text);
+        }
+
+        p {
+          font-size: 14px;
+          color: var(--color-text-secondary);
+        }
+      }
+
+      /* Step 1: Courses grid */
+      .courses-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .course-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        padding: 14px 16px;
+        background-color: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
+        cursor: pointer;
+        transition:
+          border-color 0.2s,
+          background-color 0.2s;
+        text-align: right;
+
+        &:hover {
+          border-color: var(--color-primary);
+        }
+      }
+
+      .course-card-selected {
+        border: 2px solid var(--color-primary);
+        background-color: var(--color-surface-alt);
+      }
+
+      .course-card-disabled {
+        border-color: var(--color-error);
+        box-shadow: 0 0 0 1px var(--color-error);
+        cursor: not-allowed;
+
+        * {
+          color: var(--color-error);
+        }
+
+        &:hover {
+          border-color: var(--color-error);
+        }
+      }
+
+      .course-info-col {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+        min-width: 0;
+      }
+
+      .course-title-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 8px;
+        max-width: 100%;
+
+        .course-code {
+          font-size: 12px;
+          font-weight: 800;
+          color: var(--color-primary);
+        }
+
+        .course-name {
+          font-size: 14px;
+          font-weight: 700;
+          color: var(--color-text);
+        }
+      }
+
+      .unavailable-note {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--color-error);
+      }
+
+      .course-status-col {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .hours-tag {
+        display: inline-flex;
+        text-align: center;
+        align-items: center;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+        color: var(--color-primary-hover);
+        letter-spacing: 0.2px;
+      }
+
+      .category-tag {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 4px 10px;
+        background-color: var(--color-surface-alt);
+        color: var(--color-text-secondary);
+        border-radius: 999px;
+      }
+
+      .select-indicator {
+        min-width: 20px;
+        min-height: 20px;
+        border-radius: 50%;
+        border: 2px solid var(--color-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--color-surface);
+        font-size: 10px;
+        color: #ffffff;
+      }
+
+      .select-indicator-active {
+        background-color: var(--color-primary);
+        border-color: var(--color-primary);
+      }
+
+      .select-indicator-disabled {
+        border-color: var(--color-error);
+      }
+
+      /* Steps 2 & 3: Lecture and Section option lists */
+      .items-grid-layout {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        align-items: start;
+      }
+
+      .slots-grid-layout {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+        gap: 8px;
+        padding-top: 12px;
+      }
+
+      .group-box,
+      .option-card,
+      .instructor-info,
+      .time-info {
+        min-width: 0;
+      }
+
+      /* Smooth accordion: animates grid-template-rows 0fr -> 1fr.
+         This is the CSS way to animate to "auto" height without JS measuring. */
+      .accordion-content-wrap {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          grid-template-rows 0.35s cubic-bezier(0.25, 1, 0.5, 1),
+          opacity 0.25s ease-out,
+          visibility 0s linear 0.35s;
+      }
+
+      .accordion-open {
+        grid-template-rows: 1fr;
+        opacity: 1;
+        visibility: visible;
+        transition:
+          grid-template-rows 0.35s cubic-bezier(0.25, 1, 0.5, 1),
+          opacity 0.25s ease-out,
+          visibility 0s linear 0s;
+      }
+
+      .accordion-inner {
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .accordion-content-wrap,
+        .accordion-open {
+          transition: none;
+        }
+      }
+
+      .group-box {
+        display: flex;
+        flex-direction: column;
+        padding: 16px;
+        background-color: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
+        transition:
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
+
+        &:hover {
+          border-color: var(--color-primary-hover);
+        }
+      }
+
+      .group-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        user-select: none;
+        padding: 4px 0;
+        transition: opacity 0.2s ease;
+
+        &:hover {
+          opacity: 0.9;
+        }
+      }
+
+      .accordion-arrow {
+        font-size: 13px;
+        color: var(--color-text-secondary);
+        transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+      }
+
+      .accordion-arrow-collapsed {
+        transform: rotate(180deg);
+      }
+
+      .group-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+
+        .group-code {
+          font-size: 12px;
+          font-weight: 800;
+          color: var(--color-primary);
+        }
+
+        h3 {
+          font-size: 14px;
+          font-weight: 800;
+          color: var(--color-text);
+        }
+      }
+
+      .group-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+        white-space: nowrap;
+        color: var(--color-text-secondary);
+        font-size: 12px;
+      }
+
+      .status-badge {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 8px;
+        background-color: var(--color-surface-alt);
+        color: var(--color-primary);
+        border-radius: 999px;
+      }
+
+      .options-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-top: 12px;
+      }
+
+      .option-card {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 12px 14px;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
+        background-color: var(--color-surface);
+        cursor: pointer;
+        transition:
+          border-color 0.2s,
+          background-color 0.2s;
+
+        &:hover {
+          border-color: var(--color-primary);
+        }
+      }
+
+      .option-card-selected {
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 1px var(--color-primary);
+        background-color: var(--color-surface-alt);
+      }
+
+      .option-card-conflict {
+        border-color: var(--color-error);
+        box-shadow: 0 0 0 1px var(--color-error);
+        cursor: not-allowed;
+
+        &:hover {
+          border-color: var(--color-error);
+        }
+      }
+
+      .option-main {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px 12px;
+      }
+
+      .option-select-side {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .radio-circle {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 2px solid var(--color-border);
+        background-color: var(--color-surface);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        color: #ffffff;
+        flex-shrink: 0;
+        transition: all 0.2s ease;
+      }
+
+      .radio-circle-active {
+        background-color: var(--color-primary);
+        border-color: var(--color-primary);
+        color: #ffffff;
+      }
+
+      .radio-circle-conflict {
+        border-color: var(--color-error);
+      }
+
+      .instructor-info,
+      .time-info {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px;
+        text-align: right;
+      }
+
+      .room-name,
+      .day-name {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--color-text);
+      }
+
+      .person-name {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--color-text-secondary);
+      }
+
+      .time-badge {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--color-secondary);
+      }
+
+      .conflict-warning {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        padding: 6px 10px;
+        background-color: rgba(220, 38, 38, 0.08);
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 800;
+        color: var(--color-error);
+      }
+
+      /* Step 4: Review Days Grid */
+      .review-days-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .day-summary-card {
+        min-width: 0;
+        padding: 14px;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
+        background-color: var(--color-surface);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .day-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        h3 {
+          font-size: 14px;
+          font-weight: 800;
+          color: var(--color-text);
+        }
+      }
+
+      .day-count-badge {
+        font-size: 11px;
+        color: var(--color-text-secondary);
+      }
+
+      .day-sessions-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .session-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        background-color: var(--color-surface-alt);
+        border-radius: 10px;
+      }
+
+      .session-main-info {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+        min-width: 0;
+      }
+
+      .session-course {
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--color-text);
+      }
+
+      .session-badge {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+      }
+
+      .badge-lecture {
+        background-color: rgba(59, 130, 246, 0.1);
+        color: var(--color-primary);
+      }
+
+      .badge-lab {
+        background-color: rgba(56, 189, 248, 0.1);
+        color: var(--color-secondary);
+      }
+
+      .badge-section {
+        background-color: rgba(14, 165, 233, 0.1);
+        color: var(--color-secondary);
+      }
+
+      .session-details {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        flex-shrink: 0;
+      }
+
+      .session-time {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--color-text);
+      }
+
+      .session-hall {
+        font-size: 10px;
+        color: var(--color-text-secondary);
+      }
+
+      @media (max-width: 992px) {
+        .items-grid-layout {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .courses-grid,
+        .review-days-grid,
+        .items-grid-layout,
+        .slots-grid-layout {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    }
+
+    /* Bottom Action Navigation Bar
+       NOTE: this is a direct child of .container (a sibling of header and
+       .wrapper in the JSX), so it must NOT be nested inside .wrapper. */
+    .actions-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-card);
+      margin-top: 16px;
+    }
+
+    .auto-save-note {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+    }
+
+    .nav-buttons-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .prev-btn {
+      padding: 10px 24px;
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-text);
+      cursor: pointer;
+      transition:
+        background-color 0.2s,
+        border-color 0.2s;
+
+      &:hover:not(:disabled) {
+        background-color: var(--color-surface-alt);
+        border-color: var(--color-primary);
+      }
+
+      &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+    }
+
+    .next-btn {
+      padding: 10px 28px;
+      background-color: var(--color-primary);
+      border: 1px solid var(--color-primary);
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      transition:
+        background-color 0.2s,
+        opacity 0.2s;
+
+      &:hover {
+        background-color: var(--color-primary-hover);
+      }
+    }
+
+    /* Responsive rules. Each block repeats the nesting of the base rules
+       (header / .wrapper) so its specificity is high enough to override them.
+       Order matters: 992 -> 768 -> 480 (later blocks override earlier ones). */
+    @media (max-width: 992px) {
+      padding: 32px 24px;
+
+      header .steps {
+        flex-wrap: wrap-reverse;
+
+        .step {
+          flex: 1 1 calc(50% - 8px);
+        }
+      }
+    }
+
+    @media (max-width: 768px) {
+      padding: 20px 16px;
+      gap: 16px;
+
+      header {
+        padding: 18px 16px;
+
+        .welcome-container {
+          flex-direction: column-reverse;
+          gap: 16px;
+          align-items: stretch;
+
+          .credit-hours {
+            width: fit-content;
+            margin: 0 auto;
+            justify-content: flex-end;
+            padding: 20px;
+          }
+        }
+
+        .steps {
+          flex-direction: column-reverse;
+          flex-wrap: nowrap;
+          padding: 12px;
+          gap: 10px;
+
+          .step {
+            flex: 0 0 auto;
+            min-width: 220px;
+          }
+        }
+      }
+
+      .actions-bar {
+        flex-direction: column-reverse;
+        gap: 14px;
+        align-items: stretch;
+        padding: 16px;
+        text-align: center;
+      }
+
+      .nav-buttons-group {
+        width: 100%;
+
+        .prev-btn,
+        .next-btn {
+          flex: 1;
+          text-align: center;
+        }
+      }
+    }
+
+    @media (max-width: 480px) {
+      padding: 16px 12px;
+
+      header .welcome-container .welcome-message h1 {
+        font-size: 22px;
+      }
+
+      .nav-buttons-group {
+        gap: 8px;
+
+        .prev-btn,
+        .next-btn {
+          padding: 10px 12px;
+        }
+      }
+
+      .wrapper {
+        .step-header {
+          flex-direction: column-reverse;
+          align-items: flex-end;
+          gap: 8px;
+        }
+
+        .step-title-wrap h2 {
+          font-size: 18px;
+        }
+
+        .course-card {
+          padding: 12px;
+        }
+
+        .group-box {
+          padding: 12px;
+        }
+      }
+    }
+  }
+}

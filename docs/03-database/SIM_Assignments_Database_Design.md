@@ -33,7 +33,7 @@ Assignments owns `assignments` and `assignment_submission_statuses`. Actual subm
 | created_at | DATETIME | NOT NULL | Creation time |
 | updated_at | DATETIME | NOT NULL | Last update time |
 
-No description, instructions, attachment, publication date, or semester_id column. Multiple assignments may belong to one course. A deadline may be in the past. Maximum marks are not a student's earned grade.
+No description, instructions, attachment, publication date, or semester_id column. Multiple assignments may belong to one course. New or changed deadlines must be strictly future. Maximum marks are not a student's earned grade.
 
 ### Indexes
 
@@ -107,9 +107,9 @@ erDiagram
 | Deadline reached without confirmation | missed; submitted_at NULL |
 | Student attempts confirmation or reversal after deadline | Reject |
 | Deadline extended | Restore missed to not_submitted; retain submitted records |
-| Deadline shortened to a time already passed | Set not_submitted and previously submitted records to missed; clear submitted_at |
+| New or modified deadline at or before server time | Reject the write |
 
-The deadline-extension rule above preserves the approved PRD. Its interaction with an extension that still leaves the deadline expired requires clarification. No late confirmation is allowed under the approved PRD. Admins cannot directly modify student statuses.
+The deadline extension must be in the future. No late confirmation is allowed. Admins cannot directly modify student statuses.
 
 ## 7. Expiration processing
 
@@ -146,7 +146,7 @@ Implementation recommendation (not a separate approved decision): use conditiona
 
 ## 11. Open implementation decisions
 
-1. Eager versus lazy creation of student tracking records. This was explicitly left open in the PRD. If records are lazy, absent records must still display the correct not_submitted or missed state; the scheduler alone cannot update nonexistent rows. If eager, define initialization for new assignments and newly eligible students.
+1. D08 requires lazy creation. Reads and statistics derive missing status from the deadline. Confirm scheduler behavior for existing rows and cross-module lock ordering.
 2. Clarify extension to a deadline that is still expired: the existing extension and expiration rules can conflict.
 3. Define presentation of global sorting alongside the grouped-by-course default.
 4. Finalize concurrency controls, batch sizes, notification dispatch and audit retention with the relevant modules.
@@ -166,3 +166,7 @@ These points are not silently resolved by this schema. No additional tables or f
 - Course removal and re-addition preserve tracking records.
 - Global sorting works in both directions with unknown marks last.
 - Authorization, notification and audit behavior match the PRD.
+
+## Implementation planning alignment — 2026-12-02
+
+New or changed deadlines must be strictly future by authoritative server time. At or after the deadline, an eligible missing or unsubmitted status is effectively missed. Before the deadline, a missing status is not_submitted. Persist explicit student actions as needed without eager rows. Future extensions restore eligible missed statuses to not_submitted and retain explicit submissions. Recheck the current deadline under lock for writes, use a consistent clock for listings and statistics, and review existing-row scheduler semantics before implementation (D08).

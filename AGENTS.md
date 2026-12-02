@@ -274,7 +274,7 @@ SQL injection (use bindings), CSRF/CORS (no `*` with credentials), password hash
 ## 10. Git rules
 
 - **Do not run any `git` command** unless the user asks. This includes `status`, `diff`, and `log`.
-- Never commit directly to `main`. Branch names: `feature/short-name`, `fix/short-name`.
+- Never commit directly to `main`. Use task branches with the task ID, such as `task/fnd-01-repository-tracking`.
 - Commit message format: `type: short present-tense message`
   (`feat`, `fix`, `refactor`, `test`, `docs`).
 - If the user asks for a commit message, write one. Do not commit.
@@ -371,3 +371,9 @@ The goal is to **understand**, not only to get working code.
 - Never add a dependency silently.
 - Never leave a half-finished change without saying what is missing.
 - Never pretend to know something. Say "I'm not sure" and show how to check.
+
+## Engineering baseline and Owner-led implementation
+
+Use [Baseline Rules](docs/00-governance/BASELINE_RULES.md) and [AI Assistance Policy](docs/08-implementation-planning/SIM_AI_Assistance_Policy.md). The Owner writes backend implementation and tests manually. AI explains, reviews and documents. Require specific Owner authorization before generating, replacing or editing backend code or tests. The permission applies even when shell or full-stack work is allowed. Documentation, configuration, infrastructure and CI changes require authorization for that task. For frontend changes, verify approved API contracts incrementally and preserve decimal-string identifiers. Follow existing React conventions.
+
+The future private Monorepo uses task IDs in branch names, English Conventional Commits, reviewed PRs with passing checks and squash merges. Existing restrictions on Git commands, local changes and destructive operations still apply. The current work mode remains in effect.

@@ -59,7 +59,7 @@ Record create, update and delete operations, actor, affected exam, timestamp, ol
 
 The approved database design uses one `exams` table, a required course foreign key, a fixed exam-type ENUM, date and time fields, location, required JSON topics, and timestamps. Database constraints enforce valid time ranges and nonempty topic arrays. Laravel validates individual topic strings.
 
-Schedule integration for shared students, exact concurrency-safe locking, notification delivery, expiry filtering, UTC timestamp storage and Cairo display, access control and audit retention remain implementation considerations. The timezone convention for separate date/time fields, exact expiry boundary and recipient handling for course changes require clarification. No new functional decisions are made on these points.
+Schedule integration for shared students, exact concurrency-safe locking, notification delivery, expiry filtering, UTC timestamp storage and Cairo display, access control and audit retention remain implementation considerations. The timezone convention for separate date/time fields, exam expiry and recipient handling follow D09. No new functional decisions are made on these points.
 
 ## Acceptance Criteria
 
@@ -72,3 +72,7 @@ Schedule integration for shared students, exact concurrency-safe locking, notifi
 - Weekly schedule events do not participate in exam conflict validation.
 - Expired exams are hidden from students and retained for administrators until term reset.
 - Administrative changes generate the required notifications and audit records.
+
+## Implementation planning alignment — 2026-12-02
+
+An exam expires exactly at its end time. Hide expired exams from student listings and detail responses while retaining admin access until reset. On a course change, notify previous-only students of the change using a projection that excludes unauthorized details, notify the new course and send a single appropriate notification to students in both audiences. Recheck authorization at delivery (D09).

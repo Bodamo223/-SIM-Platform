@@ -118,7 +118,7 @@ erDiagram
 - Only the current leader may accept/reject join requests, invite students, remove other members or delete the team. The invited student accepts/rejects their own invitation.
 - Accepting a pending invitation or request must atomically validate authorization, course access, membership uniqueness and available capacity, insert membership and delete the accepted pending record.
 - Lock the team during capacity-sensitive operations; the unique project/user constraint also protects concurrent joins across teams. Exact lock ordering and retry strategy remain implementation decisions.
-- Rejecting an invitation or request deletes its record. Other pending invitations remain after joining; acceptance is blocked while the student belongs to a team in the project.
+- Rejecting an invitation or request deletes its record. Joining cancels other same-project pending invitations and join requests.
 - Leader must always be a member of the same team. Enforce this in Laravel transactions; no circular foreign key is proposed.
 - When the leader leaves, select the oldest remaining member by created_at then id. If no member remains, delete the team. Invitations and requests stay attached to a surviving team and become manageable by its new leader.
 - Admin/Owner may change the leader to an existing team member, but cannot manage membership or accept/reject requests on behalf of the leader.
@@ -133,4 +133,8 @@ Courses supplies course identity; Schedule Builder supplies confirmed selections
 
 ## 8. Remaining implementation decisions
 
-Invitation/request expiry and cancellation, treatment of other pending join requests after acceptance, exact lock order, deadlock retries, notification dispatch after commit, and migration representation of the composite FK remain to be finalized. The PRD does not specify these policies. No historical invitation/request storage is required under the approved pending-only design.
+No automatic time-based expiration. Confirm atomic cancellation semantics and exact locking before enabling acceptance. The PRD does not specify these policies. No historical invitation/request storage is required under the approved pending-only design.
+
+## Implementation planning alignment — 2026-12-02
+
+Successful membership cancels all other pending invitations and join requests for that student in the same project. Students may request again after leaving and rechecking eligibility. No time-based expiration. Upcoming work must confirm how the pending-only contract represents cancellation and stale concurrent accepts before enabling it. No new status, table or endpoint is approved. Audit only successful administrative project create/update/delete and leader reassignment. Student actions and automatic succession stay outside the Administrative Audit Log (D04/D10).

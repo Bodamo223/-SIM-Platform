@@ -92,3 +92,7 @@ Account deletion explicitly removes recipient, preference and subscription recor
 Notifications owns all four tables. Other modules publish relevant events; Notifications handles recipient selection, persistence and delivery. Laravel Reverb provides in-app real-time updates; Laravel Queues handles background push delivery. PWA, Service Worker, Web Push API and VAPID support browser delivery.
 
 Exact transaction boundaries for notification creation, queue retry/deduplication, subscription ownership on shared browsers, and race handling remain implementation decisions. No additional columns or indexes are approved for these concerns. Protect endpoint and auth values from unauthorized exposure. The schema has not been executed or migration-tested.
+
+## Implementation planning alignment — 2026-12-02
+
+The categories are courses, schedule, assignments, exams, projects, announcements, account and system. Derive Today, Yesterday and Older using Africa/Cairo calendar dates. Retain notifications for 30 days. A subscription is account-owned. Suppress old-account delivery during shared-browser account switches, remove subscriptions on logout per the existing policy, block banned recipients, drop expired or invalid subscriptions, and recheck account and endpoint at dispatch. Keep unverified cross-owner transfer fail-closed (D12).

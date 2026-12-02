@@ -404,3 +404,7 @@ Final Design Status: Reconstructed from previously approved database decisions. 
 - Password recovery uses registered email and existing proof flow, with all-device revocation after success; no automatic login. Email-only recovery and email OTP are not independent phishing-resistant factors; stronger authenticator remains a future recommendation, not approved requirement. No new Owner recovery bypass.
 
 `auth_version` is not indexed separately. Use atomic increments within the account transaction. OTP stage/action and proof metadata are short-lived Redis state; no additional table.
+
+## Implementation planning alignment — 2026-12-02
+
+Admin and Owner cannot directly edit a student email address. A student verifies the old and new email addresses through OTP. Revoke all sessions after successful commit. Recovery without the old email and unspecified privileged self-profile or administrative fields remain denied pending clarification (D06–D07). Owner step-up applies to semester start and end/reset using the existing Identity OTP routes. Recheck action, account and session epoch before mutation. See [open decisions](../00-governance/OPEN_DECISIONS.md) for start binding.

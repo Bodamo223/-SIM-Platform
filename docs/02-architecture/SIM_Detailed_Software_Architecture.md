@@ -18,6 +18,7 @@ Use native Laravel facilities, PHP namespaces, Composer autoloading, service pro
 app/
 ├── Modules/
 │   ├── IdentityAccess/
+│   ├── SemesterManagement/
 │   ├── Courses/
 │   ├── UserSchedule/
 │   ├── Assignments/
@@ -53,7 +54,7 @@ artisan
 | Notifications | Notifications, recipients, read state, preferences and push subscriptions |
 | AuditLog | Administrative history and historical snapshots |
 
-AdminDashboard is a presentation/query component, not a ninth business data owner. Shared contains technical capabilities only. Semester lifecycle is a coordinated cross-module operation; its precise owning service remains to be finalized against the existing documents. The 31-table logical baseline remains unchanged.
+AdminDashboard is read-only and owns no business tables. SemesterManagement is the ninth business module and owns semesters. Shared provides technical capabilities. The 31-table logical baseline remains unchanged.
 
 Load each module routes.php exactly once from routes/api.php under the v1 prefix; Laravel supplies the api prefix and middleware group. Module providers register bindings, policies and listeners, not duplicate routes. The application registers providers using the mechanism appropriate to the selected Laravel version. Central migrations follow the dependency order in SIM_ERD.md. Namespaces identify classes but do not enforce isolation; dependency rules and tests must enforce it.
 
@@ -310,7 +311,7 @@ This document completes the twelve-topic architecture decision consolidation. It
 
 ### Deferred decisions and reconciliation register
 
-Preserve source documents unchanged. Before affected implementation, confirm canonical PRD versions and resolve remaining disagreements noted in the database review: old course deletion references versus course retention, older banned-account deletion/reason wording, audit coverage for Projects & Teams, credit-hour limits across versions, prerequisite representation, semester ownership/retention, schedule exceptions, assignment expiry edge cases, exam recipient/expiry boundaries, notification lifecycle/subscriptions, and dashboard fields absent from current project design. These are not new features or authorized PRD edits.
+The approved planning decisions supersede older conflicts. Consult BASELINE_RULES and OPEN_DECISIONS for exact lock/worker settings, privacy, schema checks and remaining implementation gates.
 
 Engineering details still to verify: exact lock order and isolation behavior, stale job gating, after-commit delivery recovery and deduplication, file replacement consistency, session invalidation recovery, route/policy/listener registration, exact error envelope, infrastructure settings, and integration-level event mapping. Use existing schema first; any necessary schema or requirement change must be handled explicitly rather than silently introduced.
 
@@ -339,7 +340,7 @@ Engineering details still to verify: exact lock order and isolation behavior, st
 - Sign in with `student_id` (1–11 digits, string, leading zeros preserved) and password. Student receives a full session after successful authentication; Admin/Owner must first complete registered-email OTP. Self-registration email verification and manual student creation exemption remain unchanged. Email OTP is two-step verification, not phishing-resistant MFA.
 - Idle timeout 7 days; absolute lifetime 30 days for every role; no remember-me. Only eligible authenticated user activity extends idle expiry; background polling, push and WebSocket heartbeats must not extend it. Both limits enforced server-side. Long privileged sessions increase residual takeover risk.
 - Global logout, password reset/change, ban and role transition increment `users.auth_version` atomically with the authoritative account mutation, then delete indexed Redis sessions and invalidate pending authentication/proofs; retry failed cleanup. Compare session version to current authoritative user on every protected request and sensitive mutation; fail closed on store errors. Unban never resurrects sessions. Account deletion rejects missing identities. No extra query when current user already fetched. Disconnect revoked WebSockets and reauthorize subscriptions; in-flight responses cannot be retroactively withdrawn.
-- Owner must verify registered-email OTP before semester reset/end, promotion or demotion. Self-account deletion remains current-password verified for Students. Self-email change requires OTP to both old and new addresses before commit; existing role permissions otherwise remain unchanged. No expansion of Admin/Owner profile-edit rights is implied; exact scope must be confirmed against the PRD. Administrative editing of student email without OTP remains a distinct legacy workflow and takeover risk requiring explicit review; do not silently disable it.
+- Owner must verify registered-email OTP before semester start, semester reset/end, promotion or demotion. Self-account deletion remains current-password verified for Students. Self-email change requires OTP to both old and new addresses before commit; existing role permissions otherwise remain unchanged. No expansion of Admin/Owner profile-edit rights is implied; exact scope must be confirmed against the PRD. Admin and Owner cannot directly edit a student email address. A student verifies the old and new email addresses through OTP. Revoke all sessions after successful commit. Recovery without the old email and unspecified privileged self-profile or administrative fields remain denied pending clarification (D06–D07).
 - Engineering contract: reuse unified OTP routes. Add `login_verification` and `sensitive_operation` purposes; the latter binds proof to exact action and target. Email change uses the existing `email_change` purpose with server-side stage `old` then `new`, shared issuance quota; new address is the validated target, never arbitrary recipient. All proof/challenge states bind actor, purpose, target, auth_version and initiating browser context; 5-minute single-use proof, 5-minute login challenge, atomic consume and fail closed. No extra SQL OTP table. Resend does not restart password verification indefinitely. Require a new password login when pending login expires; recheck role, ban and epoch before issuing full session. No privileged session before OTP success.
 - Password policy: Password: 8–128 Unicode characters, uppercase, lowercase, digit and non-whitespace punctuation/symbol required; reject all whitespace and common/breached passwords; Argon2id salted hash only; no plaintext or reversible password storage.
 - Password recovery uses registered email and existing proof flow, with all-device revocation after success; no automatic login. Email-only recovery and email OTP are not independent phishing-resistant factors; stronger authenticator remains a future recommendation, not approved requirement. No new Owner recovery bypass.
@@ -351,3 +352,7 @@ Courses owns GeminiClient (REST), AISummaryGenerationService, AISummaryValidator
 
 ## Baseline precedence
 See `../00-governance/BASELINE_RULES.md` and `OPEN_DECISIONS.md`. Older conflicting statements are not implementation authority.
+
+## Implementation planning alignment — 2026-12-02
+
+**SemesterManagement** owns `semesters`, active-term reads and lifecycle guarding. It coordinates reset through owning module services. Completed semester IDs, numbers and dates are retained permanently. Audit records the successful administrative lifecycle mutation atomically. Projects audits administrative project CRUD and leader reassignment. AI retry and withdrawal audit through Courses. See the [dependency map](../08-implementation-planning/SIM_Module_Dependency_Map.md) for the phased graph.

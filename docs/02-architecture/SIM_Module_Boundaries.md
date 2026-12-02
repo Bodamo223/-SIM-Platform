@@ -7,7 +7,8 @@ Modular Monolith. A single backend application divided into independent modules 
 | Module | Responsibilities |
 |---|---|
 | Identity & Access | Registration, authentication, authorization, roles, profiles, academic levels and groups, verification, OTP, passwords, bans, deletion, sessions, online presence |
-| Courses | Course definitions, semesters, prerequisites, lectures, sections, weekly options, one-time changes, educational files, PDF, AI summaries, content analytics |
+| SemesterManagement | Owns semesters and coordinates start, end, reset and write fencing |
+| Courses | Course definitions, lectures, sections, weekly options, one-time changes, educational files, PDF, AI summaries, content analytics |
 | User Schedule | Course and option selections, weekly schedules, credit hours, validation, conflicts, confirmation, status, handling Courses changes |
 | Assignments | Assignments, deadlines, submission tracking and status rules |
 | Exams | Exam management, types, scheduling and conflict validation |
@@ -35,8 +36,12 @@ OTP and Online Presence belong to Identity & Access. Content Analytics, AI Summa
 Each module owns its data and business logic. Cross-module access uses services or domain events. Shared infrastructure owns technical capabilities, not business rules. Do not create independent modules without architectural justification.
 
 ## Approved Structure
-8 core business modules, 1 presentation/query layer, 8 shared infrastructure components.
+9 core business modules, 1 presentation/query layer, 8 shared infrastructure components.
 
 
 ## Baseline precedence
 See `../00-governance/BASELINE_RULES.md` and `OPEN_DECISIONS.md`. Older conflicting statements are not implementation authority.
+
+## Implementation planning alignment — 2026-12-02
+
+**SemesterManagement** owns `semesters`, active-term reads and lifecycle guarding. It coordinates reset through owning module services. Completed semester IDs, numbers and dates are retained permanently. Audit records the successful administrative lifecycle mutation atomically. Projects audits administrative project CRUD and leader reassignment. AI retry and withdrawal audit through Courses. See the [dependency map](../08-implementation-planning/SIM_Module_Dependency_Map.md) for the phased graph.

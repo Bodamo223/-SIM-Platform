@@ -36,3 +36,7 @@ Accurate statistics, working drill-down, search and quick actions; automatically
 
 ## AI summary management alignment 0.2
 Within Courses management, display current summary status, safe error, attempts and deferred time. Admin/Owner can retry failed or withdraw ready summaries under Courses rules. No independent AI dashboard table or student generation action.
+
+## Implementation planning alignment — 2026-12-02
+
+The Admin Dashboard remains read-only. Recent Activity reflects approved project and manual AI audits under D04/D05. Use module query contracts without granting operational access.

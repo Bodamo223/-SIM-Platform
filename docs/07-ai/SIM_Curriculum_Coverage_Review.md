@@ -31,3 +31,11 @@ All blocks retain origin and source_pages. Actual 3D graphics, complex UML, sign
 
 ## Testing handoff
 Candidate golden samples: Computer Programming, Data Structures, Design and Analysis of Algorithms, Linear Algebra, Numerical Computation, Introduction to Probability, Physics II, Database, Software Requirements Analysis, Operating Systems, Computer Graphics, Multimedia Systems, Game Programming or AI for Game, Arabic or English, and a scanned lecture. Select actual authorized PDFs and include all 28 block types across fixtures. No model requests made now. Execute mocked backend tests during implementation; real provider integration and human rubric evaluation after backend implementation, before production activation. Frontend accessibility and rendering tests follow frontend integration. Revisit elective coverage when names or material become available.
+
+## Implementation planning alignment — 2026-12-02
+
+D18 remains open until authentic elective names, syllabi and representative authorized materials justify coverage or an approved schema change. The 28 block types are candidates.
+
+## Implementation planning alignment — 2026-12-02
+
+The study-plan PDF lists elective credit slots without subject names and does not show numeric identifiers for some university subjects, including English, Arabic and Human Rights. Keep those entries unresolved until official catalog evidence is obtained. Do not import its historical prerequisite annotations into SIM (D03).

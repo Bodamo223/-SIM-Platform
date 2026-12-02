@@ -179,3 +179,7 @@ Official documentation to consult for selected versions and current provider ter
 - Gemini: https://ai.google.dev/gemini-api/docs/pricing
 - Brevo: https://www.brevo.com/pricing/
 - GitHub billing: https://docs.github.com/en/billing
+
+## Implementation planning alignment — 2026-12-02
+
+D16 requires job-specific timeout and retry policies, reconciliation and at most three attempts for safely retryable deadlock transactions. Finalize settings before affected work. D19 requires dated infrastructure and cost evidence. No runtime workloads, restore evidence or service quotas were measured in planning.

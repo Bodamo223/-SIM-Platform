@@ -46,7 +46,6 @@ Owns:
 
 
 - Course types.
-- Informational prerequisites: representation unresolved (D03).
 - Lecture and Section definitions.
 - Lecture and Section schedule options.
 - Educational content metadata.
@@ -314,7 +313,6 @@ Stable course definitions remain available, including:
 
 
 - Course Type.
-- Informational prerequisites, if representation is approved (D03).
 
 ### 6.3 Data That Is Deleted
 
@@ -400,3 +398,7 @@ The following matters will be addressed in later architecture stages:
 
 ## Baseline precedence
 See `../00-governance/BASELINE_RULES.md` and `OPEN_DECISIONS.md`. Older conflicting statements are not implementation authority.
+
+## Implementation planning alignment — 2026-12-02
+
+**SemesterManagement** owns `semesters`, active-term reads and lifecycle guarding. It coordinates reset through owning module services. Completed semester IDs, numbers and dates are retained permanently. Audit records the successful administrative lifecycle mutation atomically. Projects audits administrative project CRUD and leader reassignment. AI retry and withdrawal audit through Courses. See the [dependency map](../08-implementation-planning/SIM_Module_Dependency_Map.md) for the phased graph.

@@ -1,0 +1,13 @@
+{
+  "_note": "كل مفتاح هو رد API كامل لحالة مختلفة. الـ lecture ثابت للاختصار.",
+  "explanation_processing": { "data": { "lecture": { "id": 106, "title": "Graphs", "course": { "id": 12, "name": "Data Structures" } }, "explanation": { "status": "processing" }, "pdf": { "status": "ready", "file_name": "graphs.pdf", "page_count": 30, "url": "/api/lectures/106/pdf" } } },
+  "explanation_failed": { "data": { "lecture": { "id": 106, "title": "Graphs", "course": { "id": 12, "name": "Data Structures" } }, "explanation": { "status": "failed" }, "pdf": { "status": "ready", "file_name": "graphs.pdf", "page_count": 30, "url": "/api/lectures/106/pdf" } } },
+  "explanation_unavailable": { "data": { "lecture": { "id": 106, "title": "Graphs", "course": { "id": 12, "name": "Data Structures" } }, "explanation": { "status": "unavailable" }, "pdf": { "status": "ready", "file_name": "graphs.pdf", "page_count": 30, "url": "/api/lectures/106/pdf" } } },
+  "explanation_partial": { "data": { "lecture": { "id": 106, "title": "Graphs", "course": { "id": 12, "name": "Data Structures" } }, "explanation": { "status": "partial", "sections": { "introduction": { "intro": "مقدمة عن الـ Graphs.", "objectives": ["تعريف الـ Graph"] }, "main_explanation": { "topics": [{ "title": "التعريف", "blocks": [{ "type": "paragraph", "text": "الـ Graph مجموعة رؤوس وأضلاع." }] }] } } }, "pdf": { "status": "ready", "file_name": "graphs.pdf", "page_count": 30, "url": "/api/lectures/106/pdf" } } },
+  "pdf_processing": { "data": { "lecture": { "id": 106, "title": "Graphs", "course": { "id": 12, "name": "Data Structures" } }, "explanation": { "status": "ready", "sections": { "final_summary": { "points": ["ملخص قصير"] } } }, "pdf": { "status": "processing" } } },
+  "pdf_unavailable": { "data": { "lecture": { "id": 106, "title": "Graphs", "course": { "id": 12, "name": "Data Structures" } }, "explanation": { "status": "ready", "sections": { "final_summary": { "points": ["ملخص قصير"] } } }, "pdf": { "status": "unavailable" } } },
+  "pdf_failed": { "data": { "lecture": { "id": 106, "title": "Graphs", "course": { "id": 12, "name": "Data Structures" } }, "explanation": { "status": "ready", "sections": { "final_summary": { "points": ["ملخص قصير"] } } }, "pdf": { "status": "failed" } } },
+  "both_unavailable": { "data": { "lecture": { "id": 106, "title": "Graphs", "course": { "id": 12, "name": "Data Structures" } }, "explanation": { "status": "unavailable" }, "pdf": { "status": "unavailable" } } },
+  "error_404": { "error": { "code": "LECTURE_NOT_FOUND", "message": "المحاضرة غير موجودة", "details": null } },
+  "error_403": { "error": { "code": "FORBIDDEN", "message": "ليس لديك صلاحية الوصول", "details": null } }
+}

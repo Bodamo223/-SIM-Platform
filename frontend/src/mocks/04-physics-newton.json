@@ -1,0 +1,70 @@
+{
+  "data": {
+    "lecture": { "id": 104, "title": "قوانين نيوتن للحركة", "lecture_number": 6, "course": { "id": 31, "name": "Physics 1" } },
+    "explanation": {
+      "status": "ready",
+      "sections": {
+        "introduction": {
+          "intro": "قوانين نيوتن بتفسر العلاقة بين **القوة** و**الحركة**. هنركز على القانون الثاني لأنه الأكتر استخدامًا في المسائل.",
+          "objectives": ["صياغة قانون نيوتن الثاني", "حساب القوة المحصلة والعجلة", "استخدام الوحدات الصحيحة في الحل"]
+        },
+        "main_explanation": {
+          "topics": [
+            {
+              "title": "القانون الثاني لنيوتن",
+              "blocks": [
+                { "type": "paragraph", "text": "عجلة الجسم تتناسب طرديًا مع القوة المحصلة وعكسيًا مع كتلته." },
+                { "type": "equation", "display": true, "latex": "\\sum \\vec{F} = m\\,\\vec{a}", "explanation": "مجموع القوى المؤثرة يساوي الكتلة في العجلة." }
+              ]
+            },
+            {
+              "title": "الوحدات والكميات",
+              "blocks": [
+                {
+                  "type": "table",
+                  "columns": ["الكمية", "الرمز", "الوحدة"],
+                  "rows": [["القوة", "$F$", "نيوتن (N)"], ["الكتلة", "$m$", "كيلوجرام (kg)"], ["العجلة", "$a$", "$\\text{m/s}^2$"]]
+                },
+                { "type": "callout", "variant": "warning", "title": "انتبه", "text": "لازم تحول الكتلة إلى **kg** قبل التعويض، لأن $1\\,N = 1\\,kg \\cdot m/s^2$." }
+              ]
+            },
+            {
+              "title": "الوزن مقابل الكتلة",
+              "blocks": [
+                { "type": "equation", "display": true, "latex": "W = mg, \\quad g \\approx 9.8\\ \\text{m/s}^2" },
+                { "type": "list", "style": "unordered", "items": ["الكتلة ثابتة في أي مكان", "الوزن يتغير حسب الجاذبية"] }
+              ]
+            }
+          ]
+        },
+        "examples_questions": {
+          "items": [
+            {
+              "kind": "example",
+              "title": "حساب العجلة",
+              "problem": "جسم كتلته $m = 4\\ kg$ تؤثر عليه قوة محصلة $F = 20\\ N$. أوجد العجلة.",
+              "steps": ["من القانون: $a = \\frac{F}{m}$", "نعوض: $a = \\frac{20}{4}$", "$a = 5\\ \\text{m/s}^2$"],
+              "answer": "$a = 5\\ \\text{m/s}^2$",
+              "explanation": "الوحدات: $N / kg = m/s^2$ وهي وحدة العجلة."
+            },
+            { "kind": "question", "question": "هل تتغير كتلة رائد الفضاء على القمر؟", "answer": "لا، الكتلة ثابتة. الوزن فقط هو اللي يقل." }
+          ]
+        },
+        "rules_key_points": {
+          "items": [
+            { "kind": "rule", "title": "القانون الثاني", "text": "العجلة تتناسب مع القوة المحصلة:", "equation": "a = \\frac{\\sum F}{m}", "conditions": ["الكتلة ثابتة", "الإطار مرجعي غير متسارع"] }
+          ]
+        },
+        "common_mistakes": {
+          "items": [
+            { "title": "الخلط بين الوزن والكتلة", "mistake": "التعويض بالوزن (N) مكان الكتلة (kg).", "why": "الوزن قوة والكتلة كمية مختلفة.", "correction": "احسب الكتلة: $m = W / g$." }
+          ]
+        },
+        "final_summary": {
+          "points": ["$\\sum F = ma$", "الوحدة المعتمدة: $N = kg \\cdot m/s^2$", "الوزن $W = mg$"]
+        }
+      }
+    },
+    "pdf": { "status": "ready", "file_name": "physics-06.pdf", "page_count": 22, "url": "/api/lectures/104/pdf" }
+  }
+}

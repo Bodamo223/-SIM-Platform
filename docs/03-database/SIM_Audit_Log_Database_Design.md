@@ -45,3 +45,11 @@ The owning module calls a central Audit Log service within the same MySQL transa
 
 ## Review and testing
 Test role access, snapshot correctness, transaction rollback, repeated operations, actor deletion, entity deletion, semester reset, retention cutoff and secret exclusion. Exact action mappings and snapshot allowlists must be reconciled with each module PRD. Retention, expanded audit scope, enum values and index selection are delegated design decisions. No migrations have been executed or tested.
+
+## Implementation planning alignment — 2026-12-02
+
+D04 records only successful administrative project create, update, delete and leader changes. D05 uses update on ai_summary with safe before/after status and actor information for manual retry and withdrawal. Exclude automated AI and student team activity. Apply explicit allowlists and atomic audit writes. Preserve 365-day audit retention. D16 proposes 14 days for separate operational logs.
+
+## Implementation planning alignment — 2026-12-02
+
+The existing audit_logs.module enum includes schedule_builder and has no SemesterManagement value. D01 changes ownership, and D04/D05 do not change that enum. Before enabling lifecycle audit producers, agree whether existing start/end records use the legacy serialized token with a SemesterManagement UI label or whether to approve an enum/API change. Preserve historical filters and snapshots. See OD-09.

@@ -1,29 +1,29 @@
-# Open decisions and readiness gates
-No invented approval. Resolve design decisions with Owner during first implementation-planning checkpoint; do not implement affected features until resolved. Tests belong during/after implementation as indicated.
+# Open decisions and verification gates
 
-| ID | Decision / gap | Recommendation (not approved) | Gate |
+The approved direction for D01–D22 is in [ADR Register](ADR_REGISTER.md). The items below require a design decision or verification evidence before the affected operation is enabled. Each is open as of 2026-12-02. An open implementation detail does not reopen the approved requirement.
+
+| ID | Open item | Affected tasks | Closure criteria |
 |---|---|---|---|
-| D01 | Semester lifecycle owner | UserSchedule owns semester lifecycle coordination; Courses owns options | Before migrations/reset |
-| D02 | Ended semester rows | Retain minimal semester dates/IDs, no content archive | Before reset |
-| D03 | Informational prerequisites, missing course codes for named university subjects | Approve display representation and real catalog identifiers; no synthetic IDs | Before catalog implementation |
-| D04 | Projects audit PRD conflicts with Audit Log PRD | Audit admin project CRUD and leader reassignment only | Before project mutations |
-| D05 | AI retry/withdraw audit mapping | Existing update enum + ai_summary entity and safe status snapshots | Before AI mutations |
-| D06 | Administrative email edits bypass old/new verification; privileged self-profile rights | Explicitly decide allowed fields and takeover-resistant verification; deny unspecified permissions | Before Identity implementation |
-| D07 | Email change session revocation and Owner semester-start step-up | Revoke all sessions on email change; step-up on start as well as end | Before Identity/semester implementation |
-| D08 | Assignment extension still past; status row initialization | Remain missed if deadline still elapsed; decide eager vs lazy with concurrency tests | Before assignments |
-| D09 | Exam expiry and course-change recipients | End time exclusive; notify union of affected old/new course audiences without leaking content | Before exams |
-| D10 | Pending join requests after acceptance, cancellation/expiry | Keep pending but block acceptance while in team; confirm cancellation/expiry separately | Before projects |
-| D11 | Duplicate active schedule exception and conflict details | One active exception per option/date; confirm exact invalidation and notification behavior | Before schedule exceptions |
-| D12 | Notification categories, weekly/date grouping, shared-browser push ownership | Explicit recipient and subscription lifecycle matrix | Before notifications |
-| D13 | Views deduplication and successful display | Best-effort client event, idempotency design; cannot prove a human viewed PDF | Before analytics |
-| D14 | JS integer safety and API resource details | Serialize IDs as strings if approved; verify actual frontend contract | Before API integration |
-| D15 | PDF conversion async vs published upload contract | Preserve ready-only publication; design staging separately if required | Before file handling |
-| D16 | Exact snapshot allowlists, operational log retention, lock ordering, reconciliation intervals, worker/timeouts | Document in implementation planning and test | Before affected code |
-| D17 | Provider terms, under-18 eligibility, permission to send PDFs, exact model ID and disabled billing | Verify official terms and account; keep AI disabled until resolved | Before provider calls/activation |
-| D18 | Elective names, syllabi, real lectures and 28-block coverage | Obtain missing course list and revise candidate schema if needed | Before AI production acceptance |
-| D19 | Deployment free capacity, offsite encrypted backup, mail quota, domain availability | Verify real infrastructure; no paid auto-upgrade | Before deployment |
-| D20 | Production PDF limits, schema complexity, Gemini compatibility and factual quality | Test with authorized samples after backend; no production guarantee | After backend / testing |
-| D21 | Database timestamp conventions, migration ordering and actual FK/check enforcement | Verify MySQL/Laravel behavior in migrations | Backend implementation |
-| D22 | AI failure/policy distinction and attempt lifetime across delete/reupload | Enforce shared quota; confirm abuse controls and safe student status mapping | Before AI generation |
-
-Runtime gates: migration up/down and schema inspection; route:list inventory; authorization/CSRF/OTP/ban/revocation; transactions and concurrent term reset; queue crash recovery; provider integration (after backend); frontend RTL/renderers/accessibility; human AI rubric and load/security/restore testing before release. No tests executed against running application here.
+| D03 | Missing authentic course codes and catalog provenance | CR-02 | Obtain official catalog evidence. Keep unknown entries out of seeding. |
+| D06 | Recovery when the old email is unavailable and unspecified privileged self-profile/admin field permissions | IA-05 IA-06 FE-02 | Deny unspecified paths. Confirm approved field matrix for supported actions and request Owner ruling before enabling any additional access. |
+| D07 | Exact start-proof target binding when no semester row exists | IA-02 SEM-03 FE-03 | Approve deterministic server-bound action request context using existing OTP routes and no fabricated database ID. End remains bound to active semester ID. |
+| D10 | Cancellation persistence and client response semantics on a racing/stale accept | PRJ-02 PRJ-06 FE-04 | Evaluate atomic deletion against pending-only contract and existing statuses. Obtain decision if cancellation cannot be expressed without new schema or API. No new persisted state or route authorized. |
+| D13 | Deduplication and idempotency mechanism with durable 30-minute suppression | CR-11 FE-04 | Approve lock identity, interval edge, stale file reporting and commit/retry handling. Verify concurrency on the authoritative store. |
+| D14 | Exact compatible request-side ID format and audit snapshot numeric-field mapping | FND-08 FE-01 VER-02 | Verify canonical server parsing, route bounds, React compatibility and string IDs in known snapshot fields. Preserve counts, enum values and opaque tokens. |
+| D15 | Synchronous or asynchronous PDF conversion and processing limits | CR-09 | Measure representative conversion. If ready-only publication cannot be preserved by the existing upload contract, seek approval before any contract or schema extension. |
+| D16 | Exact lock order, allowlists, reconciliation intervals, job-specific timeouts, retry policies and log retention | FND-07 LIFE-01 AUD-01 AI-04 OPS-02 | Approve per-operation specifications. Treat 14 days for operational logs as proposed and independent of 365-day audit retention. |
+| D17 | Gemini runtime eligibility, terms, permission, quotas, model and no-billing controls | AI-02 AI-07 DEP-04 | Collect official and account-specific evidence before first live provider request. |
+| D18 | Elective names, syllabi and representative documents; 28-block coverage | AI-03 FE-06 AI-07 | Collect authorized material and review coverage before schema approval/activation. |
+| D19 | Capacity, quotas, availability, domain costs and encrypted offsite backup feasibility | DEP-01 DEP-02 DEP-03 | Capture current provider evidence and restore results before release. |
+| D20 | Live PDF/schema validation, factual and educational rubric, React renderer | AI-07 DEP-04 | Validate after backend and renderer implementation. Keep production AI disabled until passed. |
+| D21 | Actual schema, constraints, migration/rollback and transaction integrity | FND-07 VER-01 | Run isolated MySQL checks. Store schema and concurrency evidence. |
+| D22 | Durable retry identity/accounting through delete and reupload | AI-04 AI-05 | Confirm which source identity survives reupload and safe budget handling before affected code. Preserve Pacific-day baseline and current states. |
+| OD-01 | Project course reassignment with existing teams and exact discovery/detail privacy projection | PRJ-04 PRJ-05 | Keep unapproved cases closed until policy reconciles eligibility, memberships and data minimization. |
+| OD-02 | Schedule reconfirmation overwrite policy, history JSON, past weeks, and invalidation precedence | SS-03 SS-04 SS-05 CR-07 | Use published constraints. Ask Owner where existing PRD and contract leave observable policy unresolved. |
+| OD-03 | Notification week-counter boundary, manual category control, automatic account/system event map and shared-browser registration transfer | NOT-02 NOT-03 NOT-04 NOT-05 | Keep unapproved triggers/transfer disabled. Verify Cairo grouping and agree a safe cross-owner conflict policy. |
+| OD-04 | Exact assignment expiry materialization and historic status under enrollment changes | ASG-04 ASG-03 | Confirm compatibility with the existing scheduler rule. Lazy row creation and effective-time semantics are already approved. |
+| OD-05 | Exact viewer/admin distinction for deduplication | CR-11 CR-12 | Apply 30-minute window to students. Preserve approved administrator-view accounting and confirm if equivalent deduplication is desired. |
+| OD-06 | Other delegated API/UI details, including paging, file transport limits and sensitive projections | FE-01 VER-02 DASH-01 | Record affected template and obtain clarification for unresolved observable behavior before enabling it. |
+| OD-07 | Laravel upgrade and static analysis compatibility; infrastructure framework tables | FND-03 FND-04 FND-07 | Record selected framework and actual tool requirements. Review default infrastructure migrations independently from business schema. |
+| OD-08 | Reset ordering, physical cleanup recovery and permissible downtime | LIFE-01 LIFE-02 LIFE-04 | Prove fencing and restore/failure behavior before enabling destructive operations. |
+| OD-09 | The existing Audit Log module enum uses schedule_builder and has no SemesterManagement value | AUD-01 SEM-03 LIFE-04 AUD-02 DASH-01 | Approve use of the legacy serialized token for new lifecycle audits with an updated display label, or separately approve an enum/API migration. Preserve historic filters. |

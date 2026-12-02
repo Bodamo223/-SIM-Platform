@@ -1,0 +1,32 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies
+node_modules/
+vendor/
+
+# Build artifacts
+dist/
+
+# Backups and archives
+/_backup/
+/_archive/
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# IDE settings
+.idea/
+
+# Testing artifacts
+coverage/
+.phpunit.result.cache
+.phpunit.cache/

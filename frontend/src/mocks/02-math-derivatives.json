@@ -1,0 +1,89 @@
+{
+  "data": {
+    "lecture": { "id": 102, "title": "قواعد الاشتقاق", "lecture_number": 4, "course": { "id": 3, "name": "Calculus 1" } },
+    "explanation": {
+      "status": "ready",
+      "sections": {
+        "introduction": {
+          "intro": "المشتقة بتقيس **معدل تغير** دالة عند نقطة. في المحاضرة دي هنتعلم القواعد اللي بتسهل علينا الاشتقاق من غير ما نرجع للتعريف بالنهايات كل مرة.",
+          "objectives": [
+            "تطبيق قاعدة القوة وقاعدة الجمع",
+            "استخدام قاعدة الضرب والقسمة",
+            "اشتقاق دالة مركبة بقاعدة السلسلة"
+          ]
+        },
+        "main_explanation": {
+          "topics": [
+            {
+              "title": "تعريف المشتقة",
+              "blocks": [
+                { "type": "paragraph", "text": "مشتقة الدالة $f(x)$ هي النهاية التالية لو كانت موجودة:" },
+                { "type": "equation", "display": true, "latex": "f'(x) = \\lim_{h \\to 0} \\frac{f(x+h) - f(x)}{h}", "explanation": "نسبة التغير في `f` على التغير في `x` لما التغير يقرب من الصفر." }
+              ]
+            },
+            {
+              "title": "قاعدة القوة",
+              "blocks": [
+                { "type": "definition", "term": "Power Rule", "text": "لو $f(x) = x^n$ فإن $f'(x) = n x^{n-1}$ لأي عدد حقيقي $n$." },
+                { "type": "equation", "display": true, "latex": "\\frac{d}{dx} x^5 = 5x^4" },
+                { "type": "callout", "variant": "tip", "title": "نصيحة", "text": "الثابت مشتقته صفر: $\\frac{d}{dx}(7) = 0$." }
+              ]
+            },
+            {
+              "title": "قاعدة الضرب وقاعدة السلسلة",
+              "blocks": [
+                { "type": "equation", "display": true, "latex": "(uv)' = u'v + uv'" },
+                { "type": "equation", "display": true, "latex": "\\frac{d}{dx} f(g(x)) = f'(g(x)) \\cdot g'(x)" },
+                { "type": "paragraph", "text": "في السلسلة بنشتق الدالة **الخارجية** وبنسيب الداخلية، ثم نضرب في مشتقة الداخلية." }
+              ]
+            }
+          ]
+        },
+        "examples_questions": {
+          "items": [
+            {
+              "kind": "example",
+              "title": "اشتقاق دالة مركبة",
+              "problem": "أوجد مشتقة $y = (3x^2 + 1)^4$.",
+              "steps": [
+                "نفرض $u = 3x^2 + 1$ فتصبح $y = u^4$.",
+                "$\\frac{dy}{du} = 4u^3$",
+                "$\\frac{du}{dx} = 6x$",
+                "نضرب: $\\frac{dy}{dx} = 4(3x^2+1)^3 \\cdot 6x$"
+              ],
+              "answer": "$\\frac{dy}{dx} = 24x(3x^2+1)^3$",
+              "explanation": "طبقنا قاعدة السلسلة: مشتقة الخارجية في مشتقة الداخلية."
+            },
+            {
+              "kind": "example",
+              "title": "قاعدة الضرب",
+              "problem": "أوجد مشتقة $f(x) = x^2 \\sin x$.",
+              "steps": ["$u = x^2$ و $v = \\sin x$", "$u' = 2x$ و $v' = \\cos x$", "$f' = 2x \\sin x + x^2 \\cos x$"],
+              "answer": "$f'(x) = 2x\\sin x + x^2\\cos x$"
+            }
+          ]
+        },
+        "rules_key_points": {
+          "items": [
+            { "kind": "rule", "title": "قاعدة القسمة", "text": "لو $u$ و $v$ دالتين قابلتين للاشتقاق:", "equation": "\\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2}", "conditions": ["$v(x) \\neq 0$"] },
+            { "kind": "rule", "title": "مشتقات شائعة", "text": "$(\\sin x)' = \\cos x$ و $(e^x)' = e^x$ و $(\\ln x)' = \\frac{1}{x}$", "conditions": ["$x > 0$ في حالة $\\ln x$"] }
+          ]
+        },
+        "common_mistakes": {
+          "items": [
+            { "title": "نسيان قاعدة السلسلة", "mistake": "اشتقاق $(3x^2+1)^4$ كأنه $4(3x^2+1)^3$ فقط.", "why": "تجاهلنا مشتقة الدالة الداخلية.", "correction": "اضرب في $6x$ لتحصل على $24x(3x^2+1)^3$." },
+            { "title": "مشتقة حاصل الضرب", "mistake": "كتابة $(uv)' = u'v'$.", "why": "المشتقة لا توزع على الضرب.", "correction": "استخدم $(uv)' = u'v + uv'$." }
+          ]
+        },
+        "final_summary": {
+          "points": [
+            "قاعدة القوة: $(x^n)' = nx^{n-1}$",
+            "قاعدة الضرب: $(uv)' = u'v + uv'$",
+            "قاعدة السلسلة: اشتق الخارجية ثم اضرب في مشتقة الداخلية"
+          ]
+        }
+      }
+    },
+    "pdf": { "status": "ready", "file_name": "calculus-04.pdf", "page_count": 31, "url": "/api/lectures/102/pdf" }
+  }
+}
