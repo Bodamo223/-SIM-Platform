@@ -1,52 +1,56 @@
-# SIM Platform — Assignments API Design
+# منصة SIM — تصميم واجهات برمجة التطبيقات للتكليفات (Assignments API Design)
 
-Status: proposed contracts under Owner delegation; implementation and integration verification pending.
+الحالة: عقود مقترحة بتفويض من المالك (`Owner`)؛ التنفيذ والتحقق من التكامل قيد الانتظار.
 
-## 1. Sources and scope
+## 1. المصادر والنطاق
 
-SIM_Assignments_PRD.md; SIM_Assignments_Database_Design.md; SIM_User_Schedule_API_Design.md; SIM_Database_Review.md. No actual submissions or attachments.
+المصادر: `SIM_Assignments_PRD.md`؛ `SIM_Assignments_Database_Design.md`؛ `SIM_User_Schedule_API_Design.md`؛ `SIM_Database_Review.md`. لا توجد تسليمات فعلية للملفات أو مرفقات.
 
-## 2. Common contract
+## 2. العقد المشترك
 
-All paths are relative to `/api/v1`. Every route requires an authenticated active account. S = Student; M = Admin or Owner. Student identity is derived from the session. Apply Sanctum stateful authentication, CSRF protection for mutations, policies, Form Requests and API Resources. Authorize every target and nested relationship; never trust a client-supplied actor. GET has no body; query parameters are identified explicitly. IDs are positive integers; page is a positive integer; proposed page size 20 unless an approved module rule overrides it. Unknown mutable fields are rejected. JSON keys are snake_case. Success resources use `{ "data": ... }`; paginated collections also have `links` and `meta`; 204 has no body. Common failures for every route: 400 malformed request, 401 unauthenticated, 403 forbidden/banned, 404 missing or concealed target, 422 invalid input, 429 throttled, 500 unexpected error; 409 for state conflicts. Error body `{ "message": "...", "code": "STABLE_CODE" }`, with `errors` for validation. UTC timestamps use ISO 8601; academic local dates/times use Africa/Cairo. Read operations have no side effects except explicit read-status mutations. Use module services, transactions, constraints, and after-commit external delivery. Route names, proposed page sizes, resource projections and error codes are engineering choices, not new functional requirements. No PRD or schema edits.
+جميع المسارات نسبية إلى `/api/v1`. يتطلب كل مسار حساباً نشطاً ومُصادَقاً عليه (Authenticated Active Account). يرمز `S` إلى الطالب (`Student`)؛ ويرمز `M` إلى المسؤول (`Admin`) أو المالك (`Owner`). تُستمد هوية الطالب من الجلسة (Session). يجب تطبيق المصادقة المعتمدة على الحالة في Sanctum (Stateful Authentication)، وحماية CSRF لعمليات التعديل (Mutations)، والسياسات (Policies)، وطلبات التحقق (Form Requests)، وموارد API (`API Resources`). يجب تفويض (Authorize) كل هدف وكل علاقة متداخلة؛ ويُمنع الوثوق بمُعرّف الفاعل (Actor) المُرسَل من العميل. لا تحتوي طلبات `GET` على جسم طلب (Request Body)؛ وتُحدَّد معاملات الاستعلام (Query Parameters) صراحةً. تكون المعرّفات أعداداً صحيحة موجبة؛ ومعامل `page` عدداً صحيحاً موجباً؛ وحجم الصفحة المقترح هو 20 ما لم يتجاوزه نص معتمد خاص بوحدة معينة. تُرفض الحقول القابلة للتعديل غير المعروفة. تستخدم مفاتيح JSON صيغة `snake_case`. تستخدم استجابات النجاح للموارد `{ "data": ... }`؛ كما تتضمن المجموعات المُرقَّمة (Paginated Collections) مفتاحَي `links` و`meta`؛ ولا يحتوي الرمز `204` على جسم استجابة. الإخفاقات المشتركة لكل مسار: `400` طلب غير صالح الصياغة، `401` غير مُصادَق عليه، `403` محظور أو ممنوع الصلاحية، `404` هدف غير موجود أو مُخفى، `422` مدخلات غير صالحة، `429` تجاوز حد المعدّل (Rate Limiting)، `500` خطأ غير متوقع؛ و`409` لتعارضات الحالة. يكون جسم الخطأ بصيغة `{ "message": "...", "code": "STABLE_CODE" }`، مع إضافة `errors` لأخطاء التحقق من الصحة (Validation). تستخدم الطوابع الزمنية بتوقيت UTC معيار ISO 8601؛ وتستخدم التواريخ والأوقات الأكاديمية المحلية توقيت `Africa/Cairo`. ليس لعمليات القراءة أي آثار جانبية باستثناء تعديلات حالة القراءة الصريحة. يجب استخدام خدمات الوحدات (Module Services)، والمعاملات (Database Transactions)، والقيود (Constraints)، والتسليم الخارجي بعد إتمام المعاملة (After-Commit External Delivery). تُعد أسماء المسارات، وأحجام الصفحات المقترحة، وإسقاطات الموارد (Resource Projections)، وأكواد الأخطاء خيارات هندسية وليست متطلبات وظيفية جديدة. لا توجد تعديلات على مستندات PRD أو مخطط قاعدة البيانات (Schema).
 
-## 3. Response resources
+## 3. موارد الاستجابة (Response Resources)
 
-Assignment: id, course_id, title, submission_requirements, max_marks (nullable), location, deadline, created_at, updated_at. StudentAssignment: Assignment plus status and submitted_at (nullable). StudentStatus: user_id, student_id (institutional string), name, status, submitted_at. Statistics: proposed total, not_submitted, submitted, missed counts derived from accessible assignments; exact frontend counters to reconcile. Group: course {id,name,course_code}, assignments StudentAssignment[].
+- `Assignment`: تحتوي على `id`, `course_id`, `title`, `submission_requirements`, `max_marks` (يقبل `null`), `location`, `deadline`, `created_at`, `updated_at`.
+- `StudentAssignment`: حقول `Assignment` إضافةً إلى `status` و`submitted_at` (يقبل `null`).
+- `StudentStatus`: تحتوي على `user_id`, `student_id` (نص الرقم الجامعي المؤسسي)، `name`, `status`, `submitted_at`.
+- `Statistics`: أعداد مقترحة `total`, `not_submitted`, `submitted`, `missed` مشتقة من التكليفات المتاحة للطالب؛ وتحتاج العدادات الدقيقة في الواجهة الأمامية إلى مطابقة (Reconciliation).
+- `Group`: تحتوي على `course` (`{id,name,course_code}`)، ومصفوفة `assignments` من نوع `StudentAssignment[]`.
 
-## 4. Endpoint contracts (10 routes)
+## 4. عقود نقاط النهاية (10 مسارات)
 
-| Method and path | Access | Request / validation | Success response | Specific errors (in addition to common errors) |
+| الطريقة والمسار (Method and path) | صلاحية الوصول | الطلب / التحقق (Request / validation) | استجابة النجاح | أخطاء محددة (إضافةً إلى الأخطاء المشتركة) |
 |---|---|---|---|---|
-| GET `/assignments` | S | query sort? (deadline/max_marks), direction? (asc/desc), status? (not_submitted/submitted/missed/all; UI filter mapping proposed) | 200 StudentAssignment[] when explicit global sort; default Group[] | 422 invalid query |
-| GET `/assignments/statistics` | S | none | 200 Statistics | common |
-| GET `/assignments/{assignment}` | S | positive path ID; course access | 200 StudentAssignment | 403 unselected course |
-| PATCH `/assignments/{assignment}/submission-status` | S | status required, submitted or not_submitted only | 200 StudentAssignment | 409 DEADLINE_PASSED; 403 unselected course |
-| GET `/admin/assignments` | M | query page? | 200 paginated Assignment[] | 422 invalid page |
-| GET `/admin/assignments/{assignment}` | M | none | 200 Assignment | common |
-| POST `/admin/assignments` | M | course_id, title, submission_requirements, max_marks?, location, deadline; validate below | 201 Assignment | 422 invalid fields; 409 lifecycle conflict |
-| PATCH `/admin/assignments/{assignment}` | M | nonempty subset of create fields; validate merged values | 200 Assignment | 422 invalid fields; 409 concurrent conflict |
-| DELETE `/admin/assignments/{assignment}` | M | none | 204 | 409 concurrent conflict |
-| GET `/admin/assignments/{assignment}/students` | M | query page? | 200 paginated StudentStatus[] | common |
+| `GET /assignments` | S | معاملات الاستعلام `sort`؟ (`deadline`/`max_marks`)، `direction`؟ (`asc`/`desc`)، `status`؟ (`not_submitted`/`submitted`/`missed`/`all`؛ مطابقة مرشّح الواجهة مقترحة) | `200` مصفوفة `StudentAssignment[]` عند تحديد فرز عام صريح؛ والافتراضي `Group[]` | `422` معاملات استعلام غير صالحة |
+| `GET /assignments/statistics` | S | لا يوجد | `200` مورد `Statistics` | الأخطاء المشتركة |
+| `GET /assignments/{assignment}` | S | معرّف مسار موجب؛ امتلاك صلاحية الوصول للمقرر | `200` مورد `StudentAssignment` | `403` مقرر غير مُختار |
+| `PATCH /assignments/{assignment}/submission-status` | S | `status` إلزامي، القيم المسموحة `submitted` أو `not_submitted` فقط | `200` مورد `StudentAssignment` | `409 DEADLINE_PASSED`؛ `403` مقرر غير مُختار |
+| `GET /admin/assignments` | M | معامل الاستعلام `page`؟ | `200` قائمة مُرقَّمة `Assignment[]` | `422` رقم صفحة غير صالح |
+| `GET /admin/assignments/{assignment}` | M | لا يوجد | `200` مورد `Assignment` | الأخطاء المشتركة |
+| `POST /admin/assignments` | M | `course_id`, `title`, `submission_requirements`, `max_marks`؟, `location`, `deadline`؛ قواعد التحقق أدناه | `201` مورد `Assignment` | `422` حقول غير صالحة؛ `409` تعارض في دورة الحياة |
+| `PATCH /admin/assignments/{assignment}` | M | مجموعة فرعية غير فارغة من حقول الإنشاء؛ التحقق من القيم المدمجة | `200` مورد `Assignment` | `422` حقول غير صالحة؛ `409` تعارض متزامن |
+| `DELETE /admin/assignments/{assignment}` | M | لا يوجد | `204` | `409` تعارض متزامن |
+| `GET /admin/assignments/{assignment}/students` | M | معامل الاستعلام `page`؟ | `200` قائمة مُرقَّمة `StudentStatus[]` | الأخطاء المشتركة |
 
-## 5. Business rules and integration
+## 5. قواعد الأعمال والتكامل
 
-Create/update: course exists via Courses service; title/location nonblank strings max 255; submission_requirements nonblank text within storage limit; max_marks null or integer 0–65535; deadline ISO 8601 with offset, normalized to UTC. Require a strictly future value on creation or deadline change. Example POST body: `{"course_id":"5","title":"ERD","submission_requirements":"Submit at lab","max_marks":20,"location":"Lab 2","deadline":"2026-12-10T10:00:00Z"}`. Example status response: `{"data":{"id":"7","course_id":"5","title":"ERD","submission_requirements":"Submit at lab","max_marks":20,"location":"Lab 2","deadline":"2026-12-10T10:00:00Z","created_at":"2026-11-26T08:00:00Z","updated_at":"2026-11-26T08:00:00Z","status":"submitted","submitted_at":"2026-11-27T08:00:00Z"}}`.
+الإنشاء والتحديث: التحقق من وجود المقرر عبر خدمة المقررات (`Courses Service`)؛ يكون `title` و`location` نصّين غير فارغين بحد أقصى 255 حرفاً؛ يكون `submission_requirements` نصاً غير فارغ ضمن سعة التخزين؛ يكون `max_marks` إما `null` أو عدداً صحيحاً من `0` إلى `65535`؛ يكون `deadline` بصيغة ISO 8601 مع إزاحة المنطقة الزمنية (Offset) ويُطبَّع إلى UTC. يجب اشتراط قيمة مستقبلية صارمة (Strictly Future) عند الإنشاء أو تغيير الموعد النهائي. مثال على جسم طلب `POST`: `{"course_id":"5","title":"ERD","submission_requirements":"Submit at lab","max_marks":20,"location":"Lab 2","deadline":"2026-12-10T10:00:00Z"}`. مثال على استجابة الحالة: `{"data":{"id":"7","course_id":"5","title":"ERD","submission_requirements":"Submit at lab","max_marks":20,"location":"Lab 2","deadline":"2026-12-10T10:00:00Z","created_at":"2026-11-26T08:00:00Z","updated_at":"2026-11-26T08:00:00Z","status":"submitted","submitted_at":"2026-11-27T08:00:00Z"}}`.
 
-Only persisted selected courses grant access, even if schedule is incomplete. Expired assignments remain visible. Default group by course and nearest deadline first; explicit global sort uses null marks last in either direction, ID tie-breaker. Status changes before deadline only; repeat same status is a no-op, do not replace original submitted_at. Scheduler and read projection must agree on missed status even if job delayed; lazy status creation is required, preserve existing records across course drop/re-add. Lock assignment and coordinate eligibility and status changes with schedule mutations. On deadline extension missed returns to not_submitted if new deadline is future. Retain submitted records. Reject a deadline change to an instant at or before authoritative server time. Course correction retains existing statuses and suppresses notification for correction; mixed course+other edits recipient behavior requires reconciliation. Create/update/delete notify eligible students per PRD; capture deletion recipient context before delete. Audit same transaction; no student status audit. No admin submission mutation. Statistics field mapping and sorting UI remain integration checks.
+المقررات المختارة المحفوظة فعلياً فقط هي التي تمنح حق الوصول، حتى لو كان الجدول الدراسي غير مكتمل. تبقى التكليفات المنتهية مرئية. التجميع الافتراضي يكون حسب المقرر مع أقرب موعد نهائي أولاً؛ ويضع الفرز العام الصريح القيم الفارغة للدرجات (`null`) في النهاية في كلا الاتجاهين، مع استخدام المعرّف (`id`) لكسر التعادل (Tie-Breaker). يُسمح بتغيير الحالة قبل الموعد النهائي فقط؛ وتكرار الحالة نفسها لا يُحدِث أي أثر (No-Op) ولا يستبدل القيمة الأصلية لـ `submitted_at`. يجب أن يتطابق المُجدوِل (Scheduler) وإسقاط القراءة على حالة `missed` حتى في حال تأخر المهمة المجدولة؛ والإنشاء الكسول لسجلات الحالة (Lazy Status Creation) إلزامي، مع الحفاظ على السجلات القائمة عند حذف المقرر ثم إعادة إضافته. يجب قفل (Lock) سجل التكليف وتنسيق الأهلية وتغييرات الحالة مع تعديلات الجدول الدراسي. عند تمديد الموعد النهائي، تعود حالة `missed` إلى `not_submitted` إذا كان الموعد الجديد مستقبلياً، مع الاحتفاظ بسجلات `submitted`. يجب رفض أي تغيير للموعد النهائي إلى لحظة تساوي أو تسبق وقت الخادم المرجعي (Authoritative Server Time). يحافظ تصحيح المقرر (`course_id`) على الحالات القائمة ويمنع إرسال إشعار لهذا التصحيح؛ أما سلوك المستلمين في التعديلات المختلطة (تغيير المقرر مع حقول أخرى) فيتطلب مطابقة بين المتطلبات. تُرسل عمليات الإنشاء والتحديث والحذف إشعارات للطلاب المؤهلين وفق مستند PRD؛ مع التقاط سياق المستلمين قبل تنفيذ الحذف. يُكتب سجل التدقيق في نفس المعاملة (Transaction)؛ ولا يوجد تدقيق لتغييرات حالة تسليم الطالب. لا توجد عملية تعديل إدارية لحالة تسليم الطالب. تبقى مطابقة حقول الإحصاءات وواجهة الفرز ضمن فحوصات التكامل.
 
-## 6. Verification checklist
+## 6. قائمة التحقق والاختبار
 
-Test past deadlines, boundary at deadline, deadline edits vs scheduler, lost access and re-add, null marks ordering, concurrent status updates, course correction, deletion cascade, audit rollback, and student isolation.
+اختبار المواعيد النهائية الماضية، والحالة الحدية عند لحظة الموعد النهائي بالضبط، وتعديل المواعيد النهائية مقابل المُجدوِل (Scheduler)، وفقدان الوصول ثم إعادة الإضافة، وترتيب الدرجات الفارغة (`null`)، وتحديثات الحالة المتزامنة، وتصحيح المقرر، وتداعيات الحذف (Deletion Cascade)، والتراجع عن سجل التدقيق عند فشل المعاملة (Audit Rollback)، وعزل بيانات الطلاب.
 
-## 7. Implementation
+## 7. التنفيذ
 
-Register module routes centrally in routes/api.php under v1. Use owning module controllers, services, policies, requests and resources; no repository or DTO required by default. No runtime tests performed.
+يجب تسجيل مسارات الوحدة مركزياً في `routes/api.php` تحت الإصدار `v1`. استخدم المتحكمات (Controllers) والخدمات (Services) والسياسات (Policies) وطلبات التحقق (Requests) والموارد (Resources) التابعة للوحدة المالكة؛ ولا يلزم وجود Repository أو DTO بشكل افتراضي. لم تُجرَ أي اختبارات وقت التشغيل.
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-New or changed deadlines must be strictly future by authoritative server time. At or after the deadline, an eligible missing or unsubmitted status is effectively missed. Before the deadline, a missing status is not_submitted. Persist explicit student actions as needed without eager rows. Future extensions restore eligible missed statuses to not_submitted and retain explicit submissions. Recheck the current deadline under lock for writes, use a consistent clock for listings and statistics, and review existing-row scheduler semantics before implementation (D08).
+يجب أن تكون المواعيد النهائية الجديدة أو المعدّلة مستقبلية بشكل صارم وفق وقت الخادم المرجعي (Authoritative Server Time). عند الموعد النهائي أو بعده، تُعد أي حالة مؤهلة مفقودة أو غير مُسلَّمة بحكم `missed`. وقبل الموعد النهائي، تُعد الحالة المفقودة بحكم `not_submitted`. يجب حفظ إجراءات الطالب الصريحة عند الحاجة دون إنشاء صفوف استباقية (Eager Rows). تُعيد التمديدات المستقبلية الحالات المؤهلة من `missed` إلى `not_submitted` وتحتفظ بالتسليمات الصريحة. يجب إعادة فحص الموعد النهائي الحالي تحت القفل (Lock) عند عمليات الكتابة، واستخدام ساعة موحّدة (Consistent Clock) للقوائم والإحصاءات، ومراجعة دلالات المُجدوِل للصفوف القائمة قبل التنفيذ (`D08`).
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-D14 applies to all JSON response resources, nested projections and DB identifiers in allowlisted snapshots. Serialize them as decimal strings. Counts, grades, status values, OTP/proof tokens and academic Student IDs retain their contract types. Validate numeric path identifiers for unsigned BIGINT format and range without JavaScript number coercion. Confirm request-side compatibility and precision above 2^53−1 under FND-08 and FE-01. No route additions.
+ينطبق القرار `D14` على جميع موارد استجابة JSON، والإسقاطات المتداخلة، ومعرّفات قاعدة البيانات داخل اللقطات المُدرجة في القائمة المسموح بها (Allowlisted Snapshots)، بحيث تُسلسَل (Serialize) كسلاسل نصية عشرية (Decimal Strings). تحتفظ الأعداد (Counts)، والدرجات، وقيم الحالات، ورموز OTP/الإثبات، والأرقام الجامعية الأكاديمية (`Student ID`) بأنواعها الأصلية في العقد. يجب التحقق من صحة المعرّفات الرقمية في المسار لصيغة ونطاق `BIGINT` غير الموقّع (Unsigned BIGINT) دون تحويلها القسري لأرقام JavaScript. يجب تأكيد التوافق على جانب الطلب والدقة فوق `2^53−1` ضمن `FND-08` و`FE-01`. لا توجد إضافات مسارات جديدة.

@@ -1,193 +1,193 @@
-# SIM Platform — Identity & Access API Design
+# منصة SIM — تصميم واجهة برمجة التطبيقات للهوية والوصول (Identity & Access API Design)
 
-Status: Contract design baseline; implementation and integration verification pending.
-Base path: `/api/v1` | Transport: HTTPS | Format: JSON | Authentication: cookie-based Laravel Sanctum with Redis sessions.
+الحالة: خط الأساس لتصميم العقود (Contract Design Baseline)؛ بانتظار التنفيذ والتحقق من التكامل.
+المسار الأساسي (Base path): `/api/v1` | بروتوكول النقل (Transport): HTTPS | الصيغة (Format): JSON | المصادقة (Authentication): Laravel Sanctum المعتمدة على ملفات تعريف الارتباط (Cookie-based) مع جلسات Redis.
 
-## 1. Sources and decision precedence
+## 1. المصادر وأولوية القرارات
 
-Reviewed `SIM_Documents/SIM_Identity_and_Access_PRD.md`, `SIM_Documents/SIM_Identity_and_Access_Database_Design.md` and routing/session provisions in `SIM_Detailed_Software_Architecture.md`. Apply the subsequent conversational decisions: unified OTP send/verify routes, email OTP for both password recovery and authenticated password changes, a single current-user retrieval route, and centralized route loading from `routes/api.php`. These supersede the earlier current-password rule for password changes (PRD §8.1) and provider-based route loading. Account deletion still requires the current password (PRD §11.1). Original documents remain unchanged; these differences must be reconciled in a controlled documentation update. No new business tables are proposed.
+تمت مراجعة `SIM_Documents/SIM_Identity_and_Access_PRD.md` و`SIM_Documents/SIM_Identity_and_Access_Database_Design.md` وأحكام التوجيه والجلسات في `SIM_Detailed_Software_Architecture.md`. يجب تطبيق قرارات المناقشات اللاحقة: مسارات موحَّدة لإرسال رموز OTP والتحقق منها، واعتماد رمز OTP عبر البريد الإلكتروني لكلٍّ من استعادة كلمة المرور وتغيير كلمة المرور للمستخدم المصادَق عليه، ومسار واحد لجلب بيانات المستخدم الحالي، وتحميل المسارات مركزياً من `routes/api.php`. تحل هذه القرارات محل القاعدة السابقة التي كانت تشترط كلمة المرور الحالية لتغيير كلمة المرور (`PRD §8.1`) ومحل تحميل المسارات عبر مزوّدي الخدمة (Providers). لا يزال حذف الحساب يتطلب كلمة المرور الحالية (`PRD §11.1`). تبقى المستندات الأصلية دون تعديل؛ ويجب توفيق هذه الفروقات ضمن تحديث توثيقي منضبط. لا تُقترَح أي جداول أعمال جديدة.
 
-## 2. Common contracts
+## 2. العقود المشتركة (Common Contracts)
 
-- Success with a resource: `{ "data": { ... } }`; collection: `{ "data": [...] }`; paginated collection: Laravel resource collection with `data`, `links`, `meta`. A 204 response has no body. Accepted OTP dispatch uses 202 and a generic message.
-- Error: `{ "message": "...", "code": "STABLE_CODE" }`; 422 validation additionally returns `errors` keyed by field. Messages may be localized to Arabic; codes remain stable. No stack traces or secrets.
-- Common errors: 400 malformed JSON, 401 unauthenticated/invalid credentials, 403 unauthorized or banned authenticated account, 404 unavailable target, 409 business conflict, 422 invalid input, 429 rate limit (Retry-After where applicable), 500 unexpected failure. Endpoint tables below give additional relevant codes, not an exhaustive repetition of common failures.
-- All protected routes require a valid stateful session, active account and appropriate Policy; public/dual-context routes apply purpose-specific authorization. CSRF protection applies to stateful browser mutations, including guest login/registration. Sanctum's `/sanctum/csrf-cookie` is framework infrastructure, not one of the 30 business endpoints. Idle 7 days, absolute 30 days, no remember-me; deployment domains/CORS still to verify.
-- IDs are integer JSON values under the agreed API convention; JavaScript safe integer interoperability must be checked before production. Student ID and phone number are strings. Timestamps are ISO 8601 UTC. Do not accept role, status, presence or password hashes through mass assignment.
+- الاستجابة الناجحة بمورد واحد: `{ "data": { ... } }`؛ وبمجموعة: `{ "data": [...] }`؛ وبمجموعة مُرقَّمة (Paginated Collection): مجموعة موارد Laravel تحتوي على `data` و`links` و`meta`. لا تحتوي الاستجابة `204` على جسم استجابة. يستخدم إرسال OTP المقبول رمز الحالة `202` مع رسالة عامة.
+- استجابة الخطأ: `{ "message": "...", "code": "STABLE_CODE" }`؛ كما تُرجع أخطاء التحقق `422` حقلاً إضافياً باسم `errors` مفهرساً حسب اسم الحقل. يجوز تعريب الرسائل إلى العربية، بينما تبقى الأكواد (`code`) ثابتة. يُمنع إرجاع آثار التتبع (Stack Traces) أو أي أسرار.
+- الأخطاء المشتركة: `400` ملف JSON غير سليم الصياغة، `401` غير مصادَق عليه أو بيانات اعتماد غير صحيحة، `403` غير مصرَّح له أو حساب مصادَق عليه لكنه محظور، `404` هدف غير متاح، `409` تعارض في قواعد العمل، `422` مدخلات غير صالحة، `429` تجاوز حد الطلبات (`Retry-After` حيثما ينطبق)، `500` فشل غير متوقع. تعرض جداول نقاط النهاية أدناه الأكواد الإضافية ذات الصلة، وليست تكراراً شاملاً للأخطاء المشتركة.
+- تتطلب جميع المسارات المحمية جلسة صالحة معتمدة على الحالة (Stateful Session)، وحساباً نشطاً، وسياسة (`Policy`) مناسبة؛ بينما تطبق المسارات العامة أو مزدوجة السياق تفويضاً مخصصاً حسب الغرض. تنطبق حماية CSRF على عمليات التعديل المعتمدة على الحالة عبر المتصفح، بما في ذلك تسجيل الدخول والتسجيل للزائر (Guest). يُعد مسار `/sanctum/csrf-cookie` التابع لـ Sanctum جزءاً من البنية التحتية لإطار العمل، وليس واحداً من نقاط نهاية الأعمال الثلاثين. مدة الخمول 7 أيام، والمدة المطلقة 30 يوماً، ولا توجد ميزة "تذكرني" (Remember-me)؛ ولا يزال التحقق من نطاقات النشر وإعدادات CORS قيد المراجعة.
+- المعرّفات (`IDs`) هي قيم أعداد صحيحة في JSON وفق اتفاقية الـ API المعتمدة؛ ويجب التحقق من التوافق مع الأعداد الصحيحة الآمنة في JavaScript قبل الإنتاج. يُمثَّل الرقم الجامعي (`student_id`) ورقم الهاتف (`phone_number`) كسلاسل نصية. الطوابع الزمنية بصيغة ISO 8601 UTC. يُمنع قبول حقول الدور (`role`) أو الحالة (`status`) أو حالة الاتصال (`presence`) أو تجزئات كلمات المرور عبر الإسناد الجماعي (Mass Assignment).
 
-### Resource definitions
+### تعريفات الموارد (Resource Definitions)
 
-`CurrentUser`: id, name, student_id, email, phone_number, role, academic_level_id, group_id, academic_level (nullable Lookup), group (nullable Lookup), account_status. No online presence fields or secret attributes. Schedule readiness, if needed by React routing, must be sourced from User Schedule and finalized during integration, not stored as an identity field.
+`CurrentUser`: الحقول `id`، `name`، `student_id`، `email`، `phone_number`، `role`، `academic_level_id`، `group_id`، `academic_level` (كائن `Lookup` قابل للقيمة `null`)، `group` (كائن `Lookup` قابل للقيمة `null`)، `account_status`. لا يحتوي على حقول حالة الاتصال المباشر أو أي سمات سرية. إذا احتاج توجيه React إلى حالة جاهزية الجدول الدراسي، فيجب جلبها من وحدة الجدول الدراسي (`User Schedule`) وحسمها أثناء التكامل، وليس تخزينها كحقل هوية.
 
-`AdminStudent`: CurrentUser fields plus created_at, updated_at, online_status (online/offline/away), last_seen_at (nullable). Only Admin/Owner. Never return credentials, OTP or session information. Proposed convention for never-connected users: offline with last_seen_at null; confirm against UI requirements.
+`AdminStudent`: جميع حقول `CurrentUser` بالإضافة إلى `created_at`، `updated_at`، `online_status` (`online`/`offline`/`away`)، `last_seen_at` (قابل للقيمة `null`). مخصص للمسؤول (`Admin`) أو المالك (`Owner`) فقط. يُمنع أبداً إرجاع بيانات الاعتماد أو رموز OTP أو معلومات الجلسة. الاتفاقية المقترحة للمستخدمين الذين لم يتصلوا مطلقاً: الحالة `offline` مع `last_seen_at` بقيمة `null`؛ يجب تأكيد ذلك مقابل متطلبات واجهة المستخدم.
 
-`AdminAccount`: id, name, student_id, email, phone_number, role, academic_level_id, group_id, account_status; owner-only list of Admin accounts. No Owner entry in this list.
+`AdminAccount`: الحقول `id`، `name`، `student_id`، `email`، `phone_number`، `role`، `academic_level_id`، `group_id`، `account_status`؛ قائمة بحسابات المسؤولين (`Admin`) مخصصة للمالك (`Owner`) فقط. لا يظهر حساب المالك في هذه القائمة.
 
-`Lookup`: id, name. `BanRecord`: id, user_id (nullable), student_name, student_id, banned_by (nullable), banned_by_name, banned_by_student_id, banned_at, unbanned_by (nullable), unbanned_by_name (nullable), unbanned_by_student_id (nullable), unbanned_at (nullable). Historical snapshots remain even when references become null. No ban reason, email or phone snapshots.
+`Lookup`: الحقلان `id`، `name`. `BanRecord`: الحقول `id`، `user_id` (قابل للقيمة `null`)، `student_name`، `student_id`، `banned_by` (قابل للقيمة `null`)، `banned_by_name`، `banned_by_student_id`، `banned_at`، `unbanned_by` (قابل للقيمة `null`)، `unbanned_by_name` (قابل للقيمة `null`)، `unbanned_by_student_id` (قابل للقيمة `null`)، `unbanned_at` (قابل للقيمة `null`). تبقى اللقطات التاريخية (`Snapshots`) محفوظة حتى عندما تصبح المراجع `null`. لا توجد لقطات لسبب الحظر أو البريد الإلكتروني أو رقم الهاتف.
 
-### Validation conventions
+### اتفاقيات التحقق من المدخلات (Validation Conventions)
 
-Name: required nonblank string, max 255. Student ID: digits only, 1–11 characters, unique globally, preserve zeros. Email: valid email, max 255, globally unique when assigning an identifier, consistent normalization. Phone: string matching `^01[0125][0-9]{8}$`, globally unique. Academic level/group: existing IDs, required for student creation. Password: 8–128 characters, uppercase, lowercase, digit, non-whitespace special character required; reject whitespace and common/breached passwords; confirmation must match on self-registration/reset. OTP: exactly six digits as a string. PATCH accepts only permitted fields; omitted fields unchanged; reject empty or forbidden updates. Uniqueness is checked both in validation and in MySQL, including concurrent writes. Existing banned accounts reserve their identifiers.
+الاسم (`name`): سلسلة نصية غير فارغة إلزامية، بحد أقصى 255 حرفاً. الرقم الجامعي (`student_id`): أرقام فقط، من 1 إلى 11 خانة، فريد على مستوى النظام بالكامل، مع الحفاظ على الأصفار البادئة (Leading Zeros). البريد الإلكتروني (`email`): بريد إلكتروني صالح، بحد أقصى 255 حرفاً، فريد على مستوى النظام عند تعيين المعرّف، مع توحيد الصيغة (Normalization) بشكل متسق. رقم الهاتف (`phone_number`): سلسلة نصية تطابق التعبير النمطي `^01[0125][0-9]{8}$`، فريد على مستوى النظام. المستوى الأكاديمي والمجموعة (`academic_level_id`/`group_id`): معرّفات موجودة فعلياً، وإلزامية عند إنشاء حساب طالب. كلمة المرور (`password`): من 8 إلى 128 حرفاً، تتطلب حرفاً كبيراً، وحرفاً صغيراً، ورقماً، ورمزاً خاصاً غير فراغي؛ تُرفَض المسافات البيضاء وكلمات المرور الشائعة أو المُسرَّبة؛ ويجب تطابق حقل التأكيد عند التسجيل الذاتي أو إعادة تعيين كلمة المرور. رمز `OTP`: ستة أرقام بالضبط بصيغة سلسلة نصية. تقبل طلبات `PATCH` الحقول المسموح بها فقط؛ وتبقى الحقول غير المُرسَلة دون تغيير؛ وتُرفَض التحديثات الفارغة أو المحظورة. يُتحقَّق من التفرّد (Uniqueness) في طبقة التحقق وفي MySQL معاً، بما في ذلك أثناء الكتابة المتزامنة. تحجز الحسابات المحظورة الحالية معرّفاتها.
 
-## 3. Authentication (4 endpoints)
+## 3. المصادقة (4 نقاط نهاية / Authentication)
 
-| Method and path | Access | Request | Success | Specific failures |
+| الطريقة والمسار (Method and path) | الصلاحية | الطلب (Request) | النجاح (Success) | حالات الفشل المحددة |
 |---|---|---|---|---|
-| POST `/auth/register` | Guest | name, student_id, email, phone_number, academic_level_id, group_id, password, password_confirmation | 202 `{message, challenge_id, expires_in, resend_after}` | 422 invalid fields/duplicate identifiers; 429 OTP limit |
-| POST `/auth/login` | Guest | student_id, password | 200 CurrentUser for Student; 202 pending login challenge for Admin/Owner | 401 INVALID_CREDENTIALS (generic for unknown/incorrect/banned login); 429 throttled |
-| POST `/auth/logout` | Authenticated active | none | 204; revoke all sessions and push subscriptions | 401 invalid session |
-| GET `/auth/me` | Authenticated active | none | 200 CurrentUser | 401, 403 |
+| POST `/auth/register` | زائر (`Guest`) | `name`, `student_id`, `email`, `phone_number`, `academic_level_id`, `group_id`, `password`, `password_confirmation` | 202 `{message, challenge_id, expires_in, resend_after}` | 422 حقول غير صالحة أو معرّفات مكررة؛ 429 تجاوز حد OTP |
+| POST `/auth/login` | زائر (`Guest`) | `student_id`, `password` | 200 `CurrentUser` للطالب (`Student`)؛ 202 تحدي تسجيل دخول معلق للمسؤول/المالك (`Admin`/`Owner`) | 401 `INVALID_CREDENTIALS` (رسالة عامة لحساب غير معروف/كلمة مرور خاطئة/حساب محظور)؛ 429 تجاوز حد الطلبات |
+| POST `/auth/logout` | مصادَق عليه ونشط | لا يوجد | 204؛ إبطال جميع الجلسات واشتراكات الإشعارات الفورية (Push Subscriptions) | 401 جلسة غير صالحة |
+| GET `/auth/me` | مصادَق عليه ونشط | لا يوجد | 200 `CurrentUser` | 401، 403 |
 
-Registration stages validated data in Redis with a short TTL and a hashed password; no active users row exists until registration OTP verification succeeds. This is an engineering choice consistent with the pre-account nullable OTP user_id and absence of an unverified account state. Revalidate identifiers and lookup references atomically at final creation; assign Student role server-side. No university verification. Proposed challenge TTL is 15 minutes, renewable only through an eligible resend; OTP itself always expires after five minutes. Verification returns the created account, and login remains a separate explicit operation (confirm existing frontend expectation). Admin creation does not use this flow.
+تُخزِّن عملية التسجيل البيانات التي تم التحقق منها مؤقتاً في Redis بمدة صلاحية قصيرة (TTL) مع تجزئة كلمة المرور؛ ولا يُنشأ أي صف نشط في جدول `users` حتى ينجح التحقق من رمز OTP الخاص بالتسجيل. يُعد هذا خياراً هندسياً متسقاً مع قابلية حقل `user_id` للقيمة `null` في رموز OTP السابقة لإنشاء الحساب ومع عدم وجود حالة "حساب غير مُفعَّل". يجب إعادة التحقق من المعرّفات ومراجع جداول القيم المرجعية (Lookup References) بشكل ذري (Atomically) عند الإنشاء النهائي، مع تعيين دور الطالب (`Student`) من جهة الخادم. لا يوجد تحقق جامعي خارجي. مدة الصلاحية المقترحة للتحدي (Challenge TTL) هي 15 دقيقة، قابلة للتجديد فقط عبر إعادة إرسال مؤهلة؛ بينما تنتهي صلاحية رمز OTP نفسه دائماً بعد خمس دقائق. تُرجع عملية التحقق الحساب المُنشأ، ويبقى تسجيل الدخول عملية منفصلة وصريحة (يجب تأكيد توقع الواجهة الأمامية الحالية). لا يستخدم إنشاء حسابات المسؤولين هذا المسار.
 
-## 4. Unified OTP (2 endpoints)
+## 4. نظام OTP الموحَّد (نقطتا نهاية / Unified OTP)
 
-| Method and path | Access | Request | Success | Specific failures |
+| الطريقة والمسار (Method and path) | الصلاحية | الطلب (Request) | النجاح (Success) | حالات الفشل المحددة |
 |---|---|---|---|---|
-| POST `/auth/otp/send` | Guest or active authenticated, according to purpose | purpose and context below | 202 `{message, challenge_id, expires_in:300, resend_after:60}` | 403 forbidden purpose/context; 422 invalid format; 429 limits |
-| POST `/auth/otp/verify` | Same context as originating challenge | purpose, challenge_id, otp | 201 CurrentUser for registration; 200 CurrentUser for completed privileged login; 202 next email stage for old-email verification; otherwise 200 `{data:{verification_token, expires_in:300}}` | 422 OTP_INVALID_OR_EXPIRED; 409 registration no longer valid; 429 attempts/rate limit |
+| POST `/auth/otp/send` | زائر أو مصادَق عليه ونشط وفقاً للغرض | `purpose` والسياق أدناه | 202 `{message, challenge_id, expires_in:300, resend_after:60}` | 403 غرض/سياق ممنوع؛ 422 صيغة غير صالحة؛ 429 تجاوز الحدود |
+| POST `/auth/otp/verify` | نفس سياق التحدي الأصلي | `purpose`, `challenge_id`, `otp` | 201 `CurrentUser` للتسجيل؛ 200 `CurrentUser` لإكمال تسجيل الدخول ذي الامتيازات؛ 202 لمرحلة البريد التالي عند التحقق من البريد القديم؛ وإلا 200 `{data:{verification_token, expires_in:300}}` | 422 `OTP_INVALID_OR_EXPIRED`؛ 409 لم يعد التسجيل صالحاً؛ 429 تجاوز عدد المحاولات/حد المعدل |
 
-| Purpose | Send context | Email destination | Verification result |
+| الغرض (`Purpose`) | سياق الإرسال | وجهة البريد الإلكتروني | نتيجة التحقق |
 |---|---|---|---|
-| email_verification | Guest; challenge_id from register (resend) | Staged registration email | Create active student atomically |
-| password_recovery | Guest: email; authenticated: derive own email, reject different supplied email | Registered email | Single-use reset proof |
-| email_change | Authorized self-profile actor; new_email, challenge_id on resend | Old registered email then validated new email | Old stage starts new stage; final proof bound to both addresses |
-| login_verification | Guest; pending login challenge_id | Registered email | Complete privileged login and regenerate session |
-| sensitive_operation | Active Owner; action and target_id | Registered email | Single-use proof bound to exact operation and target |
-| phone_number_change | Active Student; new_phone_number | Current registered email | Proof bound to new_phone_number |
+| `email_verification` | زائر (`Guest`)؛ `challenge_id` من التسجيل (لإعادة الإرسال) | البريد الإلكتروني المُخزَّن مؤقتاً للتسجيل | إنشاء حساب طالب نشط بشكل ذري |
+| `password_recovery` | زائر: `email`؛ مصادَق عليه: يُشتق بريده تلقائياً ويُرفَض إرسال بريد مختلف | البريد الإلكتروني المسجَّل | إثبات إعادة تعيين يُستخدم لمرة واحدة (Single-Use Reset Proof) |
+| `email_change` | فاعل مخوَّل لتعديل ملفه الشخصي؛ `new_email`، و`challenge_id` عند إعادة الإرسال | البريد المسجَّل القديم ثم البريد الجديد بعد التحقق منه | المرحلة القديمة تبدأ المرحلة الجديدة؛ الإثبات النهائي مرتبط بكلا العنوانين |
+| `login_verification` | زائر (`Guest`)؛ `challenge_id` لتسجيل دخول معلق | البريد الإلكتروني المسجَّل | إكمال تسجيل الدخول ذي الامتيازات وإعادة توليد الجلسة |
+| `sensitive_operation` | مالك نشط (`Active Owner`)؛ `action` و`target_id` | البريد الإلكتروني المسجَّل | إثبات لمرة واحدة مرتبط بالعملية والهدف المحددين بدقة |
+| `phone_number_change` | طالب نشط (`Active Student`)؛ `new_phone_number` | البريد الإلكتروني المسجَّل الحالي | إثبات مرتبط بالقيمة `new_phone_number` |
 
-Authenticated Admin/Owner self-profile edit scope beyond password is not explicitly defined in the PRD; do not grant identifier changes without confirmation. Re-sends reuse the operation context; change of destination or target value invalidates old proof and challenge. Server binds challenge to purpose, identity, target, and browser/session context as appropriate. Guest password recovery response must be indistinguishable for unknown, banned and eligible accounts (opaque decoy challenge if needed); only eligible accounts receive mail. Do not disclose account existence via recovery verification. Never allow a caller to choose an arbitrary delivery destination. Registration uniqueness feedback remains as specified for registration; apply abuse limits.
+لم يُحدَّد في مستند المتطلبات (PRD) صراحةً نطاق تعديل الملف الشخصي للمسؤول/المالك المصادَق عليه فيما يتجاوز كلمة المرور؛ لذا يُمنع منح صلاحية تغيير المعرّفات دون تأكيد. تُعيد عمليات إعادة الإرسال استخدام سياق العملية نفسه؛ وأي تغيير في الوجهة أو قيمة الهدف يُبطل الإثبات والتحدي القديمين. يربط الخادم التحدي بالغرض والهوية والهدف وسياق المتصفح/الجلسة حسب الاقتضاء. يجب أن تكون استجابة استعادة كلمة المرور للزائر غير قابلة للتمييز بين الحسابات غير المعروفة والمحظورة والمؤهلة (مع استخدام تحدٍّ تمويهي غامض `Opaque Decoy Challenge` عند الحاجة)؛ ولا تستقبل البريد إلا الحسابات المؤهلة فقط. يُمنع كشف وجود الحساب من خلال التحقق من الاستعادة. لا يجوز أبداً السماح للعميل باختيار وجهة تسليم عشوائية. تبقى رسائل تفرّد البيانات عند التسجيل كما هي محددة للتسجيل، مع تطبيق حدود منع إساءة الاستخدام.
 
-OTP: six digits, 5 minutes, 60-second resend, 5 incorrect attempts, 5 sends/hour/account/purpose (pre-registration keyed by normalized email), additional IP throttling; new OTP invalidates old. Store OTP hash only; serialize verification and issuance; `verified_at` prevents reuse. Retain OTP rows for 24 hours after expiry per approved retention convention. A Redis challenge/proof store holds opaque random tokens (hash token keys), expiry, purpose, actor/target binding and OTP record reference. Verification proof TTL of five minutes is proposed, not the OTP TTL extension. Consume once using atomic state transitions; for final mutation serialize on proof/identity, recheck identity and bound values and use a database transaction. Design failure recovery across Redis/MySQL before implementation so a retry cannot repeat a successful mutation or grant a second proof. Never log OTPs, tokens or staged passwords. No new OTP table; purpose ENUM extended and users.auth_version added.
+قواعد `OTP`: ستة أرقام، مدة صلاحية 5 دقائق، مهلة 60 ثانية قبل إعادة الإرسال، 5 محاولات خاطئة كحد أقصى، 5 عمليات إرسال في الساعة لكل حساب ولكل غرض (وقبل التسجيل يُفهرَس بالبريد الإلكتروني المُوحَّد الصيغة)، مع تقييد إضافي حسب عنوان IP؛ وإصدار رمز OTP جديد يُبطل الرمز القديم. تُخزَّن تجزئة (Hash) رمز OTP فقط؛ ويجب تسلسل عمليات التحقق والإصدار؛ ويمنع الحقل `verified_at` إعادة الاستخدام. يُحتفَظ بصفوف OTP لمدة 24 ساعة بعد انتهاء الصلاحية وفق اتفاقية الاحتفاظ المعتمدة. يحتفظ مخزن التحديات/الإثباتات في Redis برموز عشوائية غامضة (مع تجزئة مفاتيح الرموز)، وتاريخ انتهاء الصلاحية، والغرض، وربط الفاعل/الهدف، ومرجع سجل OTP. تُقترَح مدة صلاحية لإثبات التحقق (`Verification Proof TTL`) قدرها خمس دقائق، ولا تُعد تمديداً لمدة صلاحية رمز OTP نفسه. يجب استهلاك الإثبات لمرة واحدة باستخدام انتقالات حالة ذرية (Atomic State Transitions)؛ وللتعديل النهائي يجب التسلسل على الإثبات/الهوية وإعادة التحقق من الهوية والقيم المرتبطة ضمن معاملة قاعدة بيانات (`Database Transaction`). يجب تصميم آلية التعافي من الأعطال بين Redis وMySQL قبل التنفيذ بحيث لا تؤدي إعادة المحاولة إلى تكرار تعديل ناجح أو منح إثبات ثانٍ. يُمنع أبداً تسجيل رموز OTP أو الرموز المميزة (Tokens) أو كلمات المرور المُخزَّنة مؤقتاً في السجلات (Logs). لا يوجد جدول SQL جديد لـ OTP؛ وإنما يُوسَّع حقل `purpose` من نوع `ENUM` ويُضاف الحقل `users.auth_version`.
 
-## 5. Password management (1 endpoint)
+## 5. إدارة كلمة المرور (نقطة نهاية واحدة / Password Management)
 
-| Method and path | Access | Request | Success | Specific failures |
+| الطريقة والمسار (Method and path) | الصلاحية | الطلب (Request) | النجاح (Success) | حالات الفشل المحددة |
 |---|---|---|---|---|
-| POST `/auth/reset-password` | Guest with valid proof, or active authenticated proof owner | verification_token, password, password_confirmation | 204 | 422 invalid password/proof; 403 wrong identity or banned; 409 consumed/stale proof |
+| POST `/auth/reset-password` | زائر يمتلك إثباتاً صالحاً، أو مستخدم مصادَق عليه ونشط يمتلك الإثبات | `verification_token`, `password`, `password_confirmation` | 204 | 422 كلمة مرور أو إثبات غير صالح؛ 403 هوية خاطئة أو حساب محظور؛ 409 إثبات مستهلَك أو قديم |
 
-Use only password_recovery proof, recheck account status and identity, hash password, invalidate proof and outstanding recovery challenges after success. No current password required, no email notification per existing PRD; revoke all sessions and require explicit login. No administrator password-reset-on-behalf endpoint.
+يجب استخدام إثبات `password_recovery` فقط، وإعادة التحقق من حالة الحساب وهويته، وتجزئة كلمة المرور، وإبطال الإثبات وأي تحديات استعادة معلقة بعد النجاح. لا تُشترط كلمة المرور الحالية، ولا يُرسَل إشعار بريد إلكتروني وفق مستند المتطلبات (PRD) الحالي؛ ويجب إبطال جميع الجلسات واشتراط تسجيل دخول صريح. لا توجد نقطة نهاية لإعادة تعيين كلمة المرور من قِبل المسؤول نيابةً عن المستخدم.
 
-## 6. Profile management (4 endpoints)
+## 6. إدارة الملف الشخصي (4 نقاط نهاية / Profile Management)
 
-| Method and path | Access | Request | Success | Specific failures |
+| الطريقة والمسار (Method and path) | الصلاحية | الطلب (Request) | النجاح (Success) | حالات الفشل المحددة |
 |---|---|---|---|---|
-| PATCH `/profile` | Active Student | name and/or student_id | 200 CurrentUser | 422 invalid/duplicate/forbidden fields |
-| PATCH `/profile/email` | Active Student | new_email, verification_token | 200 CurrentUser | 422 invalid/duplicate/proof; 409 stale proof |
-| PATCH `/profile/phone-number` | Active Student | new_phone_number, verification_token | 200 CurrentUser | 422 invalid/duplicate/proof; 409 stale proof |
-| DELETE `/profile` | Active Student | password | 204 | 422 incorrect password; 409 account state changed |
+| PATCH `/profile` | طالب نشط (`Active Student`) | `name` و/أو `student_id` | 200 `CurrentUser` | 422 حقول غير صالحة/مكررة/محظورة |
+| PATCH `/profile/email` | طالب نشط (`Active Student`) | `new_email`, `verification_token` | 200 `CurrentUser` | 422 بريد غير صالح/مكرر/إثبات غير صالح؛ 409 إثبات قديم |
+| PATCH `/profile/phone-number` | طالب نشط (`Active Student`) | `new_phone_number`, `verification_token` | 200 `CurrentUser` | 422 رقم غير صالح/مكرر/إثبات غير صالح؛ 409 إثبات قديم |
+| DELETE `/profile` | طالب نشط (`Active Student`) | `password` | 204 | 422 كلمة مرور غير صحيحة؛ 409 تغيّرت حالة الحساب |
 
-Email/phone updates require the matching purpose proof and exact proposed value; old identifiers remain until commit. No academic level/group changes by students. Self-deletion requires current password (not OTP), coordinates all owning modules in one transaction, preserves historical snapshots, revokes sessions and cleans external files after commit with recovery. No administrative audit record for student self-deletion. GET /profile is intentionally omitted; GET /auth/me supplies account data.
+تتطلب تحديثات البريد الإلكتروني ورقم الهاتف إثبات الغرض المطابق والقيمة المقترحة بدقة؛ وتبقى المعرّفات القديمة قائمة حتى اعتماد المعاملة (Commit). لا يجوز للطلاب تغيير المستوى الأكاديمي أو المجموعة. يتطلب الحذف الذاتي للحساب كلمة المرور الحالية (وليس OTP)، ويُنسِّق مع جميع الوحدات المالكة ضمن معاملة واحدة، ويحفظ اللقطات التاريخية (`Snapshots`)، ويُبطل الجلسات، ويُنظِّف الملفات الخارجية بعد الاعتماد مع آلية تعافٍ عند الفشل. لا يُنشأ سجل تدقيق إداري (`Audit Log`) للحذف الذاتي من قِبل الطالب. تم الاستغناء عن `GET /profile` عن قصد؛ حيث يوفّر `GET /auth/me` بيانات الحساب.
 
-## 7. Student management (7 endpoints)
+## 7. إدارة الطلاب (7 نقاط نهاية / Student Management)
 
-Access: active Admin or Owner, target role Student only, checked at execution.
+الصلاحية: مسؤول (`Admin`) أو مالك (`Owner`) نشط، والهدف ذو دور طالب (`Student`) فقط، ويُتحقَّق من ذلك عند التنفيذ.
 
-| Method and path | Request | Success | Specific failures |
+| الطريقة والمسار (Method and path) | الطلب (Request) | النجاح (Success) | حالات الفشل المحددة |
 |---|---|---|---|
-| GET `/admin/students` | query parameters below | 200 paginated AdminStudent | 422 invalid filters |
-| GET `/admin/students/{id}` | none | 200 AdminStudent | 404 student not found |
-| POST `/admin/students` | name, student_id, email, phone_number, academic_level_id, group_id, password | 201 AdminStudent | 422 invalid or duplicate fields |
-| PATCH `/admin/students/{id}` | permitted profile fields only | 200 AdminStudent | 422 invalid/duplicate/forbidden fields; 409 banned identifiers locked |
-| DELETE `/admin/students/{id}` | none | 204 | 409 ACCOUNT_BANNED |
-| POST `/admin/students/{id}/ban` | none | 200 AdminStudent | 409 ACCOUNT_ALREADY_BANNED |
-| POST `/admin/students/{id}/unban` | none | 200 AdminStudent | 409 ACCOUNT_NOT_BANNED |
+| GET `/admin/students` | معاملات الاستعلام أدناه | 200 paginated `AdminStudent` | 422 مرشِّحات غير صالحة |
+| GET `/admin/students/{id}` | لا يوجد | 200 `AdminStudent` | 404 الطالب غير موجود |
+| POST `/admin/students` | `name`, `student_id`, `email`, `phone_number`, `academic_level_id`, `group_id`, `password` | 201 `AdminStudent` | 422 حقول غير صالحة أو مكررة |
+| PATCH `/admin/students/{id}` | حقول الملف الشخصي المسموح بها فقط | 200 `AdminStudent` | 422 حقول غير صالحة/مكررة/محظورة؛ 409 معرّفات الحساب المحظور مقفلة |
+| DELETE `/admin/students/{id}` | لا يوجد | 204 | 409 `ACCOUNT_BANNED` |
+| POST `/admin/students/{id}/ban` | لا يوجد | 200 `AdminStudent` | 409 `ACCOUNT_ALREADY_BANNED` |
+| POST `/admin/students/{id}/unban` | لا يوجد | 200 `AdminStudent` | 409 `ACCOUNT_NOT_BANNED` |
 
-Admin creation is immediately active, without OTP. Initial password permitted at creation only; no password changes through PATCH. Active students: approved name, student_id, phone_number, academic_level_id and group_id fields only. Direct email update is forbidden. Banned students: name, academic_level_id and group_id only. No reason for ban. Ban creates a new cycle and revokes sessions; unban completes the current cycle, without issuing a session. Deletion requires prior unban; no Student ID confirmation. All successful administrative mutations write Audit Log in the same MySQL transaction. Account/session authorization must reject banned/deleted users even if Redis cleanup fails.
+يكون الحساب الذي ينشئه المسؤول نشطاً فوراً ودون OTP. يُسمح بتحديد كلمة المرور المبدئية عند الإنشاء فقط؛ ولا يجوز تغيير كلمة المرور عبر `PATCH`. للطلاب النشطين: يُسمح بتعديل الحقول المعتمدة `name` و`student_id` و`phone_number` و`academic_level_id` و`group_id` فقط. يُمنع التحديث المباشر للبريد الإلكتروني. للطلاب المحظورين: يُسمح بتعديل `name` و`academic_level_id` و`group_id` فقط. لا يوجد سبب للحظر. يُنشئ الحظر دورة حظر جديدة ويُبطل الجلسات؛ ويُنهي فك الحظر الدورة الحالية دون إصدار جلسة جديدة. يتطلب الحذف فك الحظر مسبقاً؛ ولا يُشترط تأكيد الرقم الجامعي (`Student ID`). تكتب جميع التعديلات الإدارية الناجحة في سجل التدقيق (`Audit Log`) ضمن نفس معاملة MySQL. يجب أن يرفض نظام تفويض الحساب/الجلسة المستخدمين المحظورين أو المحذوفين حتى في حال فشل تنظيف Redis.
 
-### List query
+### استعلام القائمة (List Query)
 
 `GET /admin/students?search=Ahmed&academic_level_id=2&group_id=1&account_status=active&online_status=offline&page=1`
 
-- `search`: contains matching across name, student_id, phone_number, not email; combine with all filters using AND; literal wildcard escaping.
-- Optional academic_level_id, group_id: positive existing IDs; account_status: active/banned; online_status: online/offline/away; page: positive integer. Fixed page size 20. Sort created_at DESC, id DESC. No new sort modes or page size override.
-- Presence derives from connection count and last_seen_at; online if connected, offline if disconnected and last visit <7 days, away >=7 days. Null last_seen_at convention pending as above. No client-editable presence endpoint; Reverb connection lifecycle handles it.
+- `search`: مطابقة احتواء (Contains Matching) عبر الحقول `name` و`student_id` و`phone_number`، وليس `email`؛ وتُدمَج مع جميع المرشِّحات الأخرى باستخدام عامل `AND`؛ مع تهريب محارف البدل الحرفية (Literal Wildcard Escaping).
+- المعاملات الاختيارية `academic_level_id` و`group_id`: معرّفات موجبة موجودة؛ `account_status`: القيمتان `active`/`banned`؛ `online_status`: القيم `online`/`offline`/`away`؛ `page`: عدد صحيح موجب. حجم الصفحة ثابت 20. الترتيب حسب `created_at DESC` ثم `id DESC`. لا توجد أوضاع ترتيب جديدة أو تجاوز لحجم الصفحة.
+- تُشتق حالة الاتصال (`Presence`) من عدد الاتصالات النشطة ومن `last_seen_at`؛ تكون `online` إذا كان متصلاً، و`offline` إذا كان غير متصل وكانت آخر زيارة قبل أقل من 7 أيام، و`away` إذا كانت قبل 7 أيام فأكثر. تبقى اتفاقية القيمة `null` في `last_seen_at` معلقة كما ذُكر أعلاه. لا توجد نقطة نهاية قابلة للتعديل من العميل لحالة الاتصال؛ حيث تتولى دورة حياة اتصال Reverb إدارتها.
 
-## 8. Admin role management (3 endpoints)
+## 8. إدارة أدوار المسؤولين (3 نقاط نهاية / Admin Role Management)
 
-Access: active Owner only.
+الصلاحية: المالك النشط (`Active Owner`) فقط.
 
-| Method and path | Request | Success | Specific failures |
+| الطريقة والمسار (Method and path) | الطلب (Request) | النجاح (Success) | حالات الفشل المحددة |
 |---|---|---|---|
-| GET `/owner/admins` | none | 200 AdminAccount collection | 403 non-Owner |
-| POST `/owner/users/{id}/promote` | verification_token | 200 AdminAccount | 409 target not eligible Student |
-| POST `/owner/users/{id}/demote` | verification_token | 200 CurrentUser resource for target Student | 409 target not eligible Admin or student profile incomplete |
+| GET `/owner/admins` | لا يوجد | 200 مجموعة `AdminAccount` | 403 ليس المالك |
+| POST `/owner/users/{id}/promote` | `verification_token` | 200 `AdminAccount` | 409 الهدف ليس طالباً مؤهلاً |
+| POST `/owner/users/{id}/demote` | `verification_token` | 200 مورد `CurrentUser` للطالب المستهدف | 409 الهدف ليس مسؤولاً مؤهلاً أو ملف الطالب غير مكتمل |
 
-No public owner initialization endpoint; no role fields in generic updates. Recheck role and account status atomically and audit changes. Proposed active-only promotion/demotion policy and handling of missing academic fields on demotion require confirmation against the frontend and role requirements; do not automatically assign level/group or change the PRD. Ensure authorization reads current role rather than trusting stale session roles. Existing profile values are preserved unless an approved rule requires otherwise.
+لا توجد نقطة نهاية عامة لتهيئة المالك؛ ولا توجد حقول للأدوار ضمن التحديثات العامة. يجب إعادة التحقق من الدور وحالة الحساب بشكل ذري وتوثيق التغييرات في سجل التدقيق (`Audit Log`). تتطلب السياسة المقترحة لقصر الترقية وخفض الرتبة على الحسابات النشطة فقط، وكذلك التعامل مع الحقول الأكاديمية الناقصة عند خفض الرتبة، تأكيداً مقابل متطلبات الواجهة الأمامية ومتطلبات الأدوار؛ يُمنع التعيين التلقائي للمستوى أو المجموعة أو تعديل مستند المتطلبات (PRD). يجب التأكد من أن نظام التفويض يقرأ الدور الحالي الفعلي بدلاً من الوثوق بأدوار قديمة في الجلسة. يُحتفَظ بقيم الملف الشخصي القائمة ما لم تقتضِ قاعدة معتمدة خلاف ذلك.
 
-## 9. Academic levels (4 endpoints)
+## 9. المستويات الأكاديمية (4 نقاط نهاية / Academic Levels)
 
-| Method and path | Access | Request | Success | Specific failures |
+| الطريقة والمسار (Method and path) | الصلاحية | الطلب (Request) | النجاح (Success) | حالات الفشل المحددة |
 |---|---|---|---|---|
-| GET `/academic-levels` | Public | none | 200 Lookup collection | — |
-| POST `/admin/academic-levels` | Admin/Owner | name | 201 Lookup | 422 duplicate/invalid name |
-| PATCH `/admin/academic-levels/{id}` | Admin/Owner | name | 200 Lookup | 404, 422 duplicate/invalid name |
-| DELETE `/admin/academic-levels/{id}` | Admin/Owner | none | 204 | 404, 409 LOOKUP_IN_USE |
+| GET `/academic-levels` | عام (`Public`) | لا يوجد | 200 مجموعة `Lookup` | — |
+| POST `/admin/academic-levels` | `Admin`/`Owner` | `name` | 201 `Lookup` | 422 اسم مكرر أو غير صالح |
+| PATCH `/admin/academic-levels/{id}` | `Admin`/`Owner` | `name` | 200 `Lookup` | 404، 422 اسم مكرر أو غير صالح |
+| DELETE `/admin/academic-levels/{id}` | `Admin`/`Owner` | لا يوجد | 204 | 404، 409 `LOOKUP_IN_USE` |
 
-## 10. Groups (4 endpoints)
+## 10. المجموعات (4 نقاط نهاية / Groups)
 
-| Method and path | Access | Request | Success | Specific failures |
+| الطريقة والمسار (Method and path) | الصلاحية | الطلب (Request) | النجاح (Success) | حالات الفشل المحددة |
 |---|---|---|---|---|
-| GET `/groups` | Public | none | 200 Lookup collection | — |
-| POST `/admin/groups` | Admin/Owner | name | 201 Lookup | 422 duplicate/invalid name |
-| PATCH `/admin/groups/{id}` | Admin/Owner | name | 200 Lookup | 404, 422 duplicate/invalid name |
-| DELETE `/admin/groups/{id}` | Admin/Owner | none | 204 | 404, 409 LOOKUP_IN_USE |
+| GET `/groups` | عام (`Public`) | لا يوجد | 200 مجموعة `Lookup` | — |
+| POST `/admin/groups` | `Admin`/`Owner` | `name` | 201 `Lookup` | 422 اسم مكرر أو غير صالح |
+| PATCH `/admin/groups/{id}` | `Admin`/`Owner` | `name` | 200 `Lookup` | 404، 422 اسم مكرر أو غير صالح |
+| DELETE `/admin/groups/{id}` | `Admin`/`Owner` | لا يوجد | 204 | 404، 409 `LOOKUP_IN_USE` |
 
-Lookup names nonblank, max 255, globally unique within each table. Groups independent of levels. Public reads return id/name only, proposed order name ASC then id ASC. Referenced names may be edited; deletion restricted by FK even under concurrent registration. Audit administrative mutations according to Audit Log PRD; identity PRD's explicit list is narrower, so confirm cross-document coverage before implementation.
+يجب أن تكون أسماء القيم المرجعية (`Lookup`) غير فارغة، بحد أقصى 255 حرفاً، وفريدة على مستوى كل جدول. المجموعات مستقلة عن المستويات الأكاديمية. تُرجع القراءات العامة الحقلين `id` و`name` فقط، بترتيب مقترح `name ASC` ثم `id ASC`. يجوز تعديل الأسماء المُشار إليها؛ بينما يُقيَّد الحذف عبر قيد المفتاح الأجنبي (`FK`) حتى في ظل التسجيل المتزامن. يجب توثيق التعديلات الإدارية في سجل التدقيق وفق `Audit Log PRD`؛ ونظراً لأن القائمة الصريحة في مستند المتطلبات الخاص بالهوية أضيق نطاقاً، يجب تأكيد التغطية المشتركة بين المستندين قبل التنفيذ.
 
-## 11. Ban history (1 endpoint)
+## 11. سجل الحظر (نقطة نهاية واحدة / Ban History)
 
-| Method and path | Access | Request | Success | Specific failures |
+| الطريقة والمسار (Method and path) | الصلاحية | الطلب (Request) | النجاح (Success) | حالات الفشل المحددة |
 |---|---|---|---|---|
-| GET `/admin/ban-history` | Admin/Owner | optional search, page | 200 paginated BanRecord | 422 invalid query |
+| GET `/admin/ban-history` | `Admin`/`Owner` | اختياري: `search`, `page` | 200 paginated `BanRecord` | 422 استعلام غير صالح |
 
-Search historical student_name and student_id, including deleted accounts. Proposed contains search, 20/page and banned_at DESC, id DESC for stable display (not fixed by the PRD). No mutation endpoint; unban uses student management route.
+يبحث في السجلات التاريخية عبر `student_name` و`student_id`، بما في ذلك الحسابات المحذوفة. يُقترَح بحث الاحتواء (Contains Search)، وحجم صفحة 20، والترتيب حسب `banned_at DESC` ثم `id DESC` لضمان ثبات العرض (غير محدد صراحةً في الـ PRD). لا توجد نقطة نهاية للتعديل هنا؛ حيث يستخدم فك الحظر مسار إدارة الطلاب.
 
-## 12. Representative JSON examples
+## 12. أمثلة JSON تمثيلية
 
-Login request: `{"student_id":"00123456789","password":"Example@123"}`.
+طلب تسجيل الدخول: `{"student_id":"00123456789","password":"Example@123"}`.
 
-OTP send (authenticated email change): `{"purpose":"email_change","new_email":"new@example.com"}`.
+إرسال OTP (تغيير البريد الإلكتروني للمستخدم المصادَق عليه): `{"purpose":"email_change","new_email":"new@example.com"}`.
 
-OTP verify: `{"purpose":"email_change","challenge_id":"opaque-challenge","otp":"012345"}`.
+التحقق من OTP: `{"purpose":"email_change","challenge_id":"opaque-challenge","otp":"012345"}`.
 
-Proof response (200): `{"data":{"verification_token":"opaque-single-use-proof","expires_in":300}}`.
+استجابة الإثبات (`200`): `{"data":{"verification_token":"opaque-single-use-proof","expires_in":300}}`.
 
-Email update: `{"new_email":"new@example.com","verification_token":"opaque-single-use-proof"}`.
+تحديث البريد الإلكتروني: `{"new_email":"new@example.com","verification_token":"opaque-single-use-proof"}`.
 
-Validation failure (422): `{"message":"Validation failed","code":"VALIDATION_FAILED","errors":{"phone_number":["Invalid Egyptian mobile number."]}}`.
+فشل التحقق (`422`): `{"message":"Validation failed","code":"VALIDATION_FAILED","errors":{"phone_number":["Invalid Egyptian mobile number."]}}`.
 
-Business conflict (409): `{"message":"Unban this account before deletion.","code":"ACCOUNT_BANNED"}`.
+تعارض قواعد العمل (`409`): `{"message":"Unban this account before deletion.","code":"ACCOUNT_BANNED"}`.
 
-## 13. Laravel routing and implementation
+## 13. التوجيه والتنفيذ في Laravel
 
-`routes/api.php` loads `app/Modules/IdentityAccess/routes.php` under `Route::prefix('v1')->group(...)`. Laravel supplies `/api`; module routes do not repeat it. Do not also load the same routes from a provider. Register policies, services and listeners through module providers as needed. Controllers delegate to Services, Form Requests validate, Policies authorize, Resources allowlist responses. Dual-context OTP routes must resolve stateful authentication without requiring it for guest purposes; apply explicit policy per purpose. Use Laravel Sanctum SPA session authentication, not bearer token issuance. Verify framework-specific route/middleware configuration against installed Laravel version. Confirm with `php artisan route:list --path=api`.
+يحمل الملف `routes/api.php` المسارات من `app/Modules/IdentityAccess/routes.php` تحت `Route::prefix('v1')->group(...)`. يضيف Laravel البادئة `/api` تلقائياً؛ لذا لا تكررها مسارات الوحدة. يُمنع تحميل المسارات نفسها أيضاً عبر مزوّد خدمة (Provider). تُسجَّل السياسات (`Policies`) والخدمات (`Services`) والمستمعون (`Listeners`) عبر مزوّدي الوحدات حسب الحاجة. تفوّض المتحكمات (`Controllers`) العمل إلى الخدمات (`Services`)، وتتحقق طلبات التحقق (`Form Requests`) من المدخلات، وتفوّض السياسات (`Policies`) الصلاحيات، وتضبط الموارد (`Resources`) القائمة المسموح بها (Allowlist) للاستجابات. يجب على مسارات OTP مزدوجة السياق تحليل المصادقة المعتمدة على الحالة دون اشتراطها لأغراض الزائر، مع تطبيق سياسة صريحة لكل غرض. يجب استخدام مصادقة جلسات SPA في Laravel Sanctum، وليس إصدار رموز Bearer Tokens. يجب التحقق من إعدادات المسارات والوسائط (`Middleware`) الخاصة بإطار العمل مقابل إصدار Laravel المثبَّت، والتأكد عبر الأمر `php artisan route:list --path=api`.
 
-## 14. Verification and remaining decisions
+## 14. التحقق والقرارات المتبقية
 
-30 business endpoints: authentication 4, OTP 2, password 1, profile 4, student management 7, roles 3, levels 4, groups 4, ban history 1. No additional business endpoints implied by examples.
+30 نقطة نهاية أعمال: المصادقة 4، نظام OTP 2، كلمة المرور 1، الملف الشخصي 4، إدارة الطلاب 7، الأدوار 3، المستويات 4، المجموعات 4، سجل الحظر 1. لا تستلزم الأمثلة أي نقاط نهاية أعمال إضافية.
 
-Test guest/authenticated purpose isolation, OTP resend/expiry/attempts/concurrent consumption, proof substitution and replay, registration uniqueness races, password rules, banned access and stale sessions, admin role escalation, all profile field permissions, account deletion rollback and team leadership cleanup, lookup FK races, presence visibility, combined filters and pagination, audit snapshots, and Redis/mail failure recovery. Test Arabic responses and existing React forms.
+يجب اختبار: عزل أغراض الزائر والمستخدم المصادَق عليه، وإعادة إرسال OTP وانتهاء صلاحيته وعدد المحاولات والاستهلاك المتزامن، واستبدال الإثبات وإعادة تشغيله (Replay)، وسباقات التفرّد عند التسجيل (Registration Uniqueness Races)، وقواعد كلمة المرور، ومنع وصول المحظورين والجلسات القديمة، ومنع تصعيد أدوار المسؤولين، وجميع صلاحيات حقول الملف الشخصي، والتراجع عن حذف الحساب وتنظيف قيادة الفرق، وسباقات المفاتيح الأجنبية لقيم الـ Lookup، ورؤية حالة الاتصال، والمرشِّحات المركبة والترقيم (Pagination)، ولقطات سجل التدقيق (`Audit Snapshots`)، والتعافي من أعطال Redis والبريد الإلكتروني. كما يجب اختبار الاستجابات العربية ونماذج React الحالية.
 
-Outstanding: reconcile approved password change and route-loading amendments in source documentation; finalize role-transition edge cases, Admin/Owner self-profile permissions, never-connected presence, history pagination/order, challenge/proof TTL and atomic recovery protocol, session lifetime/CSRF/CORS/rate limits, notification subscription lifecycle, and frontend contract compatibility. These are proposed engineering details or unresolved requirements, not silently approved business changes. Companion PRD/schema updated in security review; no migrations, runtime or integration tests performed.
+نقاط معلقة: توفيق تعديلات تغيير كلمة المرور وتحميل المسارات المعتمدة في مستندات المصدر؛ حسم الحالات الحدية لانتقال الأدوار، وصلاحيات الملف الشخصي للمسؤول/المالك، وحالة الاتصال لمن لم يتصل مطلقاً، وترقيم وترتيب السجل التاريخي، ومدة صلاحية التحدي/الإثبات وبروتوكول التعافي الذري، ومدة الجلسة وإعدادات CSRF وCORS وحدود المعدل (Rate Limits)، ودورة حياة اشتراكات الإشعارات، وتوافق عقود الواجهة الأمامية. هذه تفاصيل هندسية مقترحة أو متطلبات غير محسومة، وليست تغييرات أعمال معتمدة ضمنياً. تم تحديث مستند المتطلبات ومخطط قاعدة البيانات المرافقين خلال مراجعة الأمان؛ ولم تُجرَ أي ترحيلات (`Migrations`) أو اختبارات وقت التشغيل أو التكامل.
 
-## Approved security amendments (2026-11-28)
+## التعديلات الأمنية المعتمدة (2026-11-28)
 
-- Sign in with `student_id` (1–11 digits, string, leading zeros preserved) and password. Student receives a full session after successful authentication; Admin/Owner must first complete registered-email OTP. Self-registration email verification and manual student creation exemption remain unchanged. Email OTP is two-step verification, not phishing-resistant MFA.
-- Idle timeout 7 days; absolute lifetime 30 days for every role; no remember-me. Only eligible authenticated user activity extends idle expiry; background polling, push and WebSocket heartbeats must not extend it. Both limits enforced server-side. Long privileged sessions increase residual takeover risk.
-- Global logout, successful email change, password reset/change, ban and role transition increment `users.auth_version` atomically with the authoritative account mutation, then delete indexed Redis sessions and invalidate pending authentication/proofs; retry failed cleanup. Compare session version to current authoritative user on every protected request and sensitive mutation; fail closed on store errors. Unban never resurrects sessions. Account deletion rejects missing identities. No extra query when current user already fetched. Disconnect revoked WebSockets and reauthorize subscriptions; in-flight responses cannot be retroactively withdrawn.
-- Owner must verify registered-email OTP before semester start, semester reset/end, promotion or demotion. Self-account deletion remains current-password verified for Students. Self-email change requires OTP to both old and new addresses before commit; existing role permissions otherwise remain unchanged. No expansion of Admin/Owner profile-edit rights is implied; exact scope must be confirmed against the PRD. Admin and Owner cannot directly edit a student email address. A student verifies the old and new email addresses through OTP. Revoke all sessions after successful commit. Recovery without the old email and unspecified privileged self-profile or administrative fields remain denied pending clarification (D06–D07).
-- Engineering contract: reuse unified OTP routes. Add `login_verification` and `sensitive_operation` purposes; the latter binds proof to exact action and target. Email change uses the existing `email_change` purpose with server-side stage `old` then `new`, shared issuance quota; new address is the validated target, never arbitrary recipient. All proof/challenge states bind actor, purpose, target, auth_version and initiating browser context; 5-minute single-use proof, 5-minute login challenge, atomic consume and fail closed. No extra SQL OTP table. Resend does not restart password verification indefinitely. Require a new password login when pending login expires; recheck role, ban and epoch before issuing full session. No privileged session before OTP success.
-- Password policy: Password: 8–128 Unicode characters, uppercase, lowercase, digit and non-whitespace punctuation/symbol required; reject all whitespace and common/breached passwords; Argon2id salted hash only; no plaintext or reversible password storage.
-- Password recovery uses registered email and existing proof flow, with all-device revocation after success; no automatic login. Email-only recovery and email OTP are not independent phishing-resistant factors; stronger authenticator remains a future recommendation, not approved requirement. No new Owner recovery bypass.
+- تسجيل الدخول يكون عبر `student_id` (من 1 إلى 11 رقماً، سلسلة نصية مع حفظ الأصفار البادئة) وكلمة المرور. يحصل الطالب (`Student`) على جلسة كاملة بعد نجاح المصادقة؛ بينما يجب على المسؤول (`Admin`) والمالك (`Owner`) إكمال التحقق عبر رمز OTP المرسَل إلى البريد المسجَّل أولاً. يبقى التحقق من البريد عند التسجيل الذاتي وإعفاء إنشاء الطالب يدوياً دون تغيير. يُعد البريد الإلكتروني عبر OTP تحققاً من خطوتين (Two-Step Verification)، وليس مصادقة متعددة العوامل مقاومة للتصيّد (Phishing-Resistant MFA).
+- مهلة الخمول 7 أيام؛ والمدة المطلقة للجلسة 30 يوماً لجميع الأدوار؛ ولا توجد ميزة "تذكرني". لا يمدّد مهلة الخمول إلا نشاط المستخدم المصادَق عليه المؤهل فقط؛ ويُمنع أن يمدّدها الاستطلاع الخلفي (Background Polling) أو الإشعارات الفورية أو نبضات WebSocket (Heartbeats). يُفرَض الحدان من جهة الخادم. تزيد الجلسات الطويلة للحسابات ذات الامتيازات من المخاطر المتبقية للاستيلاء على الحساب.
+- تؤدي عمليات تسجيل الخروج الشامل، وتغيير البريد الإلكتروني بنجاح، وإعادة تعيين/تغيير كلمة المرور، والحظر، وانتقال الدور إلى زيادة `users.auth_version` (حقبة الجلسة / Session Epoch) بشكل ذري مع التعديل المعتمد للحساب، ثم حذف جلسات Redis المفهرسة وإبطال المصادقات والإثباتات المعلقة؛ مع إعادة المحاولة عند فشل التنظيف. يجب مقارنة إصدار الجلسة بالمستخدم المعتمد الحالي في كل طلب محمي وكل تعديل حساس، والعمل بمبدأ الفشل المغلق (`Fail-Closed`) عند حدوث أخطاء في المخزن. لا يُعيد فك الحظر إحياء أي جلسات سابقة مطلقاً. يرفض حذف الحساب الهويات غير الموجودة. لا حاجة لاستعلام إضافي إذا كان المستخدم الحالي قد جُلب بالفعل. يجب فصل اتصالات WebSockets المُبطَلة وإعادة تفويض الاشتراكات؛ ولا يمكن سحب الاستجابات الجارية بالفعل بأثر رجعي.
+- يجب على المالك (`Owner`) التحقق عبر رمز OTP المرسَل إلى بريده المسجَّل (Step-Up Verification) قبل بدء الفصل الدراسي، أو إعادة ضبط/إنهاء الفصل الدراسي، أو الترقية، أو خفض الرتبة. يبقى الحذف الذاتي للحساب للطلاب خاضعاً للتحقق بكلمة المرور الحالية. يتطلب تغيير البريد الإلكتروني الذاتي رمز OTP إلى كلا العنوانين القديم والجديد قبل الاعتماد؛ وتبقى صلاحيات الأدوار الأخرى كما هي دون تغيير. لا يُفهم من ذلك أي توسيع لصلاحيات تعديل الملف الشخصي للمسؤول/المالك؛ ويجب تأكيد النطاق الدقيق مقابل الـ PRD. لا يجوز للمسؤول أو المالك تعديل عنوان البريد الإلكتروني للطالب مباشرةً؛ إذ يتحقق الطالب من البريدين القديم والجديد عبر OTP، وتُبطَل جميع الجلسات بعد نجاح الاعتماد. تبقى الاستعادة دون البريد القديم، وأي حقول شخصية أو إدارية غير محددة للحسابات ذات الامتيازات، مرفوضة لحين التوضيح (`D06`–`D07`).
+- العقد الهندسي: إعادة استخدام مسارات OTP الموحَّدة، وإضافة الغرضين `login_verification` و`sensitive_operation`؛ بحيث يربط الأخير الإثبات بالعملية والهدف المحددين بدقة. يستخدم تغيير البريد الإلكتروني الغرض القائم `email_change` مع مرحلة من جهة الخادم `old` ثم `new` وبحصة إصدار مشتركة؛ ويكون العنوان الجديد هو الهدف الذي تم التحقق منه، وليس مستلماً عشوائياً أبداً. تربط جميع حالات الإثبات/التحدي كلاً من الفاعل والغرض والهدف و`auth_version` وسياق المتصفح البادئ؛ بمدة 5 دقائق للإثبات ذي الاستخدام الواحد، و5 دقائق لتحدي تسجيل الدخول، مع استهلاك ذري والعمل بمبدأ الفشل المغلق (`Fail-Closed`). لا يوجد جدول SQL إضافي لـ OTP. لا تُعيد عملية إعادة الإرسال تشغيل التحقق من كلمة المرور إلى ما لا نهاية. يجب اشتراط تسجيل دخول جديد بكلمة المرور عند انتهاء صلاحية تسجيل الدخول المعلق؛ مع إعادة التحقق من الدور والحظر وحقبة الجلسة (Epoch) قبل إصدار جلسة كاملة. يُمنع إصدار أي جلسة ذات امتيازات قبل نجاح التحقق من OTP.
+- سياسة كلمة المرور: من 8 إلى 128 حرف Unicode، تتطلب حرفاً كبيراً وحرفاً صغيراً ورقماً ورمزاً/علامة ترقيم غير فراغية؛ تُرفَض جميع المسافات البيضاء وكلمات المرور الشائعة أو المُسرَّبة؛ وتُخزَّن فقط كتجزئة مملّحة باستخدام `Argon2id`؛ ويُمنع أي تخزين نصي واضح أو قابل للعكس لكلمات المرور.
+- تستخدم استعادة كلمة المرور البريد الإلكتروني المسجَّل وتدفق الإثبات القائم، مع إبطال جميع الأجهزة بعد النجاح ودون تسجيل دخول تلقائي. لا تُعد الاستعادة عبر البريد فقط أو رمز OTP عبر البريد عاملَين مستقلَين مقاومَين للتصيّد؛ ويبقى اعتماد مصادق أقوى توصية مستقبلية وليس متطلباً معتمداً حالياً. لا يوجد تجاوز (Bypass) جديد لاستعادة حساب المالك.
 
-### OTP response contracts (engineering decisions)
-Privileged login 202: `{ "message": "Verification required", "challenge_id": "opaque", "expires_in": 300, "resend_after": 60 }`. Verify with `purpose: login_verification`, challenge_id and otp; 200 CurrentUser plus regenerated session cookie. `sensitive_operation` send accepts action (promote, demote, semester_start, semester_end) with exact action target context. The semester_start proof context requires implementation detail approval (D07). Other actions provide target_id; verification returns single-use verification_token. Semester end and role transition consume exact proof. Old email verify returns 202 with next challenge_id, expiry and resend_after; final new-email verify returns proof for PATCH /profile/email. Rate limit stages jointly; if second dispatch fails, allow bounded resend without skipping old proof. Existing endpoints retained.
+### عقود استجابة OTP (قرارات هندسية)
+استجابة `202` لتسجيل الدخول ذي الامتيازات: `{ "message": "Verification required", "challenge_id": "opaque", "expires_in": 300, "resend_after": 60 }`. يتم التحقق عبر `purpose: login_verification` مع `challenge_id` و`otp`؛ وتُرجع `200` مورد `CurrentUser` مع ملف تعريف ارتباط جلسة مُعاد توليده. يقبل إرسال `sensitive_operation` الحقل `action` (`promote`، `demote`، `semester_start`، `semester_end`) مع سياق الهدف الدقيق للعملية. يتطلب سياق إثبات `semester_start` اعتماد تفاصيل التنفيذ (`D07`). توفّر العمليات الأخرى الحقل `target_id`؛ ويُرجع التحقق `verification_token` صالحاً للاستخدام مرة واحدة. تستهلك عمليتا إنهاء الفصل الدراسي وانتقال الدور الإثبات المطابق بدقة. يُرجع التحقق من البريد القديم رمز الحالة `202` مع `challenge_id` التالي ومدة الانتهاء و`resend_after`؛ بينما يُرجع التحقق النهائي من البريد الجديد الإثبات اللازم لـ `PATCH /profile/email`. تُطبَّق حدود المعدل (Rate Limiting) على المرحلتين معاً؛ وإذا فشل الإرسال الثاني، يُسمح بإعادة إرسال محدودة دون تخطي إثبات البريد القديم. يُحتفَظ بنقاط النهاية القائمة.
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-Admin and Owner cannot directly edit a student email address. A student verifies the old and new email addresses through OTP. Revoke all sessions after successful commit. Recovery without the old email and unspecified privileged self-profile or administrative fields remain denied pending clarification (D06–D07). Owner step-up applies to semester start and end/reset using the existing Identity OTP routes. Recheck action, account and session epoch before mutation. See [open decisions](../00-governance/OPEN_DECISIONS.md) for start binding.
+لا يجوز للمسؤول (`Admin`) أو المالك (`Owner`) تعديل عنوان البريد الإلكتروني للطالب مباشرةً. يتحقق الطالب من عنواني البريد الإلكتروني القديم والجديد عبر OTP، وتُبطَل جميع الجلسات بعد نجاح الاعتماد. تبقى الاستعادة دون البريد القديم، وأي حقول شخصية أو إدارية غير محددة للحسابات ذات الامتيازات، مرفوضة لحين التوضيح (`D06`–`D07`). ينطبق التحقق المعزّز للمالك (Owner Step-Up Verification) على بدء الفصل الدراسي وإنهائه/إعادة ضبطه باستخدام مسارات OTP القائمة في وحدة الهوية. يجب إعادة التحقق من العملية والحساب وحقبة الجلسة (`Session Epoch`) قبل التعديل. راجع [القرارات المفتوحة](../00-governance/OPEN_DECISIONS.md) بشأن ربط عملية البدء.
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-D14 applies to all JSON response resources, nested projections and DB identifiers in allowlisted snapshots. Serialize them as decimal strings. Counts, grades, status values, OTP/proof tokens and academic Student IDs retain their contract types. Validate numeric path identifiers for unsigned BIGINT format and range without JavaScript number coercion. Confirm request-side compatibility and precision above 2^53−1 under FND-08 and FE-01. No route additions.
+ينطبق القرار `D14` على جميع موارد استجابة JSON، والإسقاطات المتداخلة، ومعرّفات قاعدة البيانات في اللقطات المسموح بها (Allowlisted Snapshots). يجب تسلسلها (Serialize) كسلاسل نصية عشرية (Decimal Strings). تحتفظ العدادات، والدرجات، وقيم الحالات، ورموز التحقق (OTP/Proof Tokens)، والأرقام الجامعية الأكاديمية (`Student IDs`) بأنواعها التعاقدية الأصلية. يجب التحقق من معرّفات المسار الرقمية للتأكد من مطابقتها لصيغة ونطاق `BIGINT` غير الموقّع (Unsigned) دون تحويل عددي قسري من JavaScript (JavaScript Number Coercion). يجب تأكيد التوافق من جهة الطلب والدقة للأعداد الأكبر من `2^53−1` ضمن `FND-08` و`FE-01`. لا توجد إضافات على المسارات.

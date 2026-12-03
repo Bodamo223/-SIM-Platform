@@ -1,477 +1,477 @@
-# SIM Platform – Courses Management
+# منصة SIM – إدارة المقررات الدراسية (`Courses Management`)
 
-Product Requirements Document (PRD)
+وثيقة متطلبات المنتج (`Product Requirements Document - PRD`)
 
-Status: Requirements Analysis Completed
+الحالة: اكتمل تحليل المتطلبات
 
-## 1. Overview
+## 1. نظرة عامة
 
-The Courses Management module allows students to view the courses they selected through Schedule Builder and access their educational materials.
+تتيح وحدة إدارة المقررات الدراسية (`Courses Management`) للطلاب (`Student`) عرض المقررات الدراسية التي اختاروها عبر منشئ الجدول (`Schedule Builder`) والوصول إلى موادها التعليمية.
 
-Admins and Owner manage courses and their educational content through the Admin Dashboard.
+يدير المسؤولون (`Admin`) والمالك (`Owner`) المقررات الدراسية ومحتواها التعليمي عبر لوحة تحكم المسؤولين (`Admin Dashboard`).
 
-The module supports:
+تدعم الوحدة ما يلي:
 
-* Course management.
-* Lecture and Section management.
-* Educational file uploads.
-* PDF viewing and downloading.
-* Content access control.
-* Content view analytics.
-* Administrative activity tracking.
+* إدارة المقررات الدراسية.
+* إدارة المحاضرات والسكاشن (التمارين العملية).
+* رفع الملفات التعليمية.
+* عرض ملفات `PDF` وتنزيلها.
+* التحكم في الوصول إلى المحتوى (`Content Access Control`).
+* تحليلات مشاهدات المحتوى (`Content View Analytics`).
+* تتبع النشاط الإداري.
 
-## 2. User Roles and Permissions
+## 2. أدوار المستخدمين والصلاحيات
 
-Student
+الطالب (`Student`)
 
-* View courses selected through Schedule Builder.
-* Access lectures and sections belonging to selected courses.
-* View PDF files inside the platform.
-* Download PDF files.
-* Cannot access content belonging to unselected courses.
+* عرض المقررات الدراسية المختارة عبر منشئ الجدول (`Schedule Builder`).
+* الوصول إلى المحاضرات والسكاشن التابعة للمقررات المختارة.
+* عرض ملفات `PDF` داخل المنصة.
+* تنزيل ملفات `PDF`.
+* يُمنع من الوصول إلى المحتوى التابع لمقررات غير مختارة.
 
-Admin
+المسؤول (`Admin`)
 
-* Create and manage courses.
-* Create, edit, and delete lectures and sections.
-* Upload and delete educational files.
-* Access content from all courses.
-* View course enrollment statistics.
-* View content analytics.
-* View administrative activity logs.
+* إنشاء المقررات الدراسية وإدارتها.
+* إنشاء المحاضرات والسكاشن وتعديلها وحذفها.
+* رفع الملفات التعليمية وحذفها.
+* الوصول إلى محتوى جميع المقررات الدراسية.
+* عرض إحصاءات التسجيل في المقررات الدراسية.
+* عرض تحليلات المحتوى.
+* عرض سجلات النشاط الإداري.
 
-Owner
+المالك (`Owner`)
 
-* Has the same content access and management capabilities as Admin.
-* Content views are included in analytics.
+* يمتلك صلاحيات الوصول إلى المحتوى والإدارة نفسها التي يمتلكها المسؤول (`Admin`).
+* تُحتسب مشاهداته للمحتوى ضمن التحليلات.
 
-## 3. Course Management
+## 3. إدارة المقررات الدراسية
 
-### 3.1 Course Information
+### 3.1 معلومات المقرر الدراسي
 
-Each course contains:
+يحتوي كل مقرر دراسي على:
 
-* Course Name
-* Course Code
-* Credit Hours
-* Course Type (specialization, faculty, university)
+* اسم المقرر الدراسي (`Course Name`)
+* رمز المقرر الدراسي (`Course Code`)
+* الساعات المعتمدة (`Credit Hours`)
+* نوع المقرر الدراسي (`Course Type`): التخصص (`specialization`)، الكلية (`faculty`)، الجامعة (`university`)
 
-Course Code must be unique across the platform. Credit Hours may be zero.
+يجب أن يكون رمز المقرر الدراسي (`Course Code`) فريدًا على مستوى المنصة بالكامل. ويجوز أن تكون الساعات المعتمدة مساويةً للصفر.
 
-### 3.2 Course Creation
+### 3.2 إنشاء مقرر دراسي
 
-* Admin can create a course without adding lectures or sections.
-* A newly created course becomes immediately available to students in Schedule Builder.
-* No separate publishing process is required.
+* يمكن للمسؤول (`Admin`) إنشاء مقرر دراسي دون إضافة محاضرات أو سكاشن.
+* يصبح المقرر الدراسي المنشأ حديثًا متاحًا فورًا للطلاب في منشئ الجدول (`Schedule Builder`).
+* لا يتطلب الأمر عملية نشر منفصلة.
 
-### 3.3 Course Editing
+### 3.3 تعديل مقرر دراسي
 
-Admin can modify:
+يمكن للمسؤول (`Admin`) تعديل:
 
-* Course Name
-* Course Code
-* Credit Hours
-* Course Type (specialization, faculty, university)
+* اسم المقرر الدراسي
+* رمز المقرر الدراسي
+* الساعات المعتمدة
+* نوع المقرر الدراسي: التخصص (`specialization`)، الكلية (`faculty`)، الجامعة (`university`)
 
-The course identity and its relationships with student schedules and educational content must remain intact after editing.
+يجب أن تبقى هوية المقرر الدراسي وعلاقاته بجداول الطلاب والمحتوى التعليمي سليمة بعد التعديل.
 
-Course Code must remain unique.
+يجب أن يبقى رمز المقرر الدراسي فريدًا.
 
-### 3.4 Credit Hours Changes
+### 3.4 تغييرات الساعات المعتمدة
 
-When Credit Hours changes, the system must update the total credit hours of every affected student schedule.
+عند تغيير الساعات المعتمدة لمقرر دراسي، يجب على النظام تحديث إجمالي الساعات المعتمدة لكل جدول دراسي متأثر لدى الطلاب.
 
-The system must validate the affected schedules against the existing Schedule Builder rules.
+يجب على النظام التحقق من صحة الجداول المتأثرة وفق قواعد منشئ الجدول (`Schedule Builder`) القائمة.
 
-If the updated total becomes:
+إذا أصبح الإجمالي المحدَّث:
 
-* Less than 13 credit hours: Schedule becomes Incomplete.
-* More than 21 credit hours: Schedule becomes Incomplete.
+* أقل من 13 ساعة معتمدة: يصبح الجدول غير مكتمل (`Incomplete`).
+* أكثر من 21 ساعة معتمدة: يصبح الجدول غير مكتمل (`Incomplete`).
 
-The affected student must receive a notification and correct the schedule before submitting it again.
+يجب أن يتلقى الطالب المتأثر إشعارًا ويصحح جدوله قبل إعادة إرساله.
 
-### 3.5 Course Deletion and Availability
+### 3.5 حذف المقرر الدراسي وإتاحته
 
-* Admin cannot delete a course.
-* Admin cannot deactivate a course.
-* Every created course remains available in the platform.
+* يُمنع المسؤول (`Admin`) من حذف أي مقرر دراسي.
+* يُمنع المسؤول (`Admin`) من تعطيل أي مقرر دراسي.
+* يبقى كل مقرر دراسي تم إنشاؤه متاحًا في المنصة.
 
-## 4. Course Page
+## 4. صفحة المقررات الدراسية
 
-Students see all courses they have selected through Schedule Builder.
+يرى الطلاب جميع المقررات الدراسية التي اختاروها عبر منشئ الجدول (`Schedule Builder`).
 
-Each course displays basic information, including:
+يعرض كل مقرر دراسي المعلومات الأساسية، بما في ذلك:
 
-* Course Name
-* Course Code
-* Credit Hours
-* Course Type (specialization, faculty, university)
+* اسم المقرر الدراسي
+* رمز المقرر الدراسي
+* الساعات المعتمدة
+* نوع المقرر الدراسي: التخصص (`specialization`)، الكلية (`faculty`)، الجامعة (`university`)
 
-The student course list supports search by course name/code and filtering by course type. Display counts of selected courses, total credit hours, lectures and sections, calculated from all persisted selections before filters. The All filter is not a course type.
+تدعم قائمة مقررات الطالب البحث حسب اسم المقرر أو رمزه والتصفية حسب نوع المقرر. يجب عرض أعداد المقررات المختارة، وإجمالي الساعات المعتمدة، والمحاضرات، والسكاشن، محسوبةً من جميع الاختيارات المحفوظة قبل تطبيق الفلاتر. ولا يُعد فلتر الكل (`All`) نوعًا من أنواع المقررات الدراسية.
 
-The existing frontend layout and its separation of Lectures and Sections will be retained.
+يُحتفظ بتخطيط الواجهة الأمامية (`Frontend Layout`) الحالي وفصله بين المحاضرات والسكاشن.
 
-## 5. Lectures and Sections Management
+## 5. إدارة المحاضرات والسكاشن
 
-### 5.1 Structure
+### 5.1 البنية
 
-Each course can contain multiple:
+يمكن أن يحتوي كل مقرر دراسي على عدة:
 
-* Lectures
-* Sections
+* محاضرات (`Lectures`)
+* سكاشن (`Sections`)
 
-Lectures and Sections are independent entities.
+تُعد المحاضرات والسكاشن كيانين مستقلين.
 
-Their numbers are not related.
+أرقامهما غير مرتبطة ببعضها.
 
-For example:
+على سبيل المثال:
 
-* Lecture 1
-* Lecture 2
-* Section 1
-* Section 2
-* Section 3
+* المحاضرة 1
+* المحاضرة 2
+* السكشن 1
+* السكشن 2
+* السكشن 3
 
-A course can have a different number of lectures and sections.
+يمكن أن يحتوي المقرر الدراسي على عدد مختلف من المحاضرات والسكاشن.
 
-### 5.2 Required Information
+### 5.2 المعلومات الإلزامية
 
-Each Lecture and Section contains:
+تحتوي كل محاضرة وكل سكشن على:
 
-* Number
-* Topic
-* One educational file
+* الرقم (`Number`)
+* الموضوع (`Topic`)
+* ملف تعليمي واحد
 
-### 5.3 Numbering Rules
+### 5.3 قواعد الترقيم
 
-Numbering is independent for each course and content type.
+الترقيم مستقل لكل مقرر دراسي ولكل نوع محتوى.
 
-* Lecture numbers are unique within the same course.
-* Section numbers are unique within the same course.
-* Lecture 3 and Section 3 can coexist.
-* Different courses can use the same numbers.
-* Deleted numbers can be reused.
+* أرقام المحاضرات فريدة داخل المقرر الدراسي نفسه.
+* أرقام السكاشن فريدة داخل المقرر الدراسي نفسه.
+* يمكن وجود المحاضرة 3 والسكشن 3 معًا في المقرر نفسه.
+* يمكن لمقررات دراسية مختلفة استخدام الأرقام نفسها.
+* يمكن إعادة استخدام الأرقام المحذوفة.
 
-### 5.4 Content Ordering
+### 5.4 ترتيب المحتوى
 
-Lectures and Sections are automatically displayed in ascending numerical order.
+تُعرض المحاضرات والسكاشن تلقائيًا بترتيب رقمي تصاعدي.
 
-Manual ordering is not required.
+لا يلزم الترتيب اليدوي.
 
-### 5.5 Creating Content
+### 5.5 إنشاء المحتوى
 
-* Admin selects a course.
-* Admin chooses whether to create a Lecture or Section.
-* Admin enters its number and topic.
-* Admin uploads the required educational file.
-* The item becomes available to students immediately after successful creation.
+* يختار المسؤول (`Admin`) مقررًا دراسيًا.
+* يختار المسؤول (`Admin`) ما إذا كان سينشئ محاضرة أم سكشنًا.
+* يُدخل المسؤول (`Admin`) الرقم والموضوع.
+* يرفع المسؤول (`Admin`) الملف التعليمي المطلوب.
+* يصبح العنصر متاحًا للطلاب فور نجاح الإنشاء.
 
-A Lecture or Section cannot initially be created without its required file.
+لا يجوز إنشاء محاضرة أو سكشن ابتداءً دون الملف المطلوب.
 
-### 5.6 Editing Content
+### 5.6 تعديل المحتوى
 
-Admin can modify:
+يمكن للمسؤول (`Admin`) تعديل:
 
-* Number
-* Topic
+* الرقم (`Number`)
+* الموضوع (`Topic`)
 
-The system must enforce numbering uniqueness after editing.
+يجب على النظام فرض فرادة الترقيم بعد التعديل.
 
-### 5.7 Deleting Content
+### 5.7 حذف المحتوى
 
-* Admin can permanently delete a Lecture or Section.
-* Soft Delete is not used.
-* Deleted content cannot be restored.
-* The associated file must also be deleted from storage.
-* Associated viewing statistics and view records must also be deleted.
+* يمكن للمسؤول (`Admin`) حذف المحاضرة أو السكشن نهائيًا.
+* لا يُستخدم الحذف الناعم (`Soft Delete`).
+* لا يمكن استعادة المحتوى المحذوف.
+* يجب حذف الملف المرتبط أيضًا من مساحة التخزين.
+* يجب حذف إحصاءات المشاهدة وسجلات المشاهدة المرتبطة أيضًا.
 
-### 5.8 Deleting Educational Files
+### 5.8 حذف الملفات التعليمية
 
-Admin can delete the educational file independently without deleting the Lecture or Section.
+يمكن للمسؤول (`Admin`) حذف الملف التعليمي بشكل مستقل دون حذف المحاضرة أو السكشن.
 
-After deletion:
+بعد الحذف:
 
-* The Lecture or Section remains available.
-* Its Number and Topic remain unchanged.
-* Students cannot view or download its content.
-* Admin can upload a replacement file later.
+* تبقى المحاضرة أو السكشن متاحة.
+* يبقى الرقم والموضوع دون تغيير.
+* لا يمكن للطلاب عرض محتواها أو تنزيله.
+* يمكن للمسؤول (`Admin`) رفع ملف بديل لاحقًا.
 
-## 6. Educational File Management
+## 6. إدارة الملفات التعليمية
 
-### 6.1 Supported Formats
+### 6.1 الصيغ المدعومة
 
-The system supports:
+يدعم النظام الصيغ التالية:
 
-* PDF
-* PPT
-* PPTX
+* `PDF`
+* `PPT`
+* `PPTX`
 
-Word documents and other formats are not supported.
+مستندات Word والصيغ الأخرى غير مدعومة.
 
-### 6.2 PowerPoint Conversion
+### 6.2 تحويل ملفات PowerPoint
 
-When Admin uploads a PowerPoint file:
+عندما يرفع المسؤول (`Admin`) ملف PowerPoint:
 
-1. The system processes the uploaded file.
-2. The system converts it into PDF.
-3. Only the resulting PDF is retained.
-4. The original PowerPoint file is not retained.
+1. يعالج النظام الملف المرفوع.
+2. يحوّله النظام إلى `PDF`.
+3. يُحتفظ بملف `PDF` الناتج فقط.
+4. لا يُحتفظ بملف PowerPoint الأصلي.
 
-If conversion fails:
+إذا فشل التحويل:
 
-* The upload operation is rejected.
-* Admin receives an error message.
-* Admin can retry or upload a PDF directly.
+* تُرفض عملية الرفع.
+* يتلقى المسؤول (`Admin`) رسالة خطأ.
+* يمكن للمسؤول (`Admin`) إعادة المحاولة أو رفع ملف `PDF` مباشرة.
 
-### 6.3 File Size Limit
+### 6.3 الحد الأقصى لحجم الملف
 
-The maximum original file size is 10 MB.
+الحد الأقصى لحجم الملف الأصلي هو 10 MB.
 
-* Files exceeding 10 MB must undergo compression.
-* The original file size is evaluated before conversion.
-* If the file remains above 10 MB after compression, the upload is rejected.
-* Admin must reduce the file size manually.
+* يجب أن تخضع الملفات التي تتجاوز 10 MB للضغط (`Compression`).
+* يُقيَّم حجم الملف الأصلي قبل التحويل.
+* إذا بقي الملف أكبر من 10 MB بعد الضغط، تُرفض عملية الرفع.
+* يجب على المسؤول (`Admin`) تقليل حجم الملف يدويًا.
 
-### 6.4 File Replacement
+### 6.4 استبدال الملفات
 
-There is no direct Replace operation.
+لا توجد عملية استبدال مباشرة (`Replace`).
 
-Admin must:
+يجب على المسؤول (`Admin`):
 
-1. Delete the existing file.
-2. Upload the new file.
+1. حذف الملف القائم.
+2. رفع الملف الجديد.
 
-The old file is not retained as a previous version.
+لا يُحتفظ بالملف القديم كإصدار سابق.
 
-### 6.5 File Access
+### 6.5 الوصول إلى الملفات
 
-Students can view or download files only after authentication.
+يمكن للطلاب عرض الملفات أو تنزيلها بعد المصادقة (`Authentication`) فقط.
 
-Access must also be checked against the student’s current course selections.
+كما يجب التحقق من صلاحية الوصول مقابل اختيارات المقررات الحالية للطالب.
 
-Knowing the direct file URL must not bypass authorization.
+لا يجوز أن تؤدي معرفة رابط الملف المباشر (`Direct File URL`) إلى تجاوز التفويض (`Authorization`).
 
-## 7. PDF Viewer
+## 7. عارض ملفات PDF (`PDF Viewer`)
 
-Students have two ways to access educational files:
+يمتلك الطلاب طريقتين للوصول إلى الملفات التعليمية:
 
-1. Open the file inside the platform using PDF Viewer.
-2. Download the file to their devices.
+1. فتح الملف داخل المنصة باستخدام عارض ملفات `PDF` (`PDF Viewer`).
+2. تنزيل الملف إلى أجهزتهم.
 
-Admin can preview and download files through the Admin Dashboard.
+يمكن للمسؤول (`Admin`) معاينة الملفات وتنزيلها عبر لوحة تحكم المسؤولين (`Admin Dashboard`).
 
-The Admin does not need to use the student-facing content page.
+لا يحتاج المسؤول (`Admin`) إلى استخدام صفحة المحتوى المخصصة للطلاب.
 
-## 8. Content Access Rules
+## 8. قواعد الوصول إلى المحتوى
 
-Student Access
+وصول الطالب (`Student`)
 
-A student can access content only for courses currently included in their approved schedule.
+يمكن للطالب الوصول فقط إلى محتوى المقررات الدراسية المدرجة حاليًا في جدوله المعتمد.
 
-When a student removes a course while editing their schedule:
+عندما يزيل الطالب مقررًا دراسيًا أثناء تعديل جدوله:
 
-* Access remains available until the student submits the schedule changes.
-* After successful submission, access to that course’s content is revoked.
+* تبقى صلاحية الوصول متاحة حتى يرسل الطالب تغييرات الجدول.
+* بعد نجاح الإرسال، تُسحب صلاحية الوصول إلى محتوى ذلك المقرر.
 
-If the student adds the course again and submits the schedule, access is restored.
+إذا أضاف الطالب المقرر مجددًا وأرسل الجدول، تُستعاد صلاحية الوصول.
 
-Admin and Owner Access
+وصول المسؤول (`Admin`) والمالك (`Owner`)
 
-Admin and Owner can access content belonging to all courses regardless of their own schedule selections.
+يمكن للمسؤول (`Admin`) والمالك (`Owner`) الوصول إلى المحتوى التابع لجميع المقررات الدراسية بغض النظر عن اختيارات جداولهم الشخصية.
 
-## 9. Shared Educational Content
+## 9. المحتوى التعليمي المشترك
 
-Educational content belongs to the Course, not to individual Lecture or Section schedule options.
+ينتمي المحتوى التعليمي إلى المقرر الدراسي، وليس إلى خيارات جدول المحاضرات أو السكاشن الفردية.
 
-All students selecting the same course see the same educational files.
+يرى جميع الطلاب الذين يختارون المقرر الدراسي نفسه الملفات التعليمية ذاتها.
 
-This applies to both:
+وينطبق ذلك على كلٍّ من:
 
-* Lectures
-* Sections
+* المحاضرات
+* السكاشن
 
-Files do not differ according to the student’s selected lecture or section time.
+لا تختلف الملفات تبعًا لموعد المحاضرة أو السكشن الذي اختاره الطالب.
 
-## 10. Content View Analytics
+## 10. تحليلات مشاهدات المحتوى
 
-The system tracks educational content views.
+يتتبع النظام مشاهدات المحتوى التعليمي.
 
-### 10.1 View Counting
+### 10.1 احتساب المشاهدات
 
-A view is recorded only when:
+تُسجَّل المشاهدة فقط عندما:
 
-* The student opens the PDF Viewer.
-* The PDF loads successfully.
-* The file appears inside the viewer.
+* يفتح الطالب عارض ملفات `PDF` (`PDF Viewer`).
+* يتم تحميل ملف `PDF` بنجاح.
+* يظهر الملف داخل العارض.
 
-Opening the viewer without successfully loading the file does not count.
+لا يُحتسب فتح العارض دون تحميل الملف بنجاح.
 
-Direct file downloads do not count as views.
+لا تُحتسب عمليات تنزيل الملف المباشرة كمشاهدات.
 
-### 10.2 Analytics Metrics
+### 10.2 مقاييس التحليلات
 
-For each Lecture and Section, the system tracks:
+لكل محاضرة وسكشن، يتتبع النظام ما يلي:
 
-Total Views
+إجمالي المشاهدات (`Total Views`)
 
-* Total number of successful content openings.
+* العدد الإجمالي لعمليات فتح المحتوى الناجحة.
 
-Unique Viewers
+المشاهدون الفريدون (`Unique Viewers`)
 
-* Number of distinct accounts that opened the content.
+* عدد الحسابات المختلفة التي فتحت المحتوى.
 
-Admin and Owner views are included in these metrics.
+تُحتسب مشاهدات المسؤول (`Admin`) والمالك (`Owner`) ضمن هذه المقاييس.
 
-### 10.3 Individual Viewer Details
+### 10.3 تفاصيل المشاهدين الفرديين
 
-Admin can open the Unique Viewers count and see the accounts that viewed the content.
+يمكن للمسؤول (`Admin`) النقر على عدد المشاهدين الفريدين (`Unique Viewers`) لعرض الحسابات التي شاهدت المحتوى.
 
-The list includes:
+تتضمن القائمة:
 
-* Student Name
-* Student ID
-* Number of Views
-* Last Viewed At
+* اسم الطالب
+* الرقم الجامعي (`Student ID`)
+* عدد المشاهدات (`Number of Views`)
+* آخر وقت للمشاهدة (`Last Viewed At`)
 
-Each account is counted once in the unique viewer metric, regardless of how many times it opened the content.
+يُحتسب كل حساب مرة واحدة في مقياس المشاهد الفريد، بغض النظر عن عدد المرات التي فتح فيها المحتوى.
 
-### 10.4 Analytics Levels
+### 10.4 مستويات التحليلات
 
-Analytics must be available at two levels:
+يجب أن تتوفر التحليلات على مستويين:
 
-Content Level
+مستوى المحتوى (`Content Level`)
 
-* Individual Lecture statistics.
-* Individual Section statistics.
+* إحصاءات كل محاضرة على حدة.
+* إحصاءات كل سكشن على حدة.
 
-Course Level
+مستوى المقرر الدراسي (`Course Level`)
 
-* Total Views across the course.
-* Number of distinct viewers across the course.
+* إجمالي المشاهدات على مستوى المقرر الدراسي.
+* عدد المشاهدين المختلفين على مستوى المقرر الدراسي.
 
-Course-level unique viewers must count each account once, even if it viewed multiple items in that course.
+يجب أن يحتسب مقياس المشاهدين الفريدين على مستوى المقرر كل حساب مرة واحدة، حتى لو شاهد عدة عناصر داخل ذلك المقرر.
 
-### 10.5 Analytics Interface
+### 10.5 واجهة التحليلات
 
-* Analytics are displayed inside the Admin Dashboard.
-* No CSV or Excel export is required.
+* تُعرض التحليلات داخل لوحة تحكم المسؤولين (`Admin Dashboard`).
+* لا يُشترط التصدير إلى `CSV` أو `Excel`.
 
-## 11. Course Enrollment Monitoring
+## 11. متابعة التسجيل في المقررات الدراسية
 
-Admin can see the number of students who selected each course.
+يمكن للمسؤول (`Admin`) رؤية عدد الطلاب الذين اختاروا كل مقرر دراسي.
 
-Admin can click the count to view the list of students.
+يمكن للمسؤول (`Admin`) النقر على العدد لعرض قائمة الطلاب.
 
-The list supports searching by:
+تدعم القائمة البحث حسب:
 
-* Student Name
-* Student ID
+* اسم الطالب
+* الرقم الجامعي (`Student ID`)
 
-Admin cannot add or remove students from courses.
+يُمنع المسؤول (`Admin`) من إضافة الطلاب إلى المقررات الدراسية أو إزالتهم منها.
 
-Managing course selections remains the student’s responsibility through Schedule Builder.
+تبقى إدارة اختيارات المقررات الدراسية مسؤولية الطالب عبر منشئ الجدول (`Schedule Builder`).
 
-Enrollment counts must update when student selections are successfully submitted.
+يجب تحديث أعداد المسجلين عند إرسال اختيارات الطلاب بنجاح.
 
-## 12. Administrative Activity Log
+## 12. سجل النشاط الإداري
 
-The system must maintain an audit log for content management operations.
+يجب أن يحتفظ النظام بسجل تدقيق (`Audit Log`) لعمليات إدارة المحتوى.
 
-Tracked actions include:
+تشمل الإجراءات المتتبَّعة:
 
-* Creating Lectures and Sections.
-* Editing Number and Topic.
-* Uploading educational files.
-* Deleting educational files.
-* Deleting Lectures and Sections.
+* إنشاء المحاضرات والسكاشن.
+* تعديل الرقم والموضوع.
+* رفع الملفات التعليمية.
+* حذف الملفات التعليمية.
+* حذف المحاضرات والسكاشن.
 
-Each log entry should record:
+يُوصى بأن يسجّل كل إدخال في السجل:
 
-* The responsible account.
-* The performed action.
-* The affected content.
-* Date and time.
+* الحساب المسؤول عن الإجراء.
+* الإجراء المنفَّذ.
+* المحتوى المتأثر.
+* التاريخ والوقت.
 
-Deleted files are not retained for version recovery.
+لا يُحتفظ بالملفات المحذوفة بغرض استعادة الإصدارات.
 
-The activity log records the operation, not the deleted file itself.
+يسجّل سجل النشاط العملية نفسها، لا الملف المحذوف ذاته.
 
-## 13. Notifications and Schedule Integration
+## 13. الإشعارات والتكامل مع الجدول الدراسي
 
-When a Credit Hours change causes a student’s schedule to become invalid:
+عندما يؤدي تغيير الساعات المعتمدة إلى جعل جدول الطالب غير صالح:
 
-* The schedule becomes Incomplete.
-* The student receives a notification.
-* The student must correct and submit the schedule again.
+* يصبح الجدول غير مكتمل (`Incomplete`).
+* يتلقى الطالب إشعارًا.
+* يجب على الطالب تصحيح الجدول وإعادة إرساله.
 
-Changes to student course selections affect content access after successful schedule submission.
+تؤثر تغييرات اختيارات الطالب للمقررات الدراسية في صلاحية الوصول إلى المحتوى بعد نجاح إرسال الجدول.
 
-Other content-management notification requirements have not been established.
+لم تُقرَّر متطلبات إشعارات أخرى لإدارة المحتوى.
 
-## 14. Out of Scope
+## 14. خارج النطاق (`Out of Scope`)
 
-The following are not included in this feature:
+لا تشمل هذه الميزة ما يلي:
 
-* Word document uploads.
-* Video and external links.
-* Multiple files per Lecture or Section.
-* Content completion tracking.
-* Manual content ordering.
-* Content search inside the course page.
-* File version history.
-* Soft Delete and content recovery.
-* Course deletion or deactivation.
-* Manual student enrollment management.
-* Analytics export to CSV or Excel.
+* رفع مستندات Word.
+* مقاطع الفيديو والروابط الخارجية.
+* تعدد الملفات للمحاضرة الواحدة أو السكشن الواحد.
+* تتبع إكمال المحتوى (`Content Completion Tracking`).
+* الترتيب اليدوي للمحتوى.
+* البحث داخل المحتوى في صفحة المقرر الدراسي.
+* سجل إصدارات الملفات (`File Version History`).
+* الحذف الناعم (`Soft Delete`) واستعادة المحتوى.
+* حذف المقررات الدراسية أو تعطيلها.
+* الإدارة اليدوية لتسجيل الطلاب في المقررات.
+* تصدير التحليلات إلى `CSV` أو `Excel`.
 
-## 15. Open Architectural Decisions
+## 15. القرارات المعمارية المفتوحة
 
-The following implementation details still need technical design:
+لا تزال تفاصيل التنفيذ التالية بحاجة إلى تصميم تقني:
 
-1. File storage strategy and secure file delivery.
-2. PowerPoint-to-PDF conversion mechanism.
-3. Compression mechanism and supported compression limits.
-4. Handling of temporary files during failed uploads and conversions.
-5. Database structure for Courses, Lectures, Sections, Files, and View Records.
-6. Efficient calculation and aggregation of viewing statistics.
-7. Audit log data structure and retention policy.
-8. Whether the analytics interface should label the distinct-account metric as Unique Viewers rather than Unique Students, since Admin and Owner views are included.
-9. Exact fields displayed on the course cards, beyond the confirmed basic information.
-10. Detailed behavior for course-level analytics when some content has been permanently deleted.
+1. استراتيجية تخزين الملفات وتوصيلها بشكل آمن.
+2. آلية تحويل ملفات PowerPoint إلى `PDF`.
+3. آلية الضغط (`Compression`) وحدود الضغط المدعومة.
+4. التعامل مع الملفات المؤقتة أثناء فشل عمليات الرفع والتحويل.
+5. بنية قاعدة البيانات للمقررات الدراسية، والمحاضرات، والسكاشن، والملفات، وسجلات المشاهدة.
+6. الحساب والتجميع الكفء لإحصاءات المشاهدة.
+7. بنية بيانات سجل التدقيق (`Audit Log`) وسياسة الاحتفاظ به.
+8. ما إذا كان يجب تسمية مقياس الحسابات المختلفة في واجهة التحليلات باسم «المشاهدون الفريدون» (`Unique Viewers`) بدلًا من «الطلاب الفريدون» (`Unique Students`)، نظرًا لاحتساب مشاهدات المسؤول (`Admin`) والمالك (`Owner`).
+9. الحقول الدقيقة المعروضة على بطاقات المقررات الدراسية بما يتجاوز المعلومات الأساسية المؤكدة.
+10. السلوك التفصيلي لتحليلات مستوى المقرر الدراسي عند حذف بعض المحتوى نهائيًا.
 
-These are engineering decisions, not additional confirmed product requirements.
+تُعد هذه قرارات هندسية، وليست متطلبات منتج مؤكدة إضافية.
 
-## 16. Acceptance Criteria
+## 16. معايير القبول (`Acceptance Criteria`)
 
-The feature is considered complete when:
+تُعد الميزة مكتملة عندما:
 
-* Students can see only courses selected through Schedule Builder.
-* Students can access content only for their currently approved courses.
-* Admin and Owner can access all course content.
-* Admin can create and edit courses.
-* Course Code uniqueness is enforced.
-* Credit Hours changes trigger schedule recalculation and validation.
-* Admin can create, edit, and permanently delete Lectures and Sections.
-* Numbering rules are enforced.
-* Lectures and Sections appear in ascending numerical order.
-* Only supported file formats are accepted.
-* PowerPoint files are converted successfully into PDF before publication.
-* The file size rules are enforced.
-* Students can view and download authorized PDF files.
-* Viewing statistics are recorded only after successful PDF display.
-* Total Views and Unique Viewers are calculated correctly.
-* Admin can inspect individual viewer activity.
-* Course enrollment counts and student lists are available.
-* Administrative actions are recorded in the audit log.
+* يتمكن الطلاب من رؤية المقررات الدراسية المختارة عبر منشئ الجدول (`Schedule Builder`) فقط.
+* يتمكن الطلاب من الوصول إلى محتوى مقرراتهم المعتمدة حاليًا فقط.
+* يتمكن المسؤول (`Admin`) والمالك (`Owner`) من الوصول إلى محتوى جميع المقررات الدراسية.
+* يتمكن المسؤول (`Admin`) من إنشاء المقررات الدراسية وتعديلها.
+* يتم فرض فرادة رمز المقرر الدراسي (`Course Code`).
+* تؤدي تغييرات الساعات المعتمدة إلى إعادة حساب الجدول والتحقق من صحته.
+* يتمكن المسؤول (`Admin`) من إنشاء المحاضرات والسكاشن وتعديلها وحذفها نهائيًا.
+* يتم فرض قواعد الترقيم.
+* تظهر المحاضرات والسكاشن بترتيب رقمي تصاعدي.
+* تُقبل الصيغ المدعومة للملفات فقط.
+* تُحوَّل ملفات PowerPoint بنجاح إلى `PDF` قبل النشر.
+* يتم فرض قواعد حجم الملفات.
+* يتمكن الطلاب من عرض ملفات `PDF` المصرّح بها وتنزيلها.
+* تُسجَّل إحصاءات المشاهدة بعد العرض الناجح لملف `PDF` فقط.
+* يُحسب كل من إجمالي المشاهدات (`Total Views`) والمشاهدين الفريدين (`Unique Viewers`) بشكل صحيح.
+* يتمكن المسؤول (`Admin`) من الاطلاع على نشاط المشاهدين الفرديين.
+* تتوفر أعداد المسجلين في المقرر الدراسي وقوائم الطلاب.
+* تُسجَّل الإجراءات الإدارية في سجل التدقيق (`Audit Log`).
 
-## Approved AI Summary Update
+## تحديث ملخص الذكاء الاصطناعي المعتمد
 
-Gemini generates a summary on content upload and regenerates it when the PDF is replaced. The summary is stored as a JSON file in File Storage; the database stores its path. AI Summary Generation and GeminiClient belong to Courses.
+يولّد Gemini ملخصًا عند رفع المحتوى ويعيد توليده عند استبدال ملف `PDF`. يُخزَّن الملخص كملف `JSON` في تخزين الملفات (`File Storage`)، وتخزّن قاعدة البيانات مساره. وتنتمي خدمة توليد ملخصات الذكاء الاصطناعي و`GeminiClient` إلى وحدة المقررات الدراسية (`Courses`).
 
 
-## AI Summary Lifecycle — revision 0.2 (supersedes prior AI-only paragraph)
-For each eligible, authorized finalized PDF create a pending summary record and enqueue generation after commit. If policy prohibits processing, do not send the PDF; PDF access remains independent. Exact Gemini model selection and free-tier eligibility require verification under D17. Generate once per current file identity/version; all authorized students share validated private JSON. Arabic explanation with English technical terms; unified 28 typed-block draft, source references, generated-example labels and limitations. No student generation requests. States pending, processing, ready, deferred, failed; absent record means not requested. Only ready current summaries are retrievable. Admin/Owner can inspect safe status, retry a failed current summary (one manual operation per file per Pacific day, three attempts per operation), or withdraw an erroneous ready summary (mark failed, clear path); audit successful actions. Quota or provider outage delays summary, never blocks PDF. Delete file/item or term reset removes summary and invalidates jobs; physical cleanup after commit. Existing replacement remains delete then upload. Production activation requires policy eligibility, authorized source handling and successful integration/quality testing after backend implementation.
+## دورة حياة ملخص الذكاء الاصطناعي — المراجعة 0.2 (تحل محل فقرة الذكاء الاصطناعي السابقة وحدها)
+لكل ملف `PDF` نهائي مؤهل ومصرّح به، يجب إنشاء سجل ملخص بحالة `pending` وإدراج مهمة التوليد في قائمة الانتظار (`Queue`) بعد تثبيت المعاملة (`After Commit`). إذا حظرت السياسة المعالجة، يُمنع إرسال ملف `PDF`، ويبقى الوصول إلى ملف `PDF` مستقلًا. يتطلب الاختيار الدقيق لنموذج Gemini وأهلية الطبقة المجانية (`Free-Tier Eligibility`) التحقق بموجب `D17`. يُولَّد الملخص مرة واحدة لكل هوية/إصدار حالي للملف، ويتشارك جميع الطلاب المصرّح لهم ملف `JSON` خاصًا تم التحقق من صحته. يكون الشرح باللغة العربية مع الإبقاء على المصطلحات التقنية بالإنجليزية، وفق المسودة الموحّدة المكونة من 28 كتلة مصنّفة (`Typed Blocks`)، مع مراجع المصادر، وتسميات الأمثلة المولَّدة، والقيود. لا توجد طلبات توليد من جهة الطالب (`Student`). الحالات هي: `pending`، و`processing`، و`ready`، و`deferred`، و`failed`؛ ويعني غياب السجل عدم طلب الملخص. ولا يمكن استرجاع سوى الملخصات الحالية ذات الحالة `ready`. يمكن للمسؤول (`Admin`) أو المالك (`Owner`) فحص الحالة الآمنة، أو إعادة محاولة ملخص حالي فاشل (عملية يدوية واحدة لكل ملف في اليوم بتوقيت المحيط الهادئ `Pacific Day`، بحد ثلاث محاولات لكل عملية)، أو سحب ملخص جاهز (`ready`) خاطئ (بتحويل حالته إلى `failed` ومسح المسار)، مع تسجيل الإجراءات الناجحة في سجل التدقيق (`Audit Log`). يؤدي نفاد الحصة (`Quota`) أو انقطاع مزوّد الخدمة إلى تأخير الملخص فقط، ولا يعيق إتاحة ملف `PDF` أبدًا. يؤدي حذف الملف أو العنصر أو إعادة ضبط الفصل الدراسي إلى إزالة الملخص وإبطال المهام (`Jobs`)، مع تنفيذ التنظيف الفعلي بعد تثبيت المعاملة (`After Commit`). ويبقى سلوك الاستبدال القائم هو الحذف ثم الرفع. ويتطلب التفعيل في بيئة الإنتاج استيفاء أهلية السياسة، والتعامل المصرّح به مع المصدر، ونجاح اختبارات التكامل والجودة بعد تنفيذ الواجهة الخلفية (`Backend`).
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-D03 removes course prerequisites entirely. D11 allows one active exception per original option/date and requires revocation before replacement. Temporary conflicts notify without changing selections or completeness. D13 records successful PDF display reported by the frontend and suppresses duplicate student/content events within 30 minutes. D15 publishes only after successful validation, conversion, compression and storage. AI pending or failure does not gate PDF delivery. Apply D05 and D22 to manual summary actions and verify D17/D18/D20 before activation.
+يزيل القرار `D03` المتطلبات السابقة للمقررات الدراسية (`Course Prerequisites`) بالكامل. ويسمح القرار `D11` باستثناء نشط واحد لكل خيار أصلي وتاريخ، ويشترط إلغاءه قبل الاستبدال. وتُرسل التعارضات المؤقتة إشعارًا دون تغيير الاختيارات أو حالة اكتمال الجدول. ويسجّل القرار `D13` العرض الناجح لملف `PDF` المُبلَّغ عنه من الواجهة الأمامية (`Frontend`)، ويمنع تكرار أحداث الطالب/المحتوى خلال 30 دقيقة. ولا ينشر القرار `D15` الملف إلا بعد نجاح التحقق من الصحة، والتحويل، والضغط، والتخزين. ولا يؤدي كون ملخص الذكاء الاصطناعي في حالة انتظار (`pending`) أو فشل (`failed`) إلى حجب توصيل ملف `PDF`. يجب تطبيق `D05` و`D22` على إجراءات الملخص اليدوية، والتحقق من `D17`/`D18`/`D20` قبل التفعيل.

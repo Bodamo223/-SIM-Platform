@@ -1,18 +1,18 @@
-# SIM Platform — Exams Database Design
+# منصة SIM — تصميم قاعدة بيانات الامتحانات (Exams)
 
-Status: Structural design approved; implementation details pending.
+الحالة: التصميم الهيكلي معتمد؛ تفاصيل التنفيذ معلّقة لحين الاستكمال.
 
-## 1. Scope and ownership
+## 1. النطاق والملكية
 
-The Exams module owns the `exams` table. Courses owns `courses`; Schedule Builder owns confirmed student schedules and course selections. Exams does not store student exam attempts, grades, or enrollment records. Notifications and Audit Log own their respective records.
+يمتلك موديول الامتحانات (`Exams`) جدول `exams`. ويمتلك موديول المقررات الدراسية (`Courses`) جدول `courses`، بينما يمتلك موديول منشئ الجدول (`Schedule Builder`) الجداول الدراسية المؤكَّدة للطلاب واختيارات المقررات. لا يخزّن موديول الامتحانات محاولات الطلاب في الامتحانات، ولا الدرجات، ولا سجلات التسجيل (Enrollment). كما يمتلك كلٌّ من موديول الإشعارات (`Notifications`) وموديول سجل التدقيق (`Audit Log`) سجلاتهما الخاصة.
 
-## 2. Database standards
+## 2. معايير قاعدة البيانات
 
-MySQL InnoDB, utf8mb4, utf8mb4_unicode_ci. Laravel migrations with matching unsigned BIGINT primary and foreign keys. Audit timestamps use DATETIME in UTC; display uses Africa/Cairo. The exam date and time fields represent the scheduled academic date and time; their exact timezone conversion convention must be finalized consistently before implementation.
+قاعدة البيانات من نوع MySQL بمحرك InnoDB، مع الترميز `utf8mb4` ومقارنة النصوص (Collation) `utf8mb4_unicode_ci`. تُستخدم Laravel Migrations مع مطابقة أنواع المفاتيح الأساسية (`Primary Keys`) والمفاتيح الأجنبية (`Foreign Keys`) من النوع `BIGINT UNSIGNED`. تُخزَّن الطوابع الزمنية للتدقيق (Audit Timestamps) بنوع `DATETIME` بتوقيت `UTC`، بينما يتم العرض بتوقيت `Africa/Cairo`. تمثل حقول تاريخ الامتحان ووقته التاريخ والوقت الأكاديميين المجدولين؛ ويجب حسم قاعدة التحويل الدقيقة للمناطق الزمنية بصورة متسقة قبل التنفيذ.
 
-## 3. Table: exams
+## 3. الجدول: exams
 
-| Column | Type | Constraints |
+| العمود | النوع | القيود |
 |---|---|---|
 | id | BIGINT UNSIGNED | PRIMARY KEY, AUTO_INCREMENT |
 | course_id | BIGINT UNSIGNED | NOT NULL, FOREIGN KEY |
@@ -25,28 +25,28 @@ MySQL InnoDB, utf8mb4, utf8mb4_unicode_ci. Laravel migrations with matching unsi
 | created_at | DATETIME | NOT NULL |
 | updated_at | DATETIME | NOT NULL |
 
-No additional defaults or uniqueness constraints are approved. Multiple exams of the same type may belong to one course.
+لم تُعتمد أي قيم افتراضية أو قيود تفرد (`UNIQUE`) إضافية. يجوز أن ينتمي أكثر من امتحان من النوع نفسه إلى مقرر دراسي واحد.
 
-### Topics
+### الموضوعات (Topics)
 
-Store a nonempty JSON array of topic strings, for example:
+يُخزَّن هذا الحقل كمصفوفة `JSON` غير فارغة من النصوص التي تمثل الموضوعات، على سبيل المثال:
 
 ```json
 ["Image Compression", "Digital Audio"]
 ```
 
-Laravel validates that each element is a nonempty string. The frontend renders the array as a list.
+يتحقق Laravel من أن كل عنصر هو نص غير فارغ، وتعرض الواجهة الأمامية (Frontend) هذه المصفوفة في صورة قائمة.
 
-## 4. Relationships and referential integrity
+## 4. العلاقات والسلامة المرجعية
 
-`exams.course_id` references `courses.id` with ON DELETE RESTRICT and ON UPDATE RESTRICT. Each exam belongs to exactly one course; a course may have zero or more exams. There is no direct student-exam relationship.
+يشير العمود `exams.course_id` إلى `courses.id` مع القيود `ON DELETE RESTRICT` و`ON UPDATE RESTRICT`. ينتمي كل امتحان إلى مقرر دراسي واحد بالضبط، ويمكن أن يكون للمقرر الدراسي صفر أو أكثر من الامتحانات. ولا توجد علاقة مباشرة بين الطالب والامتحان.
 
 ```mermaid
 erDiagram
     COURSES ||--o{ EXAMS : contains
 ```
 
-## 5. CHECK constraints
+## 5. قيود CHECK
 
 ```sql
 CHECK (start_time < end_time)
@@ -56,53 +56,53 @@ CHECK (start_time < end_time)
 CHECK (JSON_TYPE(topics) = 'ARRAY' AND JSON_LENGTH(topics) > 0)
 ```
 
-The first constraint requires exams to start and end on the same date with positive duration. The second enforces a nonempty JSON array. String-element validation remains in Laravel.
+يُلزم القيد الأول بأن يبدأ الامتحان وينتهي في التاريخ نفسه وبمدة زمنية موجبة. ويفرض القيد الثاني أن تكون القيمة مصفوفة `JSON` غير فارغة. أما التحقق من كون العناصر نصوصًا فيظل مسؤولية Laravel.
 
-## 6. Indexes
+## 6. الفهارس (Indexes)
 
-| Index | Purpose |
+| الفهرس | الغرض |
 |---|---|
-| PRIMARY KEY (id) | Identify exams |
-| INDEX (course_id, date, start_time) | Course exams and conflict checks |
-| INDEX (date, start_time) | Chronological ordering and cross-course conflict candidates |
-| INDEX (type, date, start_time) | Filter by type and order chronologically |
+| PRIMARY KEY (id) | تحديد هوية الامتحانات |
+| INDEX (course_id, date, start_time) | استرجاع امتحانات المقرر والتحقق من التعارضات |
+| INDEX (date, start_time) | الترتيب الزمني واستخراج الامتحانات المرشّحة للتعارض عبر المقررات المختلفة |
+| INDEX (type, date, start_time) | التصفية حسب نوع الامتحان والترتيب الزمني |
 
-No separate course_id or date index is required because the composite indexes have these leading columns.
+لا حاجة إلى فهرس منفصل لـ `course_id` أو `date` لأن الفهارس المركّبة تبدأ بهذه الأعمدة (Leading Columns).
 
-## 7. Conflict validation
+## 7. التحقق من التعارضات
 
-On creation and changes to the course or exam timing, find existing exams on the same date satisfying:
+عند إنشاء امتحان أو تعديل مقرره الدراسي أو توقيته، يجب البحث عن الامتحانات القائمة في التاريخ نفسه والتي تحقق الشرط التالي:
 
 ```sql
 existing.start_time < proposed.end_time
 AND existing.end_time > proposed.start_time
 ```
 
-Reject overlaps for the same course. For different courses, reject an overlap if at least one student has both courses in their confirmed schedule. Exclude the exam being edited. Adjacent time ranges do not overlap. Weekly lectures and sections are not checked.
+يجب رفض أي تداخل زمني لنفس المقرر الدراسي. أما بالنسبة للمقررات المختلفة، فيُرفض التداخل إذا كان هناك طالب واحد على الأقل لديه كلا المقررين في جدوله الدراسي المؤكَّد. ويُستثنى الامتحان الجاري تعديله من هذا الفحص. الفترات الزمنية المتجاورة (التي يبدأ أحدها فور انتهاء الآخر) لا تُعدّ متداخلة. ولا يتم التحقق من التعارض مع المحاضرات والسكاشن الأسبوعية.
 
-Perform validation and persistence within a database transaction with appropriate locking to prevent concurrent administrative writes from bypassing validation. Reject the entire operation on conflict and preserve previous values. The exact locking strategy is pending; it must protect against concurrent inserts even when no matching exam row exists. Coordination with concurrent schedule changes also needs implementation review.
+يجب تنفيذ التحقق والحفظ داخل معاملة قاعدة بيانات (`Database Transaction`) مع آلية قفل (`Locking`) مناسبة لمنع عمليات الكتابة الإدارية المتزامنة من تجاوز التحقق. وعند حدوث تعارض، يجب رفض العملية بالكامل والحفاظ على القيم السابقة. لا تزال استراتيجية القفل الدقيقة معلّقة لحين الاعتماد؛ ويجب أن تحمي من عمليات الإدراج المتزامنة حتى عند عدم وجود صف امتحان مطابق مسبقًا. كما يحتاج التنسيق مع التعديلات المتزامنة على الجداول الدراسية إلى مراجعة عند التنفيذ.
 
-## 8. Access and lifecycle
+## 8. الوصول ودورة الحياة
 
-Students may access exams only for courses in their confirmed schedules, including direct API requests. Expired exams are hidden from students but retained for administrators until term reset. Administrators may edit expired exams. Hard deletion removes an exam permanently. Term reset removes exam data. Audit records remain independent of deleted exams.
+يجوز للطلاب الوصول فقط إلى الامتحانات التابعة للمقررات الموجودة في جداولهم الدراسية المؤكَّدة، بما في ذلك طلبات `API` المباشرة. تُخفى الامتحانات المنتهية عن الطلاب لكنها تُحتفظ بها للمسؤولين (`Admins`) حتى إعادة ضبط الفصل الدراسي (الترم). يجوز للمسؤولين تعديل الامتحانات المنتهية. يؤدي الحذف النهائي (`Hard Delete`) إلى إزالة الامتحان بصورة دائمة. كما تؤدي إعادة ضبط الفصل الدراسي إلى إزالة بيانات الامتحانات، بينما تبقى سجلات سجل التدقيق (`Audit Log`) مستقلة عن الامتحانات المحذوفة.
 
-## 9. Module integration
+## 9. التكامل بين الموديولات
 
-- Courses: course identity and information.
-- Schedule Builder: confirmed course selections and shared-student conflict checks.
-- Identity & Access: authorization for Student, Admin and Owner.
-- Notifications: creation, update and deletion/cancellation events for affected students.
-- Audit Log: administrative create, update and delete operations, actor, exam identifier, timestamp, previous/new values and deletion snapshots.
+- المقررات الدراسية (`Courses`): توفير هوية المقرر ومعلوماته.
+- منشئ الجدول (`Schedule Builder`): توفير اختيارات المقررات المؤكَّدة والتحقق من التعارضات لدى الطلاب المشتركين.
+- الهوية والوصول (`Identity & Access`): التفويض (`Authorization`) لأدوار الطالب (`Student`) والمسؤول (`Admin`) والمالك (`Owner`).
+- الإشعارات (`Notifications`): أحداث الإنشاء والتعديل والحذف/الإلغاء للطلاب المتأثرين.
+- سجل التدقيق (`Audit Log`): عمليات الإنشاء والتعديل والحذف الإدارية، والفاعل (Actor)، ومعرّف الامتحان، والطابع الزمني، والقيم السابقة/الجديدة، واللقطات المحفوظة عند الحذف (`Deletion Snapshots`).
 
-## 10. Pending implementation details
+## 10. تفاصيل التنفيذ المعلّقة
 
-- Exact concurrency-safe locking and coordination with schedule updates.
-- Consistent timezone convention for separate exam date/time fields.
-- Notification delivery and audit retention follow their owning modules.
-- Verify the D09 expiry boundary and privacy of previous-only, new-course and overlapping recipients.
+- آلية القفل الدقيقة الآمنة ضد التزامن والتنسيق مع تحديثات الجداول الدراسية.
+- قاعدة المنطقة الزمنية المتسقة لحقول تاريخ الامتحان ووقته المنفصلة.
+- يخضع تسليم الإشعارات والاحتفاظ بسجلات التدقيق للموديولات المالكة لها.
+- التحقق من حد انتهاء صلاحية الامتحان وفق `D09` وخصوصية المستلمين من المقرر السابق فقط، والمقرر الجديد، والمستلمين المشتركين بينهما.
 
-No additional tables or functional requirements are approved by this document.
+لا تعتمد هذه الوثيقة أي جداول إضافية أو متطلبات وظيفية أخرى.
 
-## Implementation planning alignment — 2026-12-02
+## المواءمة مع تخطيط التنفيذ — 2026-12-02
 
-An exam expires exactly at its end time. Hide expired exams from student listings and detail responses while retaining admin access until reset. On a course change, notify previous-only students of the change using a projection that excludes unauthorized details, notify the new course and send a single appropriate notification to students in both audiences. Recheck authorization at delivery (D09).
+تنتهي صلاحية الامتحان عند وقت نهايته بالضبط. يجب إخفاء الامتحانات المنتهية من قوائم الطلاب واستجابات التفاصيل مع إبقاء وصول المسؤولين (`Admin`) قائمًا حتى إعادة ضبط الفصل الدراسي. عند تغيير المقرر الدراسي للامتحان، يجب إشعار الطلاب المنتمين للمقرر السابق فقط بالتغيير باستخدام إسقاط بيانات (`Projection`) يستبعد أي تفاصيل غير مصرّح لهم بالاطلاع عليها، وإشعار طلاب المقرر الجديد، وإرسال إشعار واحد مناسب للطلاب المنتمين إلى كلا المقررين معًا. ويجب إعادة التحقق من التفويض (`Authorization`) عند التسليم (`D09`).

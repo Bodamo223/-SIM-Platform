@@ -1,133 +1,133 @@
-# SIM Platform — User Schedule API Design
+# منصة SIM — تصميم واجهة برمجة التطبيقات لجدول المستخدم (User Schedule API Design)
 
-Status: Proposed API contracts under Owner delegation; implementation verification pending.
-Base URL: `/api/v1`. Backend: Laravel; client: React; MySQL; Redis sessions.
+الحالة: عقود API مقترحة بموجب تفويض المالك (`Owner`)؛ بانتظار التحقق من التنفيذ.
+عنوان URL الأساسي (Base URL): `/api/v1`. الخلفية (Backend): Laravel؛ العميل (Client): React؛ قاعدة البيانات: MySQL؛ الجلسات: Redis.
 
-## 1. Sources and scope
+## 1. المصادر والنطاق
 
-Reviewed `SIM_Schedule_Builder_PRD.md`, `SIM_Schedule_Builder_Database_Design.md`, `SIM_Courses_API_Design.md`, and `SIM_Detailed_Software_Architecture.md`. This document covers personal schedule retrieval and confirmation, administrative monitoring and proposed semester lifecycle routes. It does not change the PRDs or schema. Courses owns regular options and exceptions; no duplicate mutation endpoints are introduced.
+تمت مراجعة `SIM_Schedule_Builder_PRD.md`، و`SIM_Schedule_Builder_Database_Design.md`، و`SIM_Courses_API_Design.md`، و`SIM_Detailed_Software_Architecture.md`. يغطي هذا المستند استرجاع الجدول الدراسي الشخصي وتأكيده، والمراقبة الإدارية، ومسارات دورة حياة الفصل الدراسي المقترحة. لا يُعدِّل هذا المستند مستندات المتطلبات (PRDs) أو مخطط قاعدة البيانات (Schema). تملك وحدة المقررات (`Courses`) الخيارات المنتظمة والاستثناءات؛ ولا تُضاف أي نقاط نهاية مكررة للتعديل.
 
-## 2. Common contract
+## 2. العقد المشترك (Common Contract)
 
-All routes require an authenticated active account. Student routes require the student role and derive user ID from the session. Management means Admin or Owner; lifecycle mutations require Owner. Use policies, form requests, services and resources. Cookie authentication and CSRF protection follow the common security design. All paths below omit `/api/v1`.
+تتطلب جميع المسارات حساباً مصادَقاً عليه ونشطاً. تتطلب مسارات الطالب دور `student` وتشتق معرّف المستخدم من الجلسة. تشير الإدارة (`Management`) إلى المسؤول (`Admin`) أو المالك (`Owner`)؛ بينما تتطلب تعديلات دورة حياة الفصل الدراسي دور المالك (`Owner`). يجب استخدام السياسات (`Policies`) وطلبات التحقق (`Form Requests`) والخدمات (`Services`) والموارد (`Resources`). تتبع مصادقة ملفات تعريف الارتباط وحماية CSRF التصميم الأمني المشترك. تحذف جميع المسارات أدناه البادئة `/api/v1`.
 
-JSON keys use snake_case. Success responses use `{ "data": ... }`; paginated responses include `data`, `links`, `meta`. UTC timestamps use ISO 8601; dates and weekly times are Cairo local civil time. GET requests have no body. Reject undocumented mutable fields. Numeric IDs are positive integers (JS safe-integer compatibility remains an integration check). Common errors: 400 malformed request, 401 unauthenticated, 403 forbidden/banned, 404 missing target, 422 validation, 429 throttled, 500 unexpected error. Specific conflicts return 409. Error envelope: `{"message":"...","code":"STABLE_CODE"}` with `errors` for field-level validation where applicable. Never expose internal exceptions or storage details.
+تستخدم مفاتيح JSON صيغة `snake_case`. تستخدم استجابات النجاح الصيغة `{ "data": ... }`؛ وتتضمن الاستجابات المُرقَّمة الحقول `data` و`links` و`meta`. تستخدم الطوابع الزمنية بتوقيت UTC صيغة ISO 8601؛ بينما تكون التواريخ والأوقات الأسبوعية بالتوقيت المدني المحلي للقاهرة (`Africa/Cairo`). لا تحتوي طلبات `GET` على جسم طلب (Body). يجب رفض أي حقول قابلة للتعديل غير موثّقة. المعرّفات الرقمية (`Numeric IDs`) أعداد صحيحة موجبة (ويبقى التوافق مع الأعداد الصحيحة الآمنة في JavaScript نقطة تحقق عند التكامل). الأخطاء المشتركة: `400` طلب غير سليم الصياغة، `401` غير مصادَق عليه، `403` ممنوع الصلاحية أو حساب محظور، `404` هدف مفقود، `422` خطأ تحقق من المدخلات، `429` تجاوز حد الطلبات (Rate Limiting)، `500` خطأ غير متوقع. تُرجع التعارضات المحددة رمز الحالة `409`. غلاف الخطأ: `{"message":"...","code":"STABLE_CODE"}` مع الحقل `errors` للتحقق على مستوى الحقول حيثما ينطبق. يُمنع أبداً كشف الاستثناءات الداخلية أو تفاصيل التخزين.
 
-## 3. Resources
+## 3. الموارد (Resources)
 
-| Resource | Fields |
+| المورد (`Resource`) | الحقول (`Fields`) |
 |---|---|
-| Course | id, name, course_code, credit_hours, course_type |
-| ScheduleOption | id, course_id, type, day, start_time, end_time, location (same as Courses API) |
-| Selection | course (Course), lecture_option (ScheduleOption or null), section_option (ScheduleOption or null) |
-| Schedule | id, status (complete/incomplete), total_credit_hours, selections (Selection[]), created_at, updated_at |
-| ScheduleState | semester_id (nullable), schedule (Schedule or null) |
-| Occurrence | course_id, course_name, option_id, type, original_date, date, start_time, end_time, location, change_type (nullable), cancelled (boolean) |
-| StudentScheduleSummary | student_id (institutional string), user_id, name, schedule_id, status, total_credit_hours |
-| Semester | id, number (1 or 2), started_at, ended_at (nullable) |
+| `Course` | `id`, `name`, `course_code`, `credit_hours`, `course_type` |
+| `ScheduleOption` | `id`, `course_id`, `type`, `day`, `start_time`, `end_time`, `location` (مطابق لـ Courses API) |
+| `Selection` | `course` (`Course`), `lecture_option` (`ScheduleOption` أو `null`), `section_option` (`ScheduleOption` أو `null`) |
+| `Schedule` | `id`, `status` (`complete`/`incomplete`), `total_credit_hours`, `selections` (`Selection[]`), `created_at`, `updated_at` |
+| `ScheduleState` | `semester_id` (قابل للقيمة `null`), `schedule` (`Schedule` أو `null`) |
+| `Occurrence` | `course_id`, `course_name`, `option_id`, `type`, `original_date`, `date`, `start_time`, `end_time`, `location`, `change_type` (قابل للقيمة `null`), `cancelled` (قيمة منطقية `boolean`) |
+| `StudentScheduleSummary` | `student_id` (سلسلة نصية للرقم الجامعي المؤسسي), `user_id`, `name`, `schedule_id`, `status`, `total_credit_hours` |
+| `Semester` | `id`, `number` (`1` أو `2`), `started_at`, `ended_at` (قابل للقيمة `null`) |
 
-Resource names are API design choices. Totals are computed, not stored. No schedule is represented by null, not a fabricated incomplete record. Nullable options occur only in persisted invalidated schedules. Occurrence fields are derived, not new tables. Cancelled occurrences remain visibly marked, rather than presented as ordinary meetings. Historical exceptions are not exposed to students as a separate history. No full history snapshots are created.
+تُعد أسماء الموارد خيارات تصميمية للواجهة البرمجية. تُحسب المجاميع ولا تُخزَّن. يُمثَّل عدم وجود جدول دراسي بالقيمة `null` وليس بإنشاء سجل غير مكتمل مصطنع. لا تظهر الخيارات بقيمة `null` إلا في الجداول المحفوظة التي أُبطِل جزء منها. حقول `Occurrence` مشتقة وليست جداول جديدة. تبقى المواعيد الملغاة موسومة بوضوح بدلاً من عرضها كمواعيد عادية. لا تُعرَض الاستثناءات التاريخية للطلاب كسجل تاريخي منفصل. لا تُنشأ لقطات تاريخية كاملة (`Full History Snapshots`).
 
-## 4. Student API (3 routes)
+## 4. واجهة برمجة التطبيقات للطالب (3 مسارات / Student API)
 
-| Method and path | Access | Request | Success | Specific failures |
+| الطريقة والمسار (Method and path) | الصلاحية | الطلب (Request) | النجاح (Success) | حالات الفشل المحددة |
 |---|---|---|---|---|
-| GET `/schedule` | Student | none | 200 ScheduleState | common |
-| POST `/schedule/confirm` | Student | semester_id, selections[] | 201 ScheduleState on first confirmation; 200 on reconfirmation | 422 invalid selections, hours, overlaps; 409 NO_ACTIVE_SEMESTER, SEMESTER_CHANGED, SCHEDULE_OPTIONS_CHANGED or concurrent conflict |
-| GET `/schedule/weekly` | Student | week_start, optional day | 200 WeeklySchedule | 422 invalid date/day; 409 NO_CONFIRMED_SCHEDULE or NO_ACTIVE_SEMESTER |
+| GET `/schedule` | `Student` | لا يوجد | 200 `ScheduleState` | الأخطاء المشتركة |
+| POST `/schedule/confirm` | `Student` | `semester_id`, `selections[]` | 201 `ScheduleState` عند التأكيد الأول؛ 200 عند إعادة التأكيد | 422 اختيارات أو ساعات أو تداخلات غير صالحة؛ 409 `NO_ACTIVE_SEMESTER` أو `SEMESTER_CHANGED` أو `SCHEDULE_OPTIONS_CHANGED` أو تعارض متزامن |
+| GET `/schedule/weekly` | `Student` | `week_start`, واختيارياً `day` | 200 `WeeklySchedule` | 422 تاريخ أو يوم غير صالح؛ 409 `NO_CONFIRMED_SCHEDULE` أو `NO_ACTIVE_SEMESTER` |
 
 ### GET /schedule
 
-Returns the persisted selection state, including incomplete schedules, with the current term ID. Before first confirmation return `{"data":{"semester_id":"8","schedule":null}}`. With no active term return both values null. React directs the student to Build Schedule when appropriate. No draft is created by reading. Only the session user's data is returned.
+يُرجع حالة الاختيارات المحفوظة، بما في ذلك الجداول غير المكتملة، مع معرّف الفصل الدراسي الحالي. قبل التأكيد الأول يُرجع `{"data":{"semester_id":"8","schedule":null}}`. في حال عدم وجود فصل دراسي نشط يُرجع القيمتين `null`. يوجّه تطبيق React الطالب إلى شاشة بناء الجدول (`Build Schedule`) عند الاقتضاء. لا يُنشئ طلب القراءة أي مسودة. لا تُرجَع إلا بيانات مستخدم الجلسة فقط.
 
 ### POST /schedule/confirm
 
-Full desired selection set, not a partial update. Request:
+يستقبل المجموعة الكاملة المرغوبة من الاختيارات وليس تحديثاً جزئياً. مثال الطلب:
 
 ```json
 {"semester_id":"8","selections":[{"course_id":"5","lecture_option_id":"21","section_option_id":"22"},{"course_id":"6","lecture_option_id":"31","section_option_id":"32"},{"course_id":"7","lecture_option_id":"41","section_option_id":"42"},{"course_id":"8","lecture_option_id":"51","section_option_id":"52"},{"course_id":"9","lecture_option_id":"61","section_option_id":"62"}]}
 ```
 
-Example IDs are illustrative; success assumes current courses total 13–21 hours and all intervals are valid. Validation: semester_id positive integer matching active term; selections required nonempty array; each item contains exactly three positive integer IDs; course_id distinct; course exists; both options exist, belong to that course, and have respectively lecture and section types. Recalculate current credit total (13–21 inclusive, zero-credit courses allowed); compare all weekly intervals on the same day using start A < end B and start B < end A. Adjacent intervals allowed. No Friday regular option, prerequisite enforcement, capacity restriction or exam conflict validation. Do not accept client totals, status, timestamps or user_id. UI enforces add/drop limits during editing, but backend validates final submitted set.
+المعرّفات الواردة في المثال توضيحية؛ ويفترض النجاح أن مجموع الساعات المعتمدة للمقررات الحالية يتراوح بين 13 و21 ساعة وأن جميع الفترات الزمنية صالحة. قواعد التحقق: `semester_id` عدد صحيح موجب يطابق الفصل الدراسي النشط؛ `selections` مصفوفة إلزامية غير فارغة؛ يحتوي كل عنصر على ثلاثة معرّفات أعداد صحيحة موجبة بالضبط؛ قيم `course_id` متميزة دون تكرار؛ المقرر موجود؛ كلا الخيارين موجودان ويتبعان ذلك المقرر ويحملان نوعي `lecture` و`section` على التوالي. يجب إعادة حساب مجموع الساعات المعتمدة الحالي (من 13 إلى 21 شاملة، مع السماح بالمقررات ذات صفر ساعة معتمدة)؛ ومقارنة جميع الفترات الأسبوعية في اليوم نفسه باستخدام القاعدة `start A < end B` و`start B < end A`. يُسمح بالفترات المتجاورة (Adjacent Intervals). لا يوجد خيار منتظم ليوم الجمعة، ولا يُفرَض التحقق من المتطلبات السابقة (Prerequisites)، أو قيود السعة، أو تعارض الامتحانات. يُمنع قبول المجاميع أو الحالة أو الطوابع الزمنية أو `user_id` من جهة العميل. تفرض واجهة المستخدم حدود الإضافة والحذف أثناء التحرير، بينما تتحقق الخلفية من المجموعة النهائية المُرسَلة.
 
-Example success resource shape (abbreviated selections for readability, not a literal valid confirmation payload):
+مثال شكل مورد النجاح (حقل `selections` مختصر لسهولة القراءة وليس حمولة تأكيد صالحة حرفياً):
 
 ```json
 {"data":{"semester_id":"8","schedule":{"id":"19","status":"complete","total_credit_hours":15,"selections":[],"created_at":"2026-11-26T08:00:00Z","updated_at":"2026-11-26T08:00:00Z"}}}
 ```
 
-Actual success includes every persisted Selection; the empty example array is only a placeholder. Validation failure example:
+يتضمن النجاح الفعلي كل عنصر `Selection` محفوظ؛ والمصفوفة الفارغة في المثال مجرد عنصر نائب. مثال على فشل التحقق:
 
 ```json
 {"message":"Schedule contains overlapping weekly options.","code":"SCHEDULE_CONFLICT","errors":{"selections":["Selected lecture and section times overlap."]}}
 ```
 
-Atomic persistence: lock the stable student identity even on first confirmation; coordinate with lifecycle and course/option writers using a consistent lock protocol; validate current values under locks; create/update schedule and selections; record confirmation timestamp and relevant modification history; coordinate required membership cleanup for removed courses via owning service; commit. Any failure preserves previous effective schedule (unless independently invalidated by administration). Course access changes only when new selections commit. An incomplete persisted schedule retains selected-course access. No automatic changes from temporary conflicts. Notify relevant recipients only according to existing module requirements; no new student confirmation notification requirement. No administrative audit record for student self-confirmation. Concurrent reconfirmations must serialize; stale edit overwrite policy is not finalized, so no optimistic version column is assumed. No automatic network retry of POST unless outcome is reconciled; successful reconfirmations each have history.
+الحفظ الذري (`Atomic Persistence`): قفل هوية الطالب المستقرة حتى عند التأكيد الأول؛ والتنسيق مع عمليات دورة حياة الفصل الدراسي وعمليات الكتابة على المقررات/الخيارات باستخدام بروتوكول قفل متسق؛ والتحقق من القيم الحالية تحت الأقفال (`Row Locks`)؛ وإنشاء/تحديث الجدول والاختيارات؛ وتسجيل الطابع الزمني للتأكيد وسجل التعديلات ذي الصلة؛ وتنسيق تنظيف عضويات الفرق المطلوبة للمقررات المُزالة عبر الخدمة المالكة؛ ثم الاعتماد (`Commit`). يحفظ أي فشل الجدول الفعلي السابق (ما لم تقم الإدارة بإبطاله بشكل مستقل). لا تتغير صلاحيات الوصول إلى المقررات إلا عند اعتماد الاختيارات الجديدة. يحتفظ الجدول المحفوظ غير المكتمل بوصول الطالب إلى مقرراته المختارة. لا تُجرى أي تغييرات تلقائية بسبب التعارضات المؤقتة. تُرسَل الإشعارات للمستلمين المعنيين فقط وفق متطلبات الوحدات القائمة؛ ولا يوجد متطلب إشعار جديد لتأكيد الطالب لجدوله. لا يُنشأ سجل تدقيق إداري (`Audit Log`) لتأكيد الطالب الذاتي. يجب تسلسل عمليات إعادة التأكيد المتزامنة؛ ولم تُحسَم بعد سياسة استبدال التعديلات القديمة (Stale Edit Overwrite Policy)، لذا لا يُفترَض وجود عمود إصدار تفاؤلي (`Optimistic Version Column`). يُمنع إعادة المحاولة التلقائية لطلب `POST` على مستوى الشبكة ما لم يُتحقَّق من النتيجة؛ إذ لكل إعادة تأكيد ناجحة سجل تاريخي مستقل.
 
 ### GET /schedule/weekly
 
-Required `week_start` ISO date YYYY-MM-DD, must be Saturday in Cairo. Optional `day`: saturday, sunday, monday, tuesday, wednesday, thursday, friday. Friday may contain a rescheduled occurrence if permitted by Courses exception rules; no regular Friday option. Week is seven calendar days starting Saturday. Validate date and enum; do not take student ID. Return `{data:{week_start,week_end,status,occurrences}}` with Occurrence array ordered by date, start time, option ID. Include base occurrences of valid persisted selections, substitute active changes at their original occurrence, omit original meeting for rescheduling and place moved occurrence on destination date (including cross-week moves); mark cancelled occurrence; restore regular occurrence when revoked. Return empty array for an empty filtered day. Null options are omitted from occurrences; incomplete status remains visible. No exams/quizzes. Current/upcoming exception visibility follows PRD; historical exception behavior for past requested weeks is not approved, so past-week UI and contract must be reconciled before exposing it. Temporary conflicts do not invalidate persisted selections. No active semester/no schedule yields specified 409. Week parameter and error choices are engineering proposals for existing display behavior.
+المعامل الإلزامي `week_start` تاريخ بصيغة ISO `YYYY-MM-DD` يجب أن يوافق يوم السبت بتوقيت القاهرة. المعامل الاختياري `day`: إحدى القيم `saturday`، `sunday`، `monday`، `tuesday`، `wednesday`، `thursday`، `friday`. يجوز أن يحتوي يوم الجمعة على موعد مُعاد جدولته إذا سمحت بذلك قواعد الاستثناءات في وحدة المقررات؛ ولا يوجد خيار منتظم ليوم الجمعة. يمتد الأسبوع لسبعة أيام تقويمية تبدأ من السبت. يجب التحقق من التاريخ وقيمة الـ `ENUM`؛ ولا يجوز قبول معرّف طالب من العميل. يُرجع `{data:{week_start,week_end,status,occurrences}}` مع مصفوفة `Occurrence` مرتَّبة حسب التاريخ، ثم وقت البداية، ثم معرّف الخيار. يجب تضمين المواعيد الأساسية للاختيارات المحفوظة الصالحة، واستبدال التغييرات النشطة عند موعدها الأصلي، وحذف الموعد الأصلي عند إعادة الجدولة ووضع الموعد المنقول في التاريخ الوجهة (بما في ذلك النقل عبر الأسابيع)؛ ووسم الموعد الملغى؛ واستعادة الموعد المنتظم عند إلغاء الاستثناء (Revocation). تُرجَع مصفوفة فارغة عند عدم وجود مواعيد في اليوم المُرشَّح. تُستبعَد الخيارات ذات القيمة `null` من `occurrences` مع بقاء حالة عدم الاكتمال (`incomplete`) ظاهرة. لا تظهر الامتحانات أو الاختبارات القصيرة (`Quizzes`) هنا. يتبع عرض الاستثناءات الحالية والقادمة مستند المتطلبات (PRD)؛ أما سلوك الاستثناءات التاريخية للأسابيع الماضية المطلوبة فغير معتمد بعد، ولذا يجب توفيق واجهة الأسابيع الماضية والعقد قبل إتاحتها. لا تُبطل التعارضات المؤقتة الاختيارات المحفوظة. يؤدي عدم وجود فصل دراسي نشط أو عدم وجود جدول إلى إرجاع رمز الخطأ `409` المحدد. تُعد معاملات الأسبوع وخيارات الأخطاء مقترحات هندسية لسلوك العرض القائم.
 
-## 5. Reuse Courses API (not counted)
+## 5. إعادة استخدام واجهة المقررات (Courses API — غير محسوبة ضمن العدّ)
 
-`GET /courses/catalog` provides all available definitions before schedule confirmation. `GET /courses/{course}/schedule-options?type=lecture` (or section; omit type for both) provides selectable weekly options. No duplicate builder catalog route. Administrative create/edit/delete options and create/edit/revoke one-time changes remain exclusively in Courses API. Revalidation uses internal User Schedule services, not client HTTP calls. Do not expose protected educational content through builder endpoints.
+يوفّر `GET /courses/catalog` جميع تعريفات المقررات المتاحة قبل تأكيد الجدول. ويوفّر `GET /courses/{course}/schedule-options?type=lecture` (أو `section`؛ أو حذف `type` لكليهما) الخيارات الأسبوعية القابلة للاختيار. لا يوجد مسار كتالوج مكرر لباني الجدول. تبقى عمليات الإدارة لإنشاء/تعديل/حذف الخيارات وإنشاء/تعديل/إلغاء التغييرات لمرة واحدة حصرياً في `Courses API`. تستخدم إعادة التحقق خدمات `User Schedule` الداخلية وليس استدعاءات HTTP من العميل. يُمنع كشف المحتوى التعليمي المحمي عبر نقاط نهاية باني الجدول.
 
-## 6. Administrative monitoring (2 routes)
+## 6. المراقبة الإدارية (مساران / Administrative Monitoring)
 
-| Method and path | Access | Request | Success | Specific failures |
+| الطريقة والمسار (Method and path) | الصلاحية | الطلب (Request) | النجاح (Success) | حالات الفشل المحددة |
 |---|---|---|---|---|
-| GET `/admin/student-schedules` | Management | optional search, page | 200 paginated StudentScheduleSummary[] | 422 invalid search/page |
-| GET `/admin/student-schedules/{user}` | Management | positive integer user path ID | 200 `{data:{student:{user_id,name,student_id},schedule:Schedule or null}}` | 404 missing student |
+| GET `/admin/student-schedules` | `Management` | اختياري: `search`, `page` | 200 paginated `StudentScheduleSummary[]` | 422 بحث أو صفحة غير صالحة |
+| GET `/admin/student-schedules/{user}` | `Management` | معرّف مسار مستخدم عدد صحيح موجب | 200 `{data:{student:{user_id,name,student_id},schedule:Schedule or null}}` | 404 الطالب غير موجود |
 
-Search matches student name or institutional Student ID; proposed contains matching, trimmed string max 255; page positive integer, fixed 20/page proposed; stable order by schedule updated_at DESC then ID DESC. List contains persisted schedules only (complete or incomplete); no schedule can be inspected via detail by student user ID, returning null rather than inventing a record. Administrative filters beyond search not introduced here; dashboard incomplete counts may use internal query services. Detail exposes selected courses, options, derived total and status. Admin/Owner cannot change a student's selections. No write, delete, draft, history-browsing or export routes. Management authorization enforced on server, not merely UI.
+يطابق البحث (`search`) اسم الطالب أو الرقم الجامعي المؤسسي (`Student ID`)؛ والمقترح هو مطابقة احتواء (Contains Matching) لسلسلة نصية مشذّبة بحد أقصى 255 حرفاً؛ والمعامل `page` عدد صحيح موجب بحجم صفحة ثابت مقترح 20؛ وبترتيب ثابت حسب `updated_at DESC` للجدول ثم `id DESC`. تحتوي القائمة على الجداول المحفوظة فقط (المكتملة أو غير المكتملة)؛ ويمكن فحص حالة عدم وجود جدول عبر مسار التفاصيل باستخدام معرّف المستخدم للطالب، حيث يُرجع `null` بدلاً من اختراع سجل. لا تُضاف مرشِّحات إدارية تتجاوز البحث هنا؛ ويجوز لإحصاءات الجداول غير المكتملة في لوحة التحكم استخدام خدمات استعلام داخلية. يعرض مسار التفاصيل المقررات المختارة، والخيارات، والمجموع المشتق، والحالة. لا يجوز للمسؤول (`Admin`) أو المالك (`Owner`) تغيير اختيارات الطالب. لا توجد مسارات للكتابة أو الحذف أو المسودات أو تصفح السجل التاريخي أو التصدير. يجب فرض تفويض الإدارة من جهة الخادم وليس في واجهة المستخدم فقط.
 
-## 7. SemesterManagement lifecycle (3 existing design templates)
+## 7. دورة حياة إدارة الفصول الدراسية (`SemesterManagement` — 3 قوالب تصميم قائمة)
 
-SemesterManagement owns these three existing templates. The OTP proof is issued through IdentityAccess. No table or endpoint is added.
+تملك وحدة `SemesterManagement` هذه القوالب الثلاثة القائمة. يُصدَر إثبات OTP عبر وحدة `IdentityAccess`. لا يُضاف أي جدول أو نقطة نهاية جديدة.
 
-| Method and path | Access | Request | Success | Specific failures |
+| الطريقة والمسار (Method and path) | الصلاحية | الطلب (Request) | النجاح (Success) | حالات الفشل المحددة |
 |---|---|---|---|---|
-| GET `/owner/semesters/current` | Owner | none | 200 Semester or null | common |
-| POST `/owner/semesters` | Owner | number, verification_token | 201 Semester | 422 number not 1 or 2; 409 SEMESTER_ALREADY_ACTIVE |
-| POST `/owner/semesters/{semester}/end` | Owner | verification_token | 200 ended Semester | 404 missing semester; 409 SEMESTER_NOT_ACTIVE or RESET_IN_PROGRESS |
+| GET `/owner/semesters/current` | `Owner` | لا يوجد | 200 `Semester` أو `null` | الأخطاء المشتركة |
+| POST `/owner/semesters` | `Owner` | `number`, `verification_token` | 201 `Semester` | 422 القيمة `number` ليست 1 أو 2؛ 409 `SEMESTER_ALREADY_ACTIVE` |
+| POST `/owner/semesters/{semester}/end` | `Owner` | `verification_token` | 200 `Semester` المُنتهي | 404 فصل دراسي مفقود؛ 409 `SEMESTER_NOT_ACTIVE` أو `RESET_IN_PROGRESS` |
 
-Start request `{"number":1,"verification_token":"opaque"}`. Server sets started_at; ended_at null. End uses the explicit active semester ID to avoid resetting a different term following a stale request. Server sets ended_at; no client timestamps. Only terms 1 and 2; no summer. Completed rows are permanently retained. No extra sequence requirement or history list is approved. Both operations serialize through a stable lifecycle guard (including when no row exists), reject stale operations, and record required Audit Log in the same transaction. Example success:
+طلب البدء: `{"number":1,"verification_token":"opaque"}`. يضبط الخادم `started_at` وتكون `ended_at` بقيمة `null`. يستخدم الإنهاء معرّف الفصل الدراسي النشط صراحةً لتفادي إعادة ضبط فصل دراسي مختلف بسبب طلب قديم. يضبط الخادم `ended_at` ولا يقبل طوابع زمنية من العميل. الفصول المسموح بها هي 1 و2 فقط، ولا يوجد فصل صيفي. يُحتفَظ بصفوف الفصول المكتملة بشكل دائم. لم يُعتمَد أي شرط تسلسل إضافي أو قائمة سجل تاريخي. تتسلسل كلتا العمليتين عبر حارس دورة حياة مستقر (Stable Lifecycle Guard) حتى في حال عدم وجود أي صف، وترفضان العمليات القديمة، وتوثقان سجل التدقيق المطلوب (`Audit Log`) ضمن المعاملة نفسها. مثال على النجاح:
 
 ```json
 {"data":{"id":"8","number":1,"started_at":"2026-09-20T07:00:00Z","ended_at":"2027-01-20T10:00:00Z"}}
 ```
 
-End coordinates current-term cleanup through module services, in dependency-safe order, in one database transaction where feasible; no success response until DB reset commits. Physical file deletion follows commit with recovery. Block competing term writes and stale jobs using the same lifecycle protocol and active term identity. Users must rebuild schedules next term. Database Review recommends retaining identity data/lookups, courses, ban/audit history, notification preferences/subscriptions and unexpired nonacademic notifications while removing term operational data. The scope is governed by BASELINE_RULES. Verify owning-module cleanup and fencing before enabling destructive execution. No background reset/status API is assumed; if request duration proves unacceptable, review asynchronous contract before implementing. No changes to existing retention decisions.
+تُنسِّق عملية الإنهاء تنظيف الفصل الدراسي الحالي عبر خدمات الوحدات، بترتيب آمن للتبعيات، ضمن معاملة قاعدة بيانات واحدة حيثما أمكن؛ ولا تُرسَل استجابة النجاح حتى تُعتمَد عملية إعادة ضبط قاعدة البيانات (`Commit`). يتبع ذلك حذف الملفات الفعلية بعد الاعتماد مع آلية تعافٍ عند الفشل. يجب حجب عمليات الكتابة المتنافسة على الفصل الدراسي والمهام القديمة (Stale Jobs) باستخدام بروتوكول دورة الحياة نفسه وهوية الفصل النشط (`Fencing`). يجب على المستخدمين إعادة بناء جداولهم في الفصل الدراسي التالي. توصي مراجعة قاعدة البيانات (`Database Review`) بالاحتفاظ ببيانات الهوية وجداول القيم المرجعية (`Lookups`)، والمقررات، وسجلات الحظر والتدقيق، وتفضيلات واشتراكات الإشعارات، والإشعارات غير الأكاديمية غير المنتهية، مع إزالة البيانات التشغيلية للفصل الدراسي. يحكم النطاق مستند `BASELINE_RULES`. يجب التحقق من تنظيف الوحدات المالكة وعزل المهام القديمة (`Fencing`) قبل تفعيل التنفيذ التدميري. لا يُفترَض وجود API لإعادة الضبط في الخلفية أو الاستعلام عن حالتها؛ وإذا تبيّن أن مدة الطلب غير مقبولة، يجب مراجعة عقد غير متزامن قبل التنفيذ. لا توجد تغييرات على قرارات الاحتفاظ القائمة.
 
-## 8. Internal integration and transaction rules
+## 8. قواعد التكامل الداخلي والمعاملات (Internal Integration and Transaction Rules)
 
-- Courses regular option deletion clears selected references and marks affected schedules incomplete; option edits revalidate affected schedules, invalidating only conflicting selections as required; credit changes revalidate totals. Coordinate updates and history in the mutation transaction, not merely via FK SET NULL. Required notifications after commit. Exact selection invalidation precedence for multiple conflicts must follow PRD interpretation and tests.
-- One-time changes do not alter base selections or status; only display/notification logic responds. Revocation restores regular occurrence. One active exception per original option/date. The previous exception must be revoked before replacement.
-- User Schedule is authoritative for persisted course IDs, including incomplete schedules; other modules call public service methods. No direct access to another module's private tables. Schedule course removals preserve assignment submission history and trigger required team membership cleanup; do not add exam conflict validation to confirmation.
-- Confirmation history is immutable timestamp-only; modification history action/source/before-after JSON follows schema. No history endpoints required by PRD. Exact JSON schema and initial course-add history interpretation remain implementation review items.
-- Account deletion invokes owning service in coordinated transaction; cascade selections and histories; no independent student schedule-delete endpoint.
-- Keep system timestamps UTC and academic dates/times Cairo-local. Test boundary and DST cases. Locking protocol must cover schedule/option/course/account changes and term reset; avoid external calls during transactions. Use bounded deadlock retries. After-commit delivery still requires recovery for failure and duplicate execution.
+- يؤدي حذف خيار منتظم في وحدة المقررات (`Courses`) إلى مسح المراجع المختارة ووسم الجداول المتأثرة بأنها غير مكتملة (`incomplete`)؛ وتعيد تعديلات الخيارات التحقق من الجداول المتأثرة مع إبطال الاختيارات المتعارضة فقط حسب المطلوب؛ وتعيد تغييرات الساعات المعتمدة التحقق من المجاميع. يجب تنسيق التحديثات والسجل التاريخي ضمن معاملة التعديل، وليس الاعتماد مجرداً على `FK SET NULL`. تُرسَل الإشعارات المطلوبة بعد الاعتماد (After Commit). يجب أن تتبع أولوية إبطال الاختيارات بدقة عند وجود تعارضات متعددة تفسير مستند المتطلبات (PRD) والاختبارات.
+- لا تُعدِّل التغييرات لمرة واحدة (One-Time Changes) الاختيارات الأساسية أو حالة الجدول؛ بل يستجيب لها منطق العرض والإشعارات فقط. يُعيد الإلغاء (Revocation) الموعد المنتظم. يُسمح باستثناء نشط واحد فقط لكل خيار أصلي وتاريخ؛ ويجب إلغاء الاستثناء السابق قبل الاستبدال.
+- تُعد وحدة جدول المستخدم (`User Schedule`) المرجع المعتمد لمعرّفات المقررات المحفوظة، بما في ذلك الجداول غير المكتملة؛ وتستدعي الوحدات الأخرى دوال الخدمة العامة دون أي وصول مباشر إلى الجداول الخاصة بوحدة أخرى. يحافظ إزالة مقرر من الجدول على سجل تسليمات التكاليف ويُطلق تنظيف عضويات الفرق المطلوب؛ ويُمنع إضافة تحقق من تعارض الامتحانات إلى عملية تأكيد الجدول.
+- سجل تأكيدات الجدول غير قابل للتعديل ويحتوي على الطابع الزمني فقط؛ ويتبع JSON سجل التعديلات (العملية/المصدر/قبل-بعد) مخطط قاعدة البيانات. لا يتطلب مستند المتطلبات (PRD) نقاط نهاية لاستعراض السجل التاريخي. يبقى كل من مخطط JSON الدقيق وتفسير سجل الإضافة الأولية للمقرر عناصر مراجعة أثناء التنفيذ.
+- يستدعي حذف الحساب الخدمة المالكة ضمن معاملة منسَّقة لإزالة الاختيارات والسجلات التاريخية بالتتابع؛ ولا توجد نقطة نهاية مستقلة لحذف جدول الطالب.
+- يجب إبقاء الطوابع الزمنية للنظام بتوقيت UTC والتواريخ/الأوقات الأكاديمية بتوقيت القاهرة المحلي. يجب اختبار حالات الحدود والتوقيت الصيفي (DST). يجب أن يغطي بروتوكول القفل تغييرات الجدول والخيارات والمقررات والحساب وإعادة ضبط الفصل الدراسي؛ مع تجنّب الاستدعاءات الخارجية أثناء المعاملات. يجب استخدام محاولات محدودة لإعادة المحاولة عند الجمود (`Bounded Deadlock Retries`). لا يزال الإرسال بعد الاعتماد يتطلب آلية تعافٍ للفشل والتنفيذ المكرر.
 
-## 9. Laravel organization
+## 9. التنظيم في Laravel
 
-Register `app/Modules/UserSchedule/routes.php` from `routes/api.php` under `v1`, using Sanctum session authentication and policies. Proposed controllers: ScheduleController (show, confirm, weekly), StudentScheduleController (index, show), lifecycle controllers registered from SemesterManagement. Use ScheduleService and relevant query/validation services, Eloquent models, Form Requests, Resources. No repository, DTO or action layers required. Courses routes stay in Courses. Route registration is illustrative, not implemented.
+يجب تسجيل `app/Modules/UserSchedule/routes.php` من خلال `routes/api.php` تحت البادئة `v1` باستخدام مصادقة جلسات Sanctum والسياسات (`Policies`). المتحكمات المقترحة: `ScheduleController` (`show`, `confirm`, `weekly`)، و`StudentScheduleController` (`index`, `show`)، وتُسجَّل متحكمات دورة الحياة من وحدة `SemesterManagement`. يجب استخدام `ScheduleService` وخدمات الاستعلام والتحقق ذات الصلة، ونماذج Eloquent، وطلبات التحقق (`Form Requests`)، والموارد (`Resources`). لا تُشترط طبقات Repository أو DTO أو Action. تبقى مسارات المقررات ضمن وحدة `Courses`. يُعد تسجيل المسارات المذكور توضيحياً ولم يُنفَّذ بعد.
 
-## 10. Test requirements
+## 10. متطلبات الاختبار (Test Requirements)
 
-- Role/access matrix, banned accounts, identity spoofing, invalid IDs, request shape and response envelopes.
-- No schedule before confirmation; first confirmation/reconfirmation, invalid update rollback, one persisted schedule per user; 13/21 accepted, 12/22 rejected, zero-credit courses; duplicate course, wrong option type/course, missing options, overlap vs adjacency, Friday regular options; no prerequisite or exam validation.
-- Concurrent first confirms, reconfirms, course credit and option edits/deletions, account deletion, term reset; consistent locks and current reads on MySQL; required history and rollback.
-- Incomplete selection preservation, access retention, required notifications, replacement and reconfirmation; temporary exception conflict does not invalidate base schedule.
-- Weekly filtering, cancellation, location change, revocation, moves across dates/weeks, Cairo date boundaries, multiple exception policy once resolved.
-- Admin search by name/Student ID, stable pagination, no admin selection writes; Owner-only lifecycle; concurrent starts, stale end request, reset rollback, stale jobs, external cleanup recovery, retained data scope after reconciliation.
+- مصفوفة الأدوار والصلاحيات، والحسابات المحظورة، وانتحال الهوية، والمعرّفات غير الصالحة، وشكل الطلب وأغلفة الاستجابة.
+- عدم وجود جدول قبل التأكيد؛ التأكيد الأول وإعادة التأكيد، والتراجع عند التحديث غير الصالح، وجدول محفوظ واحد لكل مستخدم؛ قبول 13 و21 ساعة ورفض 12 و22 ساعة، والمقررات ذات صفر ساعة معتمدة؛ تكرار المقرر، ونوع/مقرر الخيار الخاطئ، والخيارات المفقودة، والتداخل مقابل التجاور، وخيارات الجمعة المنتظمة؛ وعدم وجود تحقق من المتطلبات السابقة أو الامتحانات.
+- عمليات التأكيد الأول المتزامنة، وإعادة التأكيد المتزامنة، وتعديلات وحذف الساعات المعتمدة والخيارات، وحذف الحساب، وإعادة ضبط الفصل الدراسي؛ والأقفال المتسقة والقراءات الحالية على MySQL؛ والسجل التاريخي المطلوب والتراجع عن المعاملات.
+- حفظ الاختيارات غير المكتملة، والاحتفاظ بالوصول، والإشعارات المطلوبة، والاستبدال وإعادة التأكيد؛ وعدم إبطال الجدول الأساسي بسبب تعارض استثناء مؤقت.
+- التصفية الأسبوعية، والإلغاء، وتغيير الموقع، وإلغاء الاستثناء (Revocation)، والنقل عبر التواريخ والأسابيع، وحدود تاريخ القاهرة، وسياسة الاستثناءات المتعددة حال حسمها.
+- بحث الإدارة بالاسم والرقم الجامعي (`Student ID`)، والترقيم المستقر، ومنع الكتابة الإدارية على اختيارات الطلاب؛ وقصر دورة الحياة على المالك (`Owner`)؛ وعمليات البدء المتزامنة، وطلب الإنهاء القديم، والتراجع عن إعادة الضبط، والمهام القديمة، والتعافي من التنظيف الخارجي، ونطاق البيانات المحتفَظ بها بعد التوفيق.
 
-## 11. Route inventory and remaining decisions
+## 11. حصر المسارات والقرارات المتبقية
 
-3 student + 2 administrative monitoring + 3 SemesterManagement lifecycle = 8 method/path contracts; Courses reuse excluded. All specify method/path, authentication, authorization, input, validation, output and status codes through common and operation-specific rules. No OpenAPI schema or runtime tests executed. Remaining issues: exact reset and lock protocols, stale reconfirmation, exception history for past weeks, history JSON, integration with current React UI, security configuration. Proposed pagination, week parameter, response resource shape and route naming are engineering decisions, not new business requirements. Preserve original source files unchanged.
+3 مسارات للطالب + مساران للمراقبة الإدارية + 3 مسارات لدورة حياة `SemesterManagement` = 8 عقود طريقة/مسار (باستثناء إعادة استخدام `Courses`). تحدّد جميعها الطريقة والمسار والمصادقة والتفويض والمدخلات والتحقق والمخرجات وأكواد الحالة من خلال القواعد المشتركة والقواعد الخاصة بكل عملية. لم يُنشأ مخطط OpenAPI ولم تُجرَ اختبارات وقت التشغيل. المسائل المتبقية: بروتوكولات إعادة الضبط والقفل الدقيقة، وإعادة التأكيد القديمة، وسجل الاستثناءات للأسابيع الماضية، ومخطط JSON للسجل التاريخي، والتكامل مع واجهة React الحالية، والإعدادات الأمنية. تُعد مقترحات الترقيم ومعامل الأسبوع وشكل موارد الاستجابة وتسمية المسارات قرارات هندسية وليست متطلبات أعمال جديدة. يجب الحفاظ على ملفات المصدر الأصلية دون تعديل.
 
-## Security amendment
-Semester reset/end requires a fresh single-use `sensitive_operation` proof bound to `semester_end` and the active semester ID, obtained via Identity OTP routes. Consume once and recheck role, account state and auth_version in transaction. Semester start requires its own fresh single-use proof. Confirm action target binding without an existing term ID before enabling it (D07).
+## التعديل الأمني (Security Amendment)
+تتطلب عملية إعادة ضبط/إنهاء الفصل الدراسي إثبات `sensitive_operation` حديثاً يُستخدم لمرة واحدة ومرتبطاً بـ `semester_end` وبمعرّف الفصل الدراسي النشط، يُحصَل عليه عبر مسارات OTP في وحدة الهوية. يجب استهلاكه مرة واحدة وإعادة التحقق من الدور وحالة الحساب و`auth_version` ضمن المعاملة. يتطلب بدء الفصل الدراسي إثباتاً حديثاً خاصاً به يُستخدم لمرة واحدة. يجب تأكيد ربط هدف العملية في غياب معرّف فصل دراسي قائم قبل تفعيلها (`D07`).
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-D14 applies to all JSON response resources, nested projections and DB identifiers in allowlisted snapshots. Serialize them as decimal strings. Counts, grades, status values, OTP/proof tokens and academic Student IDs retain their contract types. Validate numeric path identifiers for unsigned BIGINT format and range without JavaScript number coercion. Confirm request-side compatibility and precision above 2^53−1 under FND-08 and FE-01. No route additions.
+ينطبق القرار `D14` على جميع موارد استجابة JSON، والإسقاطات المتداخلة، ومعرّفات قاعدة البيانات في اللقطات المسموح بها (Allowlisted Snapshots). يجب تسلسلها (Serialize) كسلاسل نصية عشرية (Decimal Strings). تحتفظ العدادات، والدرجات، وقيم الحالات، ورموز التحقق (OTP/Proof Tokens)، والأرقام الجامعية الأكاديمية (`Student IDs`) بأنواعها التعاقدية الأصلية. يجب التحقق من معرّفات المسار الرقمية للتأكد من مطابقتها لصيغة ونطاق `BIGINT` غير الموقّع (Unsigned) دون تحويل عددي قسري من JavaScript (JavaScript Number Coercion). يجب تأكيد التوافق من جهة الطلب والدقة للأعداد الأكبر من `2^53−1` ضمن `FND-08` و`FE-01`. لا توجد إضافات على المسارات.

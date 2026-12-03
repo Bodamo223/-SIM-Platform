@@ -1,17 +1,17 @@
-# SIM — Final API Engineering Review (revision 2)
+# منصة SIM — المراجعة الهندسية النهائية لواجهات API (المراجعة 2)
 
-Status: approved amendments applied; static route inventory verified; full requirements reconciliation and runtime verification pending. Originals preserved.
+الحالة: تم تطبيق التعديلات المعتمدة؛ تم التحقق من الجرد الثابت للمسارات (Static Route Inventory)؛ وتبقى المطابقة الكاملة للمتطلبات والتحقق وقت التشغيل (Runtime Verification) معلقة لحين الاستكمال. تم الحفاظ على المستندات الأصلية.
 
-## Changes applied
-- Course type: required ENUM specialization/faculty/university, no default. Updated Courses PRD, database design, API resources/create/update, Schedule Builder PRD/API and key-level Mermaid ERD. The SVG from the earlier baseline is not included; relationships remain unchanged. Existing rows require explicit classification.
-- Student course list: search, category filter, per-course counts and unfiltered aggregate statistics. Kept catalog and management list, and collection and individual content reads. Response shape is a delegated engineering choice; validate with React.
-- Projects: remove only GET /projects/{project} and GET /admin/projects/{project}; keep PATCH/DELETE mutations. GET projects includes course and own team; list all teams including full teams. Full teams remain ineligible for join requests/acceptances. Individual team-detail visibility unchanged pending privacy review.
-- Password changes: unified email OTP, current password still required for self-deletion; revised Identity PRD §8.1.
-- Central routes/api.php loading, no duplicate provider route registration.
-- Frontend mock properties do not establish requirements. No GitHub edits.
+## التغييرات المُطبّقة
+- نوع المقرر (`course_type`): حقل `ENUM` إلزامي بقيم `specialization`/`faculty`/`university`، دون قيمة افتراضية. تم تحديث مستند متطلبات المقررات (Courses PRD)، وتصميم قاعدة البيانات، وموارد API وعمليات الإنشاء والتحديث، ومستند متطلبات وواجهات API لباني الجدول (Schedule Builder PRD/API)، ومخطط Mermaid ERD على مستوى المفاتيح. لم يتم تضمين ملف SVG من خط الأساس السابق؛ وتبقى العلاقات دون تغيير. تتطلب الصفوف الموجودة مسبقاً تصنيفاً صريحاً.
+- قائمة مقررات الطالب: تشمل البحث، والتصفية حسب الفئة، والأعداد الخاصة بكل مقرر، والإحصاءات التجميعية غير المُصفّاة. تم الإبقاء على الدليل الشامل للمقررات (Catalog) وقائمة الإدارة، وكذلك قراءة مجموعات المحتوى وقراءة المحتوى الفردي. يُعد شكل الاستجابة (Response Shape) خياراً هندسياً مفوّضاً؛ يجب التحقق منه مع واجهة React.
+- المشاريع: إزالة `GET /projects/{project}` و`GET /admin/projects/{project}` فقط؛ مع الإبقاء على عمليات التعديل `PATCH`/`DELETE`. تتضمن عملية `GET` للمشاريع بيانات المقرر وفريق الطالب الخاص؛ وتعرض جميع الفرق بما في ذلك الفرق المكتملة. تبقى الفرق المكتملة غير مؤهلة لطلبات الانضمام أو القبول. لم يتغير نطاق إظهار تفاصيل الفريق الفردي، وهو معلق لحين مراجعة الخصوصية.
+- تغيير كلمة المرور: استخدام رمز تحقق موحّد عبر البريد الإلكتروني (Email OTP)، مع استمرار اشتراط كلمة المرور الحالية عند حذف الحساب الذاتي؛ تم تحديث القسم §8.1 من مستند Identity PRD.
+- التحميل المركزي للمسارات في `routes/api.php` دون تكرار تسجيل المسارات عبر مزوّدي الخدمة (Providers).
+- لا تُنشئ الخصائص الوهمية في الواجهة الأمامية (Frontend Mock Properties) متطلبات فعلية. لا توجد تعديلات على GitHub.
 
-## Static inventory
-| Module file | Method/path templates |
+## الجرد الثابت للمسارات (Static Inventory)
+| ملف الوحدة | قوالب Method/Path |
 |---|---:|
 | SIM_Admin_Dashboard_API_Design.md | 5 |
 | SIM_Assignments_API_Design.md | 10 |
@@ -22,17 +22,17 @@ Status: approved amendments applied; static route inventory verified; full requi
 | SIM_Notifications_API_Design.md | 14 |
 | SIM_Projects_and_Teams_API_Design.md | 25 |
 | SIM_User_Schedule_API_Design.md | 8 |
-| Total | 131 |
+| الإجمالي | 131 |
 
-No duplicate normalized method/path templates. This checks the Markdown route tables, not Laravel routing or runtime behavior. Restrict numeric IDs and contentType; register literals before dynamic paths. The count excludes framework endpoints and expansion of shared lecture/section templates.
+لا توجد قوالب Method/Path مكررة بعد التطبيع (Normalization). يتحقق هذا الجرد من جداول المسارات في ملفات Markdown، وليس من توجيه Laravel أو السلوك وقت التشغيل. يجب تقييد المعرّفات الرقمية و`contentType`؛ وتسجيل المسارات الحرفية (Literals) قبل المسارات الديناميكية. يستبعد هذا العدد نقاط نهاية إطار العمل (Framework Endpoints) وتوسيع قوالب المحاضرات/السكاشن المشتركة.
 
-## Current planning gates
+## بوابات التخطيط الحالية
 
-The 131 templates are covered by per-route RTM entries. Three existing semester templates are owned by SemesterManagement. D07 adds Owner start proof to the existing request and OTP action scope. D14 standardizes decimal-string response IDs across module contracts. D03 removes prerequisite display. D04–D13 and D15 align existing operations without adding endpoints. See [Open Decisions](../00-governance/OPEN_DECISIONS.md) for remaining contract and privacy decisions and [Test Strategy](../08-implementation-planning/SIM_Test_Strategy.md) for planned runtime checks.
+تُغطّى القوالب الـ 131 بإدخالات لكل مسار في مصفوفة تتبع المتطلبات (RTM). وتعود ملكية ثلاثة قوالب قائمة للفصل الدراسي إلى وحدة `SemesterManagement`. يضيف القرار `D07` إثبات بدء الفصل الدراسي من قِبل المالك (`Owner`) إلى نطاق الطلب وإجراء OTP القائم. يوحّد القرار `D14` تمثيل معرّفات الاستجابة بصيغة سلاسل عشرية (Decimal-String IDs) عبر عقود الوحدات. يزيل القرار `D03` عرض المتطلبات السابقة (Prerequisites). وتُوائم القرارات `D04`–`D13` و`D15` العمليات القائمة دون إضافة نقاط نهاية جديدة. راجع [القرارات المفتوحة](../00-governance/OPEN_DECISIONS.md) للاطلاع على قرارات العقود والخصوصية المتبقية، و[استراتيجية الاختبار](../08-implementation-planning/SIM_Test_Strategy.md) للاطلاع على فحوصات وقت التشغيل المخطط لها.
 
-## Security alignment revision
-Identity login uses student_id; privileged login and Owner step-up reuse OTP endpoints. Email change is two-stage; session epoch and timeouts enforced on protected routes. Semester end and role changes accept verification_token. No new method/path templates; runtime and cross-store tests pending. See SIM_Security_Design_v1.3.md and security alignment review.
+## مراجعة المواءمة الأمنية
+يستخدم تسجيل الدخول في وحدة الهوية `student_id`؛ بينما يعيد تسجيل الدخول ذو الصلاحيات المرتفعة (Privileged Login) والتحقق الإضافي للمالك (`Owner` Step-Up Verification) استخدام نقاط نهاية OTP. يتم تغيير البريد الإلكتروني على مرحلتين؛ وتُفرض حقبة الجلسة (Session Epoch) ومُهل انتهاء الجلسة (Timeouts) على جميع المسارات المحمية. يقبل كل من إنهاء الفصل الدراسي وتغيير الأدوار معامل `verification_token`. لا توجد قوالب Method/Path جديدة؛ وتبقى اختبارات وقت التشغيل والاختبارات العابرة لمخازن البيانات (Cross-Store Tests) قيد الانتظار. راجع `SIM_Security_Design_v1.3.md` ومراجعة المواءمة الأمنية.
 
 
-## AI alignment 0.2
-Two new Courses POST action templates (summary/retry, summary/withdraw), existing summary GET retained. Count is static design inventory, not runtime verification. Review authorization, stale state, error contracts and actual route:list after backend implementation.
+## مواءمة الذكاء الاصطناعي 0.2
+تمت إضافة قالبَي إجراء `POST` جديدين ضمن وحدة المقررات (`summary/retry` و`summary/withdraw`)، مع الإبقاء على مسار `GET` القائم للملخص. يمثل هذا العدد جرداً ثابتاً للتصميم وليس تحققاً وقت التشغيل. يجب مراجعة التفويض (Authorization)، والحالات القديمة (Stale State)، وعقود الأخطاء، ومخرجات `route:list` الفعلية بعد تنفيذ الخادم الخلفي (Backend).

@@ -1,4 +1,4 @@
-# SIM Laravel project structure
+# هيكل مشروع Laravel في منصة SIM
 
 ```text
 backend/app/
@@ -17,6 +17,6 @@ backend/app/
 └── Providers/
 ```
 
-Keep Laravel native database/, config/, routes/, bootstrap/, storage/ and tests/ directories. Create Controllers, Models, Services, Requests, Resources, Policies, Middleware, Events, Listeners, Jobs, Exceptions, Providers and routes.php inside modules only where needed. Register versioned routes centrally through Laravel's native routing. Keep AI provider logic within Courses. Admin Dashboard reads authorized module projections.
+احتفظ بمجلدات Laravel الأصلية: `database/`، و`config/`، و`routes/`، و`bootstrap/`، و`storage/`، و`tests/`. أنشئ مجلدات وملفات `Controllers`، و`Models`، و`Services`، و`Requests`، و`Resources`، و`Policies`، و`Middleware`، و`Events`، و`Listeners`، و`Jobs`، و`Exceptions`، و`Providers`، و`routes.php` داخل الوحدات (`Modules`) فقط عند الحاجة إليها. سجّل المسارات ذات الإصدارات (Versioned Routes) مركزيًا عبر نظام التوجيه الأصلي في Laravel. أبقِ منطق مزوّد الذكاء الاصطناعي ضمن وحدة `Courses`. وتقرأ لوحة تحكم المسؤول (`Admin Dashboard`) إسقاطات البيانات (Projections) المصرح بها من الوحدات.
 
-Controllers coordinate requests, services implement business rules, Form Requests validate, Policies authorize and API Resources serialize responses. Use owning-module services for domain writes. Add repositories, interfaces, DTOs or external module packages only if justified and approved as applicable.
+تتولى المتحكمات (`Controllers`) تنسيق الطلبات، وتنفّذ الخدمات (`Services`) قواعد العمل (`Business Logic`)، وتتحقق طلبات النماذج (`Form Requests`) من صحة المدخلات، وتفرض السياسات (`Policies`) التفويض (`Authorization`)، وتُنسّق موارد الواجهة (`API Resources`) الاستجابات. استخدم خدمات الوحدة المالكة لعمليات الكتابة على نطاق الأعمال (Domain Writes). ولا تُضف مستودعات (`Repositories`) أو واجهات (`Interfaces`) أو كائنات نقل بيانات (`DTOs`) أو حزم وحدات خارجية إلا إذا كان ذلك مبرَّرًا ومعتمدًا بحسب الحالة.

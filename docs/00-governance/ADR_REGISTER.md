@@ -1,53 +1,53 @@
-# Architecture decision register
-Accepted decisions are consolidated below; refer to detailed source for context. Candidate options and unresolved choices remain in OPEN_DECISIONS.
+# سجل قرارات المعمارية (Architecture Decision Register)
+تُجمع القرارات المعتمدة أدناه؛ يُرجى الرجوع إلى المصدر التفصيلي للاطلاع على السياق الكامل. وتبقى الخيارات المرشَّحة والاختيارات غير المحسومة في ملف `OPEN_DECISIONS`.
 
-| ADR | Decision | Rationale / tradeoff | Source |
+| ADR | القرار | المبرر / المقايضة (Tradeoff) | المصدر |
 |---|---|---|---|
-| 001 | Modular monolith Laravel + MySQL | Transactional consistency and manageable deployment; enforce boundaries in application | Detailed architecture |
-| 002 | Native module folders, services/events | Avoid unnecessary abstraction; require ownership discipline | Detailed architecture |
-| 003 | Redis sessions, Sanctum cookies, auth_version | Server-side revocation; Redis dependency | Security v1.3 |
-| 004 | Student ID login + privileged email OTP | Matches campus identity; email OTP not phishing-resistant | Security v1.3 |
-| 005 | Hard deletion + historical snapshots | Release identifiers and preserve audit context; coordinated cleanup | Identity DB / Audit DB |
-| 006 | One confirmed schedule, 13–21 credits | Simple state; student manually reflects college registration | Schedule PRD |
-| 007 | No course deletion; course type enum | Stable catalog and constrained categories | Courses PRD |
-| 008 | SemesterManagement coordinates current-term reset | Permanent semester identity with academic content cleanup and mutation fencing | D01/D02 |
-| 009 | Transactional audit, async side effects | Reliable audit; retry external failures | Audit PRD / architecture |
-| 010 | Redis cache-aside + after-commit invalidation | Read performance; stale cache risks | Performance design |
-| 011 | Private files, authorized delivery | Prevent public access; server storage cost | Security / performance |
-| 012 | Gemini Flash single configured model, native PDF | One generation per source version; free quota dependency | AI alignment 0.2 |
-| 013 | Typed JSON + React registry | Flexible educational content; 28 renderers need validation | AI schema |
-| 014 | Durable AI state + claim fencing | Crash/stale-job protection; extra metadata | Courses DB |
-| 015 | Free-only infrastructure target | No overages; capacity and availability not guaranteed | Performance design |
+| 001 | معمارية Modular Monolith (تطبيق متراص مقسَّم إلى وحدات) باستخدام Laravel + MySQL | اتساق المعاملات (`Transactional Consistency`) ونشر سهل الإدارة؛ مع فرض حدود الوحدات برمجياً داخل التطبيق | المعمارية التفصيلية |
+| 002 | مجلدات وحدات أصلية مع خدمات وأحداث (Services/Events) | تجنب التجريد غير الضروري؛ مع تطلب انضباط صارم في ملكية البيانات والوحدات | المعمارية التفصيلية |
+| 003 | جلسات Redis وملفات تعريف ارتباط Sanctum وحقل `auth_version` | إبطال الجلسات من جهة الخادم؛ مع الاعتماد على Redis | تصميم الأمان v1.3 |
+| 004 | تسجيل الدخول بالرقم الجامعي (`Student ID`) + رمز تحقق OTP عبر البريد للأدوار ذات الصلاحيات العليا | يتوافق مع الهوية الجامعية؛ إلا أن رمز OTP عبر البريد ليس مقاوماً للتصيد الاحتيالي (`phishing-resistant`) | تصميم الأمان v1.3 |
+| 005 | الحذف النهائي (`Hard Deletion`) + لقطات تاريخية (`Historical Snapshots`) | تحرير المعرّفات مع الحفاظ على سياق التدقيق؛ ويتطلب تنظيفاً منسقاً | قاعدة بيانات الهوية / قاعدة بيانات سجل التدقيق |
+| 006 | جدول دراسي مؤكَّد واحد لكل طالب، من 13 إلى 21 ساعة معتمدة | حالة بسيطة؛ يعكس الطالب تسجيله الجامعي يدوياً | وثيقة متطلبات الجدول (Schedule PRD) |
+| 007 | لا حذف للمقررات الدراسية؛ استخدام `ENUM` لنوع المقرر | فهرس مقررات مستقر وتصنيفات مضبوطة | وثيقة متطلبات المقررات (Courses PRD) |
+| 008 | تنسيق وحدة `SemesterManagement` لإعادة تعيين الفصل الدراسي الحالي | هوية دائمة للفصل الدراسي مع تنظيف المحتوى الأكاديمي وحماية التعديلات بالعزل (`Mutation Fencing`) | D01/D02 |
+| 009 | تدقيق متزامن داخل المعاملة (Transactional Audit)، وتأثيرات جانبية غير متزامنة | تدقيق موثوق؛ مع إعادة محاولة حالات الفشل الخارجية | وثيقة متطلبات سجل التدقيق / المعمارية |
+| 010 | تخزين مؤقت في Redis بنمط Cache-Aside + إبطال بعد تثبيت المعاملة (`After-Commit Invalidation`) | أداء قراءة أفضل؛ مع مخاطر بقاء بيانات قديمة في الكاش (stale cache) | تصميم الأداء |
+| 011 | ملفات خاصة وتوصيل مصرح به فقط | منع الوصول العام غير المصرح به؛ مقابل تكلفة التخزين على الخادم | الأمان / الأداء |
+| 012 | نموذج Gemini Flash واحد مضبوط مسبقاً مع قراءة PDF الأصلية | عملية توليد واحدة لكل إصدار مصدر؛ مع الاعتماد على الحصة المجانية (free quota) | مواءمة الذكاء الاصطناعي 0.2 |
+| 013 | بيانات JSON مُنمَّطة (Typed JSON) + سجل مكونات React (`React Registry`) | محتوى تعليمي مرن؛ غير أن 28 عارضاً (renderer) تحتاج إلى تحقق صارم | مخطط الذكاء الاصطناعي (`AI Schema`) |
+| 014 | حالة ذكاء اصطناعي دائمة + عزل المطالبة (`Claim Fencing`) | حماية من الأعطال والمهام المتقادمة (stale jobs)؛ مقابل بيانات وصفية إضافية | قاعدة بيانات المقررات |
+| 015 | استهداف بنية تحتية مجانية بالكامل فقط | عدم وجود تكاليف زائدة (overages)؛ لكن السعة والتوافر غير مضمونين | تصميم الأداء |
 
-## Owner approvals — 2026-12-02
+## اعتمادات المالك (`Owner`) — 2026-12-02
 
-All rows below record accepted direction. Implementation and verification evidence is pending unless explicitly noted in the progress register.
+تُسجّل جميع الصفوف أدناه التوجهات المعتمدة. وتبقى أدلة التنفيذ والتحقق معلّقة ما لم يُنص صراحةً على خلاف ذلك في سجل التقدم.
 
-| Decision | Accepted direction | Task references |
+| القرار | التوجه المعتمد | مراجع المهام |
 |---|---|---|
-| D01 | SemesterManagement owns semesters, current-term reads, start/end, reset coordination and mutation fencing. Each module owns its cleanup. Nine business modules plus read-only Admin Dashboard. No new table or route. | SEM-01 SEM-02 LIFE-01 LIFE-04 |
-| D02 | Retain completed IDs, numbers and start/end dates permanently. Purge academic content within the established reset boundary. Fence jobs with the original semester identity. | SEM-01 SEM-02 LIFE-04 |
-| D03 | Remove all course prerequisite storage, display, enforcement and relationships. Students choose courses they registered through the college. Preserve credit and overlap rules. Obtain authentic missing codes independently. | CR-01 CR-02 SS-02 CR-05 |
-| D04 | Audit successful administrative project creation, modification, deletion and leader reassignment. Exclude student team operations and automatic leadership succession. | AUD-01 PRJ-03 PRJ-04 |
-| D05 | Audit manual AI retry and withdrawal as update on ai_summary using safe status snapshots and actor information. Automatic attempts use operational logs. Exclude summary content, raw responses and secrets. | AUD-01 AI-04 AI-05 |
-| D06 | Deny direct student email edits by Admin/Owner. Student self-change requires control of both addresses through OTP. Recovery without old email, privileged self-edit and unspecified admin fields remain restricted pending clarification. | IA-05 IA-06 |
-| D07 | Revoke all sessions after successful email change. Require Owner OTP step-up for semester start and end/reset. Preserve remaining auth and session rules. | IA-02 IA-05 SEM-03 LIFE-04 |
-| D08 | New/changed deadlines must be strictly future by server time. Missing status means not_submitted before deadline and missed at/after it. Persist explicit actions as required. Eligible missed status returns to not_submitted on future extension. Keep consistent, concurrency-safe statistics. | ASG-01 ASG-02 ASG-03 ASG-04 |
-| D09 | Exam expires at end time. Student listing excludes it and admin management retains it. Notify old-only and new course audiences on reassignment, once for the overlap. Protect details from unauthorized recipients. | EXM-01 EXM-02 |
-| D10 | Successful membership cancels other pending invitations and join requests in the same project. Students can request again after leaving. No time-based expiry. Preserve consistency under concurrent acceptance/deletion. Resolve the cancellation representation if the existing contract cannot express it. | PRJ-02 PRJ-06 |
-| D11 | One active exception per original option/date. Revoke before replacing. Temporary conflicts notify without altering selections/status. Permanent invalidation of selected options makes schedules incomplete. | CR-03 CR-06 CR-07 SS-04 SS-05 |
-| D12 | Use eight approved categories and Cairo Today/Yesterday/Older grouping. Enforce subscription ownership through shared-browser account switches, logout, ban and expiration. Retain notifications for 30 days. | NOT-01 NOT-02 NOT-03 NOT-04 NOT-05 |
-| D13 | Record student/content views only on successful client-reported PDF display and deduplicate within 30 minutes with concurrency-safe idempotency. A display report cannot establish reading. | CR-11 CR-12 FE-04 |
-| D14 | Serialize DB identifiers as decimal strings in responses. Keep BIGINT UNSIGNED storage. Reconcile request IDs, route parameters, examples and frontend behavior. | FND-08 FE-01 VER-02 |
-| D15 | Publish only after validation, conversion, compression and storage succeed. AI processing is independent and asynchronous. Evaluate conversion timing without adding a staging table or upload endpoint. | CR-09 CR-10 AI-01 |
-| D16 | Approve explicit audit allowlists, atomic transactions, consistent lock ordering, up to three safe deadlock attempts, job-specific policy, reconciliation and stale-job protection. Fourteen-day operational log retention is proposed. Finalize exact settings before affected work. | FND-07 LIFE-01 AUD-01 AI-04 OPS-02 |
-| D17 | Keep live Gemini calls disabled until dated model, policy/age eligibility, document permission, quota and billing controls verify. No paid fallback. | AI-02 AI-07 DEP-04 |
-| D18 | Obtain missing electives, syllabi and real materials. Check all 28 content candidates and seek approval for changes justified by evidence. | CR-02 AI-03 |
-| D19 | Verify hosting/capacity, free availability, encrypted offsite backups, email quotas, domain availability and costs before deployment. No paid auto-upgrade. | DEP-01 DEP-02 DEP-03 |
-| D20 | After AI backend work verify real PDFs, generation schema and JSON, factual and educational quality, and renderer compatibility against existing acceptance criteria. Gate activation on evidence. | AI-07 FE-06 DEP-04 |
-| D21 | Verify actual MySQL types, FK/CHECK/unique constraints, indexes, UTC DATETIME, migration order, rollback and transaction/concurrency integrity. | FND-07 VER-01 |
-| D22 | Keep five AI states. Automatic generation has at most three attempts including initial for retryable failures. Never automatically retry policy rejection. Limit manual retry to one per file per day, prevent delete/reupload abuse, enforce shared quota and use safe student statuses. Finalize attempt accounting without new tables/states. | AI-01 AI-04 AI-05 AI-06 |
+| D01 | تمتلك وحدة `SemesterManagement` الفصول الدراسية، وقراءات الفصل الحالي، وبدء الفصل وإنهائه، وتنسيق إعادة التعيين، وعزل التعديلات (`Mutation Fencing`). وتمتلك كل وحدة عملية التنظيف الخاصة بها. يتكون النظام من تسع وحدات أعمال بالإضافة إلى لوحة تحكم المسؤول (`Admin Dashboard`) للقراءة فقط. يُمنع إضافة أي جدول أو مسار (route) جديد. | SEM-01 SEM-02 LIFE-01 LIFE-04 |
+| D02 | الاحتفاظ بالمعرّفات والأرقام وتواريخ البدء والانتهاء للفصول المكتملة بشكل دائم. ومسح المحتوى الأكاديمي ضمن حدود إعادة التعيين المعتمدة. وعزل المهام الخلفية (`Jobs`) بهوية الفصل الدراسي الأصلي (`Fencing`). | SEM-01 SEM-02 LIFE-04 |
+| D03 | إزالة كل ما يتعلق بالمتطلبات السابقة للمقررات الدراسية من تخزين وعرض وفرض وعلاقات. يختار الطلاب المقررات التي سجّلوها عبر الكلية. والحفاظ على قواعد الساعات المعتمدة وتعارض الأوقات. والحصول على الأكواد المفقودة الأصلية بشكل مستقل. | CR-01 CR-02 SS-02 CR-05 |
+| D04 | تسجيل عمليات إنشاء المشاريع وتعديلها وحذفها وإعادة تعيين القائد الإدارية الناجحة في سجل التدقيق (`Audit Log`). واستثناء عمليات فرق الطلاب وخلافة القيادة التلقائية. | AUD-01 PRJ-03 PRJ-04 |
+| D05 | تدقيق عمليات إعادة المحاولة اليدوية والسحب اليدوي للذكاء الاصطناعي بوصفها تحديثاً على `ai_summary` باستخدام لقطات حالة آمنة ومعلومات المنفِّذ (`Actor`). وتستخدم المحاولات التلقائية السجلات التشغيلية (`Operational Logs`). ويُستثنى محتوى الملخص والاستجابات الخام والأسرار. | AUD-01 AI-04 AI-05 |
+| D06 | يُمنع التعديل المباشر للبريد الإلكتروني للطالب من قِبل المسؤول (`Admin`) أو المالك (`Owner`). ويتطلب التغيير الذاتي من قِبل الطالب إثبات السيطرة على كلا العنوانين عبر `OTP`. وتبقى عملية الاسترداد دون البريد القديم، والتعديل الذاتي للأدوار العليا، وحقول المسؤول غير المحددة مقيدةً لحين التوضيح. | IA-05 IA-06 |
+| D07 | إبطال جميع الجلسات بعد نجاح تغيير البريد الإلكتروني. وإلزام المالك (`Owner`) بالتحقق المعزّز (`Step-Up Verification`) عبر `OTP` لبدء الفصل الدراسي وإنهائه/إعادة تعيينه. والحفاظ على بقية قواعد المصادقة والجلسات. | IA-02 IA-05 SEM-03 LIFE-04 |
+| D08 | يجب أن تكون المواعيد النهائية الجديدة أو المعدَّلة للتكليفات في المستقبل حصراً وفق وقت الخادم. ويعني غياب الحالة قيمة `not_submitted` قبل الموعد النهائي و`missed` عنده أو بعده. وتُحفظ الإجراءات الصريحة كما هو مطلوب. وتعود حالة `missed` المؤهلة إلى `not_submitted` عند التمديد لموعد مستقبلي. مع الحفاظ على إحصاءات متسقة وآمنة ضد التزامن (`Concurrency-Safe`). | ASG-01 ASG-02 ASG-03 ASG-04 |
+| D09 | تنتهي صلاحية الامتحان عند وقت انتهائه؛ فتستثنيه قائمة الطالب وتحتفظ به إدارة المسؤول. وعند إعادة تعيين مقرر الامتحان، يُشعَر جمهور المقرر القديم فقط وجمهور المقرر الجديد، مع إرسال إشعار واحد فقط للطلاب المشتركين بينهما. وحماية التفاصيل من المستلمين غير المصرح لهم. | EXM-01 EXM-02 |
+| D10 | يؤدي الانضمام الناجح للعضوية إلى إلغاء سائر الدعوات وطلبات الانضمام المعلقة الأخرى في المشروع نفسه. ويجوز للطلاب التقديم مجدداً بعد المغادرة. ولا يوجد انتهاء صلاحية زمني. ويجب الحفاظ على الاتساق تحت التزامن بين القبول والحذف، وحسم تمثيل الإلغاء إذا تعذّر التعبير عنه ضمن العقد الحالي. | PRJ-02 PRJ-06 |
+| D11 | استثناء نشط واحد فقط لكل خيار/تاريخ أصلي؛ ويجب إلغاؤه قبل استبداله. وتُرسل التعارضات المؤقتة إشعاراً دون تغيير الاختيارات أو الحالة. أما الإبطال الدائم للخيارات المختارة فيجعل الجداول الدراسية غير مكتملة (`incomplete`). | CR-03 CR-06 CR-07 SS-04 SS-05 |
+| D12 | استخدام الفئات الثماني المعتمدة والتجميع الزمني بتوقيت القاهرة (اليوم/أمس/أقدم — Today/Yesterday/Older). وفرض ملكية الاشتراكات عبر تبديل الحسابات على المتصفح المشترك، وتسجيل الخروج، والحظر، وانتهاء الصلاحية. والاحتفاظ بالإشعارات لمدة 30 يوماً. | NOT-01 NOT-02 NOT-03 NOT-04 NOT-05 |
+| D13 | تسجيل مشاهدات الطالب للمحتوى فقط عند نجاح عرض ملف `PDF` المُبلَّغ عنه من العميل، وإزالة التكرار خلال 30 دقيقة باستخدام تكافؤ آمن ضد التزامن (`Concurrency-Safe Idempotency`). ولا يثبت بلاغ العرض حدوث القراءة الفعلية. | CR-11 CR-12 FE-04 |
+| D14 | تسلسل معرّفات قاعدة البيانات كنصوص عشرية (`decimal strings`) في الاستجابات، مع الإبقاء على تخزين `BIGINT UNSIGNED`. ومواءمة معرّفات الطلبات، ومعاملات المسارات (`route parameters`)، والأمثلة، وسلوك الواجهة الأمامية. | FND-08 FE-01 VER-02 |
+| D15 | لا يُنشر الملف إلا بعد نجاح التحقق والتحويل والضغط والتخزين. وتُعد معالجة الذكاء الاصطناعي مستقلة وغير متزامنة. وتقييم توقيت التحويل دون إضافة جدول مرحلي (`staging table`) أو نقطة نهاية رفع جديدة. | CR-09 CR-10 AI-01 |
+| D16 | اعتماد قوائم سماح (`Allowlists`) صريحة لسجل التدقيق، والمعاملات الذرية (`Atomic Transactions`)، وترتيب أقفال متسق، وما يصل إلى ثلاث محاولات آمنة لمعالجة الجمود (`Deadlock`)، وسياسة مخصصة لكل مهمة خلفية، وآلية تسوية (`Reconciliation`)، وحماية من المهام المتقادمة. يُقترح الاحتفاظ بالسجلات التشغيلية لمدة 14 يوماً. ويجب اعتماد الإعدادات الدقيقة قبل البدء بالعمل المتأثر. | FND-07 LIFE-01 AUD-01 AI-04 OPS-02 |
+| D17 | إبقاء استدعاءات Gemini الحية معطَّلة حتى التحقق من النموذج المؤرَّخ، وأهلية السياسة والعمر، وأذونات المستندات، والحصص، وضوابط الفوترة. ويُمنع وجود بديل مدفوع (`No paid fallback`). | AI-02 AI-07 DEP-04 |
+| D18 | الحصول على المقررات الاختيارية المفقودة، وتوصيفات المناهج (`syllabi`)، والمواد الحقيقية. وفحص جميع أنواع المحتوى المرشحة الثمانية والعشرين وطلب الموافقة على أي تعديلات مبرَّرة بالأدلة. | CR-02 AI-03 |
+| D19 | التحقق من الاستضافة والسعة، والتوافر المجاني، والنسخ الاحتياطية المشفَّرة خارج الموقع (`offsite backups`)، وحصص البريد الإلكتروني، وتوافر النطاق (`domain`) والتكاليف قبل النشر. ويُمنع الترقية التلقائية المدفوعة. | DEP-01 DEP-02 DEP-03 |
+| D20 | بعد إتمام عمل الخلفية للذكاء الاصطناعي، يجب التحقق من ملفات `PDF` حقيقية، ومخطط التوليد و`JSON`، والجودة الواقعية والتعليمية، وتوافق العارض (`renderer`) مقابل معايير القبول القائمة. ويُعلَّق التفعيل على توفر الأدلة. | AI-07 FE-06 DEP-04 |
+| D21 | التحقق من أنواع MySQL الفعلية، وقيود `FK`/`CHECK`/`unique`، والفهارس (`Indexes`)، وحقول `UTC DATETIME`، وترتيب الترحيلات (`Migrations`)، والتراجع (`Rollback`)، وسلامة المعاملات والتزامن. | FND-07 VER-01 |
+| D22 | الإبقاء على حالات الذكاء الاصطناعي الخمس. ويحصل التوليد التلقائي على ثلاث محاولات بحد أقصى شاملة المحاولة الأولى لحالات الفشل القابلة لإعادة المحاولة. ويُمنع إعادة المحاولة التلقائية عند رفض السياسة (`policy rejection`). وتُقيَّد إعادة المحاولة اليدوية بمرة واحدة لكل ملف في اليوم، مع منع التحايل بالحذف وإعادة الرفع، وفرض الحصة المشتركة، واستخدام حالات آمنة للطلاب. ويجب حسم آلية احتساب المحاولات دون جداول أو حالات جديدة. | AI-01 AI-04 AI-05 AI-06 |
 
-## Foundation decision — frontend Git history
+## قرار مرحلة التأسيس — سجل Git للواجهة الأمامية
 
-The Owner approved discarding independent frontend ancestry for the Monorepo. FND-01 and FND-02 preserve the current source files and working changes. ENG-01 verifies a single root, ordinary tracked frontend files and a reproducible checkout.
+اعتمد المالك (`Owner`) التخلّي عن السجل التاريخي المستقل للواجهة الأمامية لصالح المستودع الأحادي (`Monorepo`). وتحافظ المهمتان `FND-01` و`FND-02` على الملفات المصدرية الحالية والتغييرات الجارية في مساحة العمل. وتتحقق المهمة `ENG-01` من وجود جذر واحد، وتتبع عادي لملفات الواجهة الأمامية، وإمكانية استنساخ قابل للتكرار (`reproducible checkout`).

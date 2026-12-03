@@ -1,16 +1,16 @@
-# SIM definitions of Ready and Done
+# تعريفا الجاهزية والاكتمال (Ready and Done) في منصة SIM
 
-## Ready
+## الجاهزية (Ready)
 
-- The Owner understands the requirements, implementation approach and applicable data and API contracts.
-- Dependencies are complete and blocking decisions are resolved.
-- Acceptance criteria and verification cases are defined.
+- يفهم المالك (`Owner`) المتطلبات، ومنهجية التنفيذ، وعقود البيانات (Data Contracts) وعقود واجهة البرمجة (API Contracts) المعمول بها.
+- جميع التبعيات (Dependencies) مكتملة، والقرارات المعطِّلة (Blocking Decisions) محلولة.
+- معايير القبول (Acceptance Criteria) وحالات التحقق (Verification Cases) محددة بوضوح.
 
-## Done
+## الاكتمال (Done)
 
-- Implementation, acceptance criteria and applicable security requirements are satisfied.
-- Required tests, automated quality checks and code review are complete and successful.
-- Critical and high findings are resolved. Deferred medium issues have explicit tracking and acceptance.
-- Relevant documentation, backlog evidence and RTM are updated.
-- The Pull Request has merged and verification evidence is available.
-- Non-applicable checks have a recorded reason. Checks awaiting execution stay open.
+- استيفاء التنفيذ، ومعايير القبول، والمتطلبات الأمنية المعمول بها.
+- إتمام الاختبارات المطلوبة، وفحوصات الجودة الآلية، ومراجعة الكود (Code Review) بنجاح.
+- حلّ النتائج الحرجة (Critical) وعالية الخطورة (High). أما المشكلات المتوسطة المؤجَّلة (Deferred Medium Issues) فتخضع لتتبّع واعتماد صريحين.
+- تحديث التوثيق ذي الصلة، وأدلة قائمة المهام (`Backlog`)، ومصفوفة تتبع المتطلبات (`RTM`).
+- دمج طلب الدمج (`Pull Request`) وتوفّر أدلة التحقق.
+- تسجيل مبرر واضح للفحوصات غير المنطبقة، وإبقاء الفحوصات التي تنتظر التنفيذ مفتوحةً.

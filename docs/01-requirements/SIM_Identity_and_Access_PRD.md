@@ -1,739 +1,739 @@
-# SIM Platform – Identity & Access PRD
+# منصة SIM – وثيقة متطلبات المنتج لوحدة الهوية والصلاحيات (`Identity & Access`)
 
-PRD ID: 84271
-Module: Identity & Access
-Status: Requirements Analysis Completed & Updated
-Version: Final Updated Draft
+معرّف وثيقة المتطلبات (`PRD ID`): 84271
+الوحدة (`Module`): الهوية والصلاحيات (`Identity & Access`)
+الحالة (`Status`): اكتمل تحليل المتطلبات وتم تحديثه
+الإصدار (`Version`): المسودة النهائية المحدّثة
 
 ⸻
 
-## 1. Overview
+## 1. نظرة عامة
 
-The Identity & Access module manages user accounts, registration, authentication, profile management, account security, roles, permissions, account deletion, administrative account management, and online presence.
+تتولى وحدة الهوية والصلاحيات (`Identity & Access`) إدارة حسابات المستخدمين، والتسجيل، والمصادقة (`Authentication`)، وإدارة الملف الشخصي، وأمان الحسابات، والأدوار (`Roles`)، والصلاحيات (`Permissions`)، وحذف الحسابات، والإدارة الإدارية للحسابات، وحالة الاتصال بالإنترنت (`Online Presence`).
 
-The platform supports three roles:
+تدعم المنصة ثلاثة أدوار:
 
-* Student
-* Admin
-* Owner
+* الطالب (`Student`)
+* المسؤول (`Admin`)
+* المالك (`Owner`)
 
-Identity & Access owns its identity-related data. Other modules own their respective data and are responsible for cleaning up that data when an account is deleted.
+تمتلك وحدة الهوية والصلاحيات (`Identity & Access`) البيانات المتعلقة بالهوية. بينما تمتلك الوحدات الأخرى بياناتها الخاصة وتتحمل مسؤولية تنظيف تلك البيانات عند حذف أي حساب.
 
-## 2. User Roles
+## 2. أدوار المستخدمين
 
-### 2.1 Student
+### 2.1 الطالب (`Student`)
 
-Students can:
+يمكن للطلاب:
 
-* Register their own accounts.
-* Log in and log out.
-* Manage permitted profile information.
-* Change their passwords.
-* Recover forgotten passwords.
-* Delete their accounts, subject to account-status restrictions.
-* Use platform features according to their permissions.
+* تسجيل حساباتهم بأنفسهم.
+* تسجيل الدخول وتسجيل الخروج.
+* إدارة معلومات الملف الشخصي المسموح بها.
+* تغيير كلمات المرور الخاصة بهم.
+* استعادة كلمات المرور المنسية.
+* حذف حساباتهم، وفقًا لقيود حالة الحساب.
+* استخدام ميزات المنصة وفقًا لصلاحياتهم.
 
-### 2.2 Admin
+### 2.2 المسؤول (`Admin`)
 
-Admins can:
+يمكن للمسؤولين (`Admins`):
 
-* Create student accounts.
-* View, search, and filter students.
-* Edit all student information except passwords, subject to account-status restrictions.
-* Delete student accounts, subject to the ban deletion restriction.
-* Ban and unban students.
-* View student online status.
-* Manage Academic Levels and Groups.
-* Perform administrative operations across the platform according to their permissions.
+* إنشاء حسابات للطلاب.
+* عرض الطلاب والبحث عنهم وتصفيتهم (`Filter`).
+* تعديل جميع معلومات الطالب باستثناء كلمات المرور، وفقًا لقيود حالة الحساب.
+* حذف حسابات الطلاب، وفقًا لقيد حذف الحسابات المحظورة.
+* حظر وفك الحظر عن الطلاب.
+* عرض حالة اتصال الطالب (`Online Status`).
+* إدارة المستويات الدراسية (`Academic Levels`) والمجموعات (`Groups`).
+* تنفيذ العمليات الإدارية عبر المنصة وفقًا لصلاحياتهم.
 
-Admins cannot:
+لا يجوز للمسؤولين (`Admins`):
 
-* Promote users to Admin.
-* Demote Admin users.
-* Create or modify Owner accounts.
-* Change student passwords.
-* Create another Owner.
+* ترقية المستخدمين إلى دور المسؤول (`Admin`).
+* تخفيض رتبة المستخدمين المسؤولين (`Admin`).
+* إنشاء أو تعديل حسابات المالك (`Owner`).
+* تغيير كلمات مرور الطلاب.
+* إنشاء مالك (`Owner`) آخر.
 
-### 2.3 Owner
+### 2.3 المالك (`Owner`)
 
-The Owner has all Admin permissions, plus:
+يمتلك المالك (`Owner`) جميع صلاحيات المسؤول (`Admin`)، بالإضافة إلى:
 
-* Promote Students to Admin.
-* Demote Admins to Students.
-* Manage Admin roles.
+* ترقية الطلاب إلى مسؤولين (`Admin`).
+* تخفيض رتبة المسؤولين (`Admin`) إلى طلاب (`Student`).
+* إدارة أدوار المسؤولين (`Admin`).
 
-There is only one Owner account.
+يوجد حساب واحد فقط للمالك (`Owner`).
 
-No Admin or Student can create another Owner or promote themselves to Owner.
+لا يجوز لأي مسؤول (`Admin`) أو طالب (`Student`) إنشاء مالك (`Owner`) آخر أو ترقية نفسه إلى مالك (`Owner`).
 
-Owner initialization takes place during the initial system setup.
+تتم تهيئة حساب المالك (`Owner`) أثناء الإعداد الأولي للنظام.
 
-## 3. Student Registration
+## 3. تسجيل الطلاب
 
-### 3.1 Registration Fields
+### 3.1 حقول التسجيل
 
-The registration form requires:
+يتطلب نموذج التسجيل الحقول التالية:
 
-## 1. Name
-## 2. Student ID
-## 3. Personal Email
-## 4. Phone Number
-## 5. Academic Level
-## 6. Group
-## 7. Password
+## 1. الاسم (`Name`)
+## 2. الرقم الجامعي (`Student ID`)
+## 3. البريد الإلكتروني الشخصي (`Personal Email`)
+## 4. رقم الهاتف (`Phone Number`)
+## 5. المستوى الدراسي (`Academic Level`)
+## 6. المجموعة (`Group`)
+## 7. كلمة المرور (`Password`)
 
-### 3.2 Registration Rules
+### 3.2 قواعد التسجيل
 
-* Students can register independently at any time.
-* New self-registered accounts receive the Student role automatically.
-* Student ID must be unique across all existing accounts.
-* Email must be unique across all existing accounts.
-* Phone Number must be globally unique across all existing accounts.
-* Identifiers belonging to existing banned accounts cannot be assigned to another account.
-* Phone Number accepts Egyptian local mobile numbers consisting of exactly 11 digits.
-* Phone Number validation must check the expected format and mobile prefixes.
-* Leading zeros must be preserved.
-* Academic Level and Group must be selected from options configured by Admin or Owner.
-* The platform does not connect to the university’s database.
-* The platform does not automatically verify Student IDs.
+* يمكن للطلاب التسجيل بشكل مستقل في أي وقت.
+* تحصل الحسابات الجديدة المسجّلة ذاتيًا على دور الطالب (`Student`) تلقائيًا.
+* يجب (إلزامي) أن يكون الرقم الجامعي (`Student ID`) فريدًا (`UNIQUE`) عبر جميع الحسابات القائمة.
+* يجب (إلزامي) أن يكون البريد الإلكتروني فريدًا (`UNIQUE`) عبر جميع الحسابات القائمة.
+* يجب (إلزامي) أن يكون رقم الهاتف فريدًا عالميًا عبر جميع الحسابات القائمة.
+* يُمنع إسناد المعرّفات التابعة لحسابات محظورة قائمة إلى حساب آخر.
+* يقبل رقم الهاتف أرقام الهواتف المحمولة المصرية المحلية المكوّنة من 11 رقمًا بالضبط.
+* يجب (إلزامي) أن يتحقق التحقق من صحة رقم الهاتف (`Validation`) من التنسيق المتوقع وبادئات شبكات المحمول.
+* يجب (إلزامي) الحفاظ على الأصفار البادئة (`Leading Zeros`).
+* يجب (إلزامي) اختيار المستوى الدراسي (`Academic Level`) والمجموعة (`Group`) من الخيارات التي تم إعدادها بواسطة المسؤول (`Admin`) أو المالك (`Owner`).
+* لا تتصل المنصة بقاعدة بيانات الجامعة.
+* لا تتحقق المنصة تلقائيًا من صحة الأرقام الجامعية (`Student IDs`).
 
-### 3.3 Self-Registration Activation
+### 3.3 تفعيل التسجيل الذاتي
 
-* A newly registered account requires email verification.
-* The system sends an OTP to the submitted email.
-* The account becomes Active immediately after successful verification.
-* Student ID verification is not a separate account state.
+* يتطلب الحساب المسجّل حديثًا التحقق من البريد الإلكتروني.
+* يرسل النظام رمز تحقق لمرة واحدة (`OTP`) إلى البريد الإلكتروني المُدخَل.
+* يصبح الحساب نشطًا (`Active`) فور نجاح التحقق.
+* لا يُعد التحقق من الرقم الجامعي (`Student ID`) حالة حساب منفصلة.
 
-## 4. Administrative Account Creation
+## 4. إنشاء الحسابات الإداري
 
-Admin and Owner can create student accounts manually.
+يمكن للمسؤول (`Admin`) والمالك (`Owner`) إنشاء حسابات للطلاب يدويًا.
 
-Rules:
+القواعد:
 
-* Every manually created account receives the Student role by default.
-* Admin or Owner can specify the student’s account information and password.
-* Manually created accounts become Active immediately.
-* Email OTP verification is not required during administrative creation.
-* The student can subsequently change their password through the Change Password page.
-* Student ID, Email, and Phone Number must satisfy the same uniqueness constraints applied to self-registration.
-* Identifiers belonging to existing banned accounts cannot be assigned to another account.
+* يحصل كل حساب يتم إنشاؤه يدويًا على دور الطالب (`Student`) افتراضيًا.
+* يمكن للمسؤول (`Admin`) أو المالك (`Owner`) تحديد معلومات حساب الطالب وكلمة المرور.
+* تصبح الحسابات المنشأة يدويًا نشطة (`Active`) فورًا.
+* لا يُطلب التحقق عبر البريد الإلكتروني باستخدام `OTP` أثناء الإنشاء الإداري.
+* يمكن للطالب لاحقًا تغيير كلمة المرور الخاصة به من خلال صفحة تغيير كلمة المرور (`Change Password`).
+* يجب (إلزامي) أن تستوفي قيم الرقم الجامعي (`Student ID`) والبريد الإلكتروني ورقم الهاتف نفس قيود التفرد (`Uniqueness Constraints`) المطبّقة على التسجيل الذاتي.
+* يُمنع إسناد المعرّفات التابعة لحسابات محظورة قائمة إلى حساب آخر.
 
-## 5. Account Status
+## 5. حالة الحساب (`Account Status`)
 
-The platform maintains two account statuses.
+تحتفظ المنصة بحالتين للحساب.
 
-Active
+نشط (`Active`)
 
-The account can authenticate and access authorized platform services.
+يمكن للحساب إجراء المصادقة (`Authentication`) والوصول إلى خدمات المنصة المصرّح بها.
 
-Banned
+محظور (`Banned`)
 
-The account cannot log in or access protected services.
+لا يمكن للحساب تسجيل الدخول أو الوصول إلى الخدمات المحمية.
 
-Online Presence is separate from Account Status.
+حالة الاتصال بالإنترنت (`Online Presence`) منفصلة عن حالة الحساب (`Account Status`).
 
-## 6. Authentication
+## 6. المصادقة (`Authentication`)
 
-### 6.1 Login
+### 6.1 تسجيل الدخول
 
-Users authenticate using:
+يُصادق المستخدمون على هويتهم باستخدام:
 
-* Student ID
-* Password
+* الرقم الجامعي (`Student ID`)
+* كلمة المرور (`Password`)
 
-The system must verify account status before allowing access.
+يجب (إلزامي) على النظام التحقق من حالة الحساب قبل السماح بالوصول.
 
-Banned accounts cannot authenticate.
+لا يمكن للحسابات المحظورة (`Banned`) إجراء المصادقة (`Authentication`).
 
-### 6.2 Persistent Authentication
+### 6.2 المصادقة المستمرة (`Persistent Authentication`)
 
-* After the first successful login, the system creates an authentication session using Cookies.
-* When the user revisits the platform, the system restores the existing session automatically if it remains valid.
-* The user does not need to log in again while the session remains valid.
-* Idle timeout is 7 days; absolute lifetime is 30 days for every role; no Remember Me.
+* بعد أول تسجيل دخول ناجح، يُنشئ النظام جلسة مصادقة (`Authentication Session`) باستخدام ملفات تعريف الارتباط (`Cookies`).
+* عند عودة المستخدم لزيارة المنصة، يستعيد النظام الجلسة القائمة تلقائيًا إذا كانت لا تزال صالحة.
+* لا يحتاج المستخدم إلى تسجيل الدخول مجددًا ما دامت الجلسة صالحة.
+* مهلة الخمول (`Idle Timeout`) هي 7 أيام، والمدة القصوى المطلقة للجلسة (`Absolute Lifetime`) هي 30 يومًا لكل دور؛ ولا توجد ميزة تذكّرني (`Remember Me`).
 
-### 6.3 Logout
+### 6.3 تسجيل الخروج
 
-When a user logs out:
+عند قيام المستخدم بتسجيل الخروج:
 
-* All active sessions associated with the account must be revoked.
-* The user is logged out from all devices.
-* The user must authenticate again to access the platform.
+* يجب (إلزامي) إلغاء جميع الجلسات النشطة المرتبطة بالحساب.
+* يتم تسجيل خروج المستخدم من جميع الأجهزة.
+* يجب (إلزامي) على المستخدم المصادقة مجددًا للوصول إلى المنصة.
 
-### 6.4 Password Changes and Existing Sessions
+### 6.4 تغييرات كلمة المرور والجلسات القائمة
 
-* Changing or recovering a password revokes all sessions on every device.
-* No email notification is sent after a successful password change.
+* يؤدي تغيير كلمة المرور أو استعادتها إلى إلغاء جميع الجلسات على كل جهاز.
+* لا يتم إرسال أي إشعار عبر البريد الإلكتروني بعد نجاح تغيير كلمة المرور.
 
-### 6.5 Banned Accounts
+### 6.5 الحسابات المحظورة (`Banned Accounts`)
 
-When an account is banned:
+عند حظر حساب ما:
 
-* All active sessions must be revoked immediately.
-* Existing authentication Cookies and sessions must no longer grant access.
-* The user cannot log in until the ban is removed.
+* يجب (إلزامي) إلغاء جميع الجلسات النشطة فورًا.
+* يجب (إلزامي) ألا تعود ملفات تعريف الارتباط (`Cookies`) وجلسات المصادقة القائمة تمنح أي وصول.
+* لا يمكن للمستخدم تسجيل الدخول حتى يتم فك الحظر.
 
-## 7. Email OTP System
+## 7. نظام رمز التحقق عبر البريد الإلكتروني (`Email OTP System`)
 
-The same OTP mechanism is used for:
+تُستخدم آلية `OTP` نفسها لكل مما يلي:
 
-* Initial email verification.
-* Password recovery.
-* Email changes.
-* Phone number changes.
+* التحقق الأولي من البريد الإلكتروني.
+* استعادة كلمة المرور.
+* تغيير البريد الإلكتروني.
+* تغيير رقم الهاتف.
 
-### 7.1 OTP Specifications
+### 7.1 مواصفات `OTP`
 
-* OTP consists of six numeric digits.
-* OTP validity is five minutes.
-* A new OTP can be requested after 60 seconds.
-* A maximum of five incorrect attempts is allowed per OTP.
-* After five incorrect attempts, the OTP becomes invalid.
-* The user must request a new OTP.
-* A maximum of five OTP sends is allowed per account, per purpose, within one hour.
-* Sending a new OTP immediately invalidates the previous OTP for the same operation.
+* يتكون رمز `OTP` من ستة أرقام عددية.
+* تبلغ مدة صلاحية `OTP` خمس دقائق.
+* يمكن طلب رمز `OTP` جديد بعد مرور 60 ثانية.
+* يُسمح بحد أقصى خمس محاولات خاطئة لكل رمز `OTP`.
+* بعد خمس محاولات خاطئة، يصبح رمز `OTP` غير صالح.
+* يجب (إلزامي) على المستخدم طلب رمز `OTP` جديد.
+* يُسمح بحد أقصى خمس عمليات إرسال لرمز `OTP` لكل حساب ولكل غرض خلال ساعة واحدة.
+* يؤدي إرسال رمز `OTP` جديد فورًا إلى إبطال الرمز السابق الخاص بنفس العملية.
 
-### 7.2 OTP Security
+### 7.2 أمان `OTP`
 
-* OTP reuse after successful verification must be prevented.
-* OTP storage must use secure hashing.
-* Rate limiting and abuse prevention mechanisms must be implemented.
-* OTP records must be cleaned up according to the approved retention policy of 24 hours.
+* يجب (إلزامي) منع إعادة استخدام رمز `OTP` بعد نجاح التحقق.
+* يجب (إلزامي) أن يستخدم تخزين `OTP` التجزئة الآمنة (`Secure Hashing`).
+* يجب (إلزامي) تنفيذ آليات تقييد المعدل (`Rate Limiting`) ومنع إساءة الاستخدام.
+* يجب (إلزامي) تنظيف سجلات `OTP` وفقًا لسياسة الاحتفاظ المعتمدة ومدتها 24 ساعة.
 
-## 8. Password Management
+## 8. إدارة كلمات المرور
 
-### 8.1 Change Password
+### 8.1 تغيير كلمة المرور
 
-A dedicated Change Password page is required.
+يلزم توفير صفحة مخصصة لتغيير كلمة المرور (`Change Password`).
 
-Fields:
+الحقول:
 
-* Email OTP verification using the registered email
-* New Password
-* Confirm New Password
+* التحقق عبر البريد الإلكتروني باستخدام `OTP` على البريد الإلكتروني المسجّل
+* كلمة المرور الجديدة (`New Password`)
+* تأكيد كلمة المرور الجديدة (`Confirm New Password`)
 
-Use the same password_recovery OTP flow for authenticated password changes and forgotten passwords. The current password is not required for password changes. Account deletion still requires the current password.
+يجب استخدام مسار `OTP` نفسه الخاص بـ `password_recovery` لكل من تغيير كلمة المرور للمستخدم المصادَق عليه ونسيان كلمة المرور. لا تُطلب كلمة المرور الحالية لتغيير كلمة المرور، بينما لا يزال حذف الحساب يتطلب كلمة المرور الحالية.
 
-### 8.2 Password Requirements
+### 8.2 متطلبات كلمة المرور
 
-New passwords must satisfy all of the following:
+يجب (إلزامي) أن تستوفي كلمات المرور الجديدة جميع الشروط التالية:
 
-* Minimum 8 characters.
-* At least one uppercase letter.
-* At least one lowercase letter.
-* At least one numeric digit.
-* At least one non-whitespace special character.
-* Maximum 128 characters.
-* No whitespace; common and breached passwords rejected.
+* حد أدنى 8 أحرف.
+* حرف إنجليزي كبير واحد على الأقل (`Uppercase`).
+* حرف إنجليزي صغير واحد على الأقل (`Lowercase`).
+* رقم عددي واحد على الأقل.
+* رمز خاص واحد على الأقل غير فراغي (`Non-whitespace Special Character`).
+* حد أقصى 128 حرفًا.
+* يُمنع وجود أي مسافات بيضاء (`Whitespace`)؛ وتُرفض كلمات المرور الشائعة والمخترقة (`Breached Passwords`).
 
-### 8.3 Forgot Password
+### 8.3 نسيت كلمة المرور (`Forgot Password`)
 
-* The user submits their registered email.
-* The system sends an OTP.
-* The user verifies the OTP.
-* The user can then set a new password.
-* The same OTP specifications and restrictions apply.
-* Banned accounts cannot bypass their ban through password recovery.
+* يُدخل المستخدم بريده الإلكتروني المسجّل.
+* يرسل النظام رمز `OTP`.
+* يتحقق المستخدم من رمز `OTP`.
+* يمكن للمستخدم بعد ذلك تعيين كلمة مرور جديدة.
+* تنطبق نفس مواصفات وقيود `OTP`.
+* لا يمكن للحسابات المحظورة (`Banned`) تجاوز الحظر من خلال استعادة كلمة المرور.
 
-Admins and Owners cannot directly change student passwords.
+لا يجوز للمسؤولين (`Admins`) والمالك (`Owner`) تغيير كلمات مرور الطلاب بشكل مباشر.
 
-## 9. Profile Management
+## 9. إدارة الملف الشخصي
 
-### 9.1 Student Permissions
+### 9.1 صلاحيات الطالب
 
-Students can edit:
+يمكن للطلاب تعديل:
 
-* Name
-* Student ID
-* Email
-* Phone Number
+* الاسم (`Name`)
+* الرقم الجامعي (`Student ID`)
+* البريد الإلكتروني (`Email`)
+* رقم الهاتف (`Phone Number`)
 
-Students cannot edit:
+لا يجوز للطلاب تعديل:
 
-* Academic Level
-* Group
+* المستوى الدراسي (`Academic Level`)
+* المجموعة (`Group`)
 
-Academic Level and Group can only be changed by Admin or Owner.
+لا يمكن تغيير المستوى الدراسي (`Academic Level`) والمجموعة (`Group`) إلا بواسطة المسؤول (`Admin`) أو المالك (`Owner`).
 
-Banned students cannot modify their profile information because they cannot authenticate or access protected services.
+لا يمكن للطلاب المحظورين (`Banned`) تعديل معلومات ملفهم الشخصي لأنهم لا يستطيعون المصادقة أو الوصول إلى الخدمات المحمية.
 
-### 9.2 Email Changes
+### 9.2 تغيير البريد الإلكتروني
 
-* The student requests an email change.
-* The system verifies OTPs sent to the currently registered email and the proposed new email.
-* The old email remains the primary email until verification succeeds.
-* The new email must be unique across all existing accounts.
-* An email belonging to an existing banned account cannot be assigned to another account.
-* The new email becomes primary only after both OTP verifications succeed. Revoke all sessions after the successful change.
+* يطلب الطالب تغيير البريد الإلكتروني.
+* يتحقق النظام من رموز `OTP` المرسلة إلى البريد الإلكتروني المسجّل حاليًا وإلى البريد الإلكتروني الجديد المقترح.
+* يبقى البريد الإلكتروني القديم هو البريد الأساسي حتى ينجح التحقق.
+* يجب (إلزامي) أن يكون البريد الإلكتروني الجديد فريدًا عبر جميع الحسابات القائمة.
+* يُمنع إسناد بريد إلكتروني تابع لحساب محظور قائم إلى حساب آخر.
+* يصبح البريد الإلكتروني الجديد هو البريد الأساسي فقط بعد نجاح التحقق من كلا رمزي `OTP`. ويجب إلغاء جميع الجلسات بعد نجاح التغيير.
 
-### 9.3 Phone Number Changes
+### 9.3 تغيير رقم الهاتف
 
-* The student requests a phone number change.
-* The system sends an OTP to the currently registered email.
-* The new phone number becomes effective only after successful OTP verification.
-* The new phone number must be globally unique across all existing accounts.
-* A phone number belonging to an existing banned account cannot be assigned to another account.
-* The Egyptian mobile number format and prefix validation rules apply.
+* يطلب الطالب تغيير رقم الهاتف.
+* يرسل النظام رمز `OTP` إلى البريد الإلكتروني المسجّل حاليًا.
+* يصبح رقم الهاتف الجديد ساريًا فقط بعد نجاح التحقق من رمز `OTP`.
+* يجب (إلزامي) أن يكون رقم الهاتف الجديد فريدًا عالميًا عبر جميع الحسابات القائمة.
+* يُمنع إسناد رقم هاتف تابع لحساب محظور قائم إلى حساب آخر.
+* تنطبق قواعد التحقق من تنسيق وبادئات أرقام الهواتف المحمولة المصرية.
 
-### 9.4 Administrative Profile Editing
+### 9.4 التعديل الإداري للملف الشخصي
 
-Admin and Owner can directly edit all student profile fields except Password, subject to the following restrictions:
+يمكن للمسؤول (`Admin`) والمالك (`Owner`) تعديل جميع حقول الملف الشخصي للطالب مباشرة باستثناء كلمة المرور، مع الخضوع للقيود التالية:
 
-* Name, Academic Level, and Group can be edited for Active or Banned accounts.
-* Previously approved Student ID and phone edits require an Active account. Administrative email edits are forbidden.
-* Student ID, Email, and Phone Number cannot be modified while the account is Banned.
-* Administrative changes do not require OTP.
-* All uniqueness constraints must be enforced.
+* يمكن تعديل الاسم (`Name`) والمستوى الدراسي (`Academic Level`) والمجموعة (`Group`) للحسابات النشطة (`Active`) أو المحظورة (`Banned`).
+* تتطلب تعديلات الرقم الجامعي (`Student ID`) ورقم الهاتف المعتمدة سابقًا أن يكون الحساب نشطًا (`Active`). وتُمنع التعديلات الإدارية للبريد الإلكتروني.
+* يُمنع تعديل الرقم الجامعي (`Student ID`) أو البريد الإلكتروني أو رقم الهاتف أثناء كون الحساب محظورًا (`Banned`).
+* لا تتطلب التغييرات الإدارية رمز `OTP`.
+* يجب (إلزامي) فرض جميع قيود التفرد (`Uniqueness Constraints`).
 
-## 10. Academic Levels and Groups Management
+## 10. إدارة المستويات الدراسية والمجموعات
 
-* Admin and Owner can create and manage the Academic Level options available during student registration and profile administration.
-* Admin and Owner can create and manage the Group options available during student registration and profile administration.
-* Students select an Academic Level and Group from the configured options.
-* Students cannot create or manage these options themselves.
-* Academic Levels and Groups are independent entities.
-* A Group is not structurally tied to a specific Academic Level.
-* Admin and Owner can edit the name of an Academic Level or Group even when student accounts are associated with it.
-* An Academic Level or Group cannot be deleted while student accounts reference it.
-* The database must prevent deletion of referenced options through the approved Foreign Key deletion rules.
+* يمكن للمسؤول (`Admin`) والمالك (`Owner`) إنشاء وإدارة خيارات المستوى الدراسي (`Academic Level`) المتاحة أثناء تسجيل الطلاب وإدارة الملفات الشخصية.
+* يمكن للمسؤول (`Admin`) والمالك (`Owner`) إنشاء وإدارة خيارات المجموعة (`Group`) المتاحة أثناء تسجيل الطلاب وإدارة الملفات الشخصية.
+* يختار الطلاب المستوى الدراسي (`Academic Level`) والمجموعة (`Group`) من الخيارات المُعدّة مسبقًا.
+* لا يجوز للطلاب إنشاء أو إدارة هذه الخيارات بأنفسهم.
+* تُعد المستويات الدراسية (`Academic Levels`) والمجموعات (`Groups`) كيانين مستقلين.
+* لا ترتبط المجموعة (`Group`) هيكليًا بمستوى دراسي (`Academic Level`) محدد.
+* يمكن للمسؤول (`Admin`) والمالك (`Owner`) تعديل اسم المستوى الدراسي (`Academic Level`) أو المجموعة (`Group`) حتى مع وجود حسابات طلاب مرتبطة به.
+* يُمنع حذف مستوى دراسي (`Academic Level`) أو مجموعة (`Group`) طالما توجد حسابات طلاب تشير إليه.
+* يجب (إلزامي) أن تمنع قاعدة البيانات حذف الخيارات المشار إليها عبر قواعد حذف المفاتيح الأجنبية (`Foreign Keys`) المعتمدة.
 
-## 11. Account Deletion
+## 11. حذف الحساب
 
-### 11.1 Student-Initiated Deletion
+### 11.1 الحذف بمبادرة الطالب
 
-Students can permanently delete their accounts from the Profile page, subject to the following rules:
+يمكن للطلاب حذف حساباتهم نهائيًا من صفحة الملف الشخصي، وفقًا للقواعد التالية:
 
-* The student must be authenticated.
-* The student must provide their current password.
-* Successful password verification is required before deletion.
-* No additional OTP confirmation is required.
-* Deletion is permanent and cannot be reversed.
-* A banned student cannot initiate account deletion because banned accounts cannot authenticate or access protected services.
-* A banned account must be unbanned before it can be deleted.
+* يجب (إلزامي) أن يكون الطالب مصادَقًا عليه (`Authenticated`).
+* يجب (إلزامي) أن يُدخل الطالب كلمة مروره الحالية.
+* يُشترط نجاح التحقق من كلمة المرور قبل الحذف.
+* لا يُطلب تأكيد إضافي عبر `OTP`.
+* يُعد الحذف نهائيًا ولا يمكن التراجع عنه.
+* لا يمكن للطالب المحظور (`Banned`) بدء عملية حذف الحساب لأن الحسابات المحظورة لا تستطيع المصادقة أو الوصول إلى الخدمات المحمية.
+* يجب (إلزامي) فك الحظر عن الحساب المحظور قبل التمكن من حذفه.
 
-### 11.2 Administrative Deletion
+### 11.2 الحذف الإداري
 
-Admin and Owner can permanently delete student accounts, subject to the following rules:
+يمكن للمسؤول (`Admin`) والمالك (`Owner`) حذف حسابات الطلاب نهائيًا، وفقًا للقواعد التالية:
 
-* No additional Student ID confirmation is required.
-* An Admin or Owner cannot delete a currently banned account.
-* The account must first be unbanned through an authorized unban operation.
-* After successful unban, the account can be deleted through the normal administrative deletion process.
+* لا يُطلب تأكيد إضافي بإدخال الرقم الجامعي (`Student ID`).
+* لا يجوز للمسؤول (`Admin`) أو المالك (`Owner`) حذف حساب محظور حاليًا.
+* يجب (إلزامي) فك الحظر عن الحساب أولًا من خلال عملية فك حظر مصرّح بها.
+* بعد نجاح فك الحظر، يمكن حذف الحساب عبر إجراء الحذف الإداري المعتاد.
 
-### 11.3 Deletion Scope
+### 11.3 نطاق الحذف
 
-Deleting an account permanently removes:
+يؤدي حذف الحساب إلى الإزالة النهائية لكل مما يلي:
 
-* Student account information.
-* Schedule selections and related schedule records.
-* Assignment submission status records.
-* Team memberships.
-* Invitations and join requests associated with the student.
-* Personal notifications.
-* Notification read statuses associated with the student.
-* Push notification subscriptions.
-* Content viewing history.
+* معلومات حساب الطالب.
+* اختيارات الجدول الدراسي وسجلات الجدول المرتبطة بها.
+* سجلات حالة تسليم التكليفات.
+* عضويات الفِرق (`Team Memberships`).
+* الدعوات وطلبات الانضمام المرتبطة بالطالب.
+* الإشعارات الشخصية.
+* حالات قراءة الإشعارات المرتبطة بالطالب.
+* اشتراكات إشعارات الدفع (`Push Notifications`).
+* سجل مشاهدة المحتوى التعليمي.
 
-Each module is responsible for deleting the data it owns. Identity & Access coordinates the account-deletion process and the required cleanup across dependent modules.
+تتحمل كل وحدة مسؤولية حذف البيانات التي تمتلكها. وتتولى وحدة الهوية والصلاحيات (`Identity & Access`) تنسيق عملية حذف الحساب والتنظيف المطلوب عبر الوحدات المعتمدة عليها.
 
-A banned account cannot be deleted while it remains banned. Since the account remains in the users table throughout the ban period, its Student ID, Email, and Phone Number remain assigned to that account and cannot be reused by another account.
+يُمنع حذف الحساب المحظور ما دام محظورًا. ونظرًا لأن الحساب يبقى في جدول `users` طوال فترة الحظر، تظل قيم الرقم الجامعي (`Student ID`) والبريد الإلكتروني ورقم الهاتف مسندة إلى ذلك الحساب ولا يمكن إعادة استخدامها من قِبل حساب آخر.
 
-### 11.4 Projects and Teams Cleanup During Account Deletion
+### 11.4 تنظيف وحدة المشاريع والفِرق (`Projects & Teams`) أثناء حذف الحساب
 
-When account deletion removes a student from a team:
+عندما يؤدي حذف حساب إلى إزالة طالب من فريق:
 
-* If the deleted student is the team leader and other members remain, a new team leader must be selected automatically.
-* Existing invitations and join requests must be transferred to the newly selected team leader.
-* If no team members remain, the team must be deleted automatically, together with its related invitations and join requests.
-* Projects & Teams owns and performs these changes to its data.
+* إذا كان الطالب المحذوف هو قائد الفريق وبقي أعضاء آخرون، يجب (إلزامي) اختيار قائد جديد للفريق تلقائيًا.
+* يجب (إلزامي) نقل الدعوات وطلبات الانضمام القائمة إلى قائد الفريق الجديد المختار.
+* إذا لم يبقَ أي أعضاء في الفريق، يجب (إلزامي) حذف الفريق تلقائيًا، إلى جانب الدعوات وطلبات الانضمام المرتبطة به.
+* تمتلك وحدة المشاريع والفِرق (`Projects & Teams`) هذه التغييرات على بياناتها وتتولى تنفيذها.
 
-### 11.5 Re-registration and Identifier Availability
+### 11.5 إعادة التسجيل وإتاحة المعرّفات
 
-After permanent deletion of an account, its following identifiers become available for reuse:
+بعد الحذف النهائي للحساب، تصبح المعرّفات التالية متاحة لإعادة الاستخدام:
 
-* Student ID
-* Email
-* Phone Number
+* الرقم الجامعي (`Student ID`)
+* البريد الإلكتروني (`Email`)
+* رقم الهاتف (`Phone Number`)
 
-A banned account must be unbanned before deletion.
+يجب (إلزامي) فك الحظر عن الحساب المحظور قبل حذفه.
 
-While the account remains banned, its identifiers remain assigned to the existing account and cannot be reused by another account.
+طالما بقي الحساب محظورًا، تظل معرّفاته مسندة إلى الحساب القائم ولا يمكن إعادة استخدامها من قِبل حساب آخر.
 
-After successful unban, the account becomes Active and its identifiers remain assigned to it until they are changed or the account is deleted.
+بعد نجاح فك الحظر، يصبح الحساب نشطًا (`Active`) وتظل معرّفاته مسندة إليه حتى يتم تغييرها أو حذف الحساب.
 
-Following successful account deletion, its identifiers become available for reuse, subject to normal uniqueness constraints.
+عقب نجاح حذف الحساب، تصبح معرّفاته متاحة لإعادة الاستخدام، وفقًا لقيود التفرد (`Uniqueness Constraints`) المعتادة.
 
-### 11.6 Deletion Audit
+### 11.6 تدقيق عمليات الحذف
 
-* Administrative account deletions are recorded in the Administrative Audit Log.
-* Student-initiated account deletions are not recorded in the Administrative Audit Log.
-* Administrative deletion events must preserve the responsible administrator’s historical identity information.
+* تُسجَّل عمليات حذف الحسابات الإدارية في سجل التدقيق الإداري (`Administrative Audit Log`).
+* لا تُسجَّل عمليات حذف الحسابات التي يبادر بها الطالب في سجل التدقيق الإداري (`Administrative Audit Log`).
+* يجب (إلزامي) أن تحافظ أحداث الحذف الإداري على معلومات الهوية التاريخية للمسؤول المنفّذ للعملية.
 
-## 12. Account Ban Management
+## 12. إدارة حظر الحسابات
 
-### 12.1 Permissions
+### 12.1 الصلاحيات
 
-Admin and Owner can ban and unban students.
+يمكن للمسؤول (`Admin`) والمالك (`Owner`) حظر وفك الحظر عن الطلاب.
 
-### 12.2 Ban Rules
+### 12.2 قواعد الحظر
 
-* A ban remains permanent until manually removed.
-* No automatic expiration exists.
-* Banned users cannot log in.
-* All active sessions are revoked immediately.
-* Student ID, Email, and Phone Number remain assigned to the existing banned account.
-* These identifiers cannot be assigned to another account while the banned account exists.
-* Student ID, Email, and Phone Number cannot be modified while the account is Banned.
-* A banned account cannot be permanently deleted before it is unbanned.
-* Admin and Owner must unban the account before performing account deletion.
+* يبقى الحظر دائمًا حتى يتم فكه يدويًا.
+* لا يوجد انتهاء تلقائي لمدة الحظر.
+* لا يمكن للمستخدمين المحظورين (`Banned`) تسجيل الدخول.
+* تُلغى جميع الجلسات النشطة فورًا.
+* تبقى قيم الرقم الجامعي (`Student ID`) والبريد الإلكتروني ورقم الهاتف مسندة إلى الحساب المحظور القائم.
+* يُمنع إسناد هذه المعرّفات إلى حساب آخر ما دام الحساب المحظور قائمًا.
+* يُمنع تعديل الرقم الجامعي (`Student ID`) أو البريد الإلكتروني أو رقم الهاتف أثناء كون الحساب محظورًا (`Banned`).
+* يُمنع الحذف النهائي لحساب محظور قبل فك الحظر عنه.
+* يجب (إلزامي) على المسؤول (`Admin`) والمالك (`Owner`) فك الحظر عن الحساب قبل تنفيذ عملية حذفه.
 
-### 12.3 Unban
+### 12.3 فك الحظر (`Unban`)
 
-* Admin and Owner can unban students.
-* Unban can be performed directly from the Student Management page while the account exists.
-* The account becomes Active again.
-* The user can log in normally.
-* Unban removes the banned status and allows normal account operations.
-* The account’s identifiers remain assigned to it until they are changed or the account is deleted.
-* If the account is subsequently deleted, its identifiers become available for reuse subject to normal uniqueness rules.
+* يمكن للمسؤول (`Admin`) والمالك (`Owner`) فك الحظر عن الطلاب.
+* يمكن تنفيذ فك الحظر مباشرة من صفحة إدارة الطلاب (`Student Management`) ما دام الحساب قائمًا.
+* يعود الحساب إلى الحالة النشطة (`Active`) مجددًا.
+* يمكن للمستخدم تسجيل الدخول بشكل طبيعي.
+* يزيل فك الحظر حالة الحظر ويتيح إجراء عمليات الحساب المعتادة.
+* تظل معرّفات الحساب مسندة إليه حتى يتم تغييرها أو حذف الحساب.
+* إذا تم حذف الحساب لاحقًا، تصبح معرّفاته متاحة لإعادة الاستخدام وفقًا لقواعد التفرد (`Uniqueness`) المعتادة.
 
-### 12.4 Ban Records and History
+### 12.4 سجلات وتاريخ الحظر (`Ban History`)
 
-The system must preserve every Ban and Unban cycle, not only the latest status.
+يجب (إلزامي) على النظام الاحتفاظ بكل دورة حظر وفك حظر (`Ban and Unban Cycle`)، وليس آخر حالة فقط.
 
-Each ban cycle maintains:
+تحفظ كل دورة حظر ما يلي:
 
-* The associated student account reference, when the account still exists.
-* Student Name snapshot at the time of the ban.
-* Student ID snapshot at the time of the ban.
-* Responsible administrator reference, when the administrator account still exists.
-* Administrator Name snapshot at the time of the ban.
-* Administrator Student ID snapshot at the time of the ban.
-* Ban date and time.
-* Unban date and time, if unbanned.
-* Unbanning administrator reference, when the administrator account still exists.
-* Unbanning administrator Name snapshot.
-* Unbanning administrator Student ID snapshot.
+* مرجع حساب الطالب المرتبط، عندما يكون الحساب لا يزال قائمًا.
+* لقطة (`Snapshot`) لاسم الطالب وقت الحظر.
+* لقطة (`Snapshot`) للرقم الجامعي (`Student ID`) للطالب وقت الحظر.
+* مرجع المسؤول المنفّذ للحظر، عندما يكون حساب المسؤول لا يزال قائمًا.
+* لقطة (`Snapshot`) لاسم المسؤول وقت الحظر.
+* لقطة (`Snapshot`) للرقم الجامعي (`Student ID`) للمسؤول وقت الحظر.
+* تاريخ ووقت الحظر.
+* تاريخ ووقت فك الحظر، في حال تم فك الحظر.
+* مرجع المسؤول الذي قام بفك الحظر، عندما يكون حساب المسؤول لا يزال قائمًا.
+* لقطة (`Snapshot`) لاسم المسؤول الذي قام بفك الحظر.
+* لقطة (`Snapshot`) للرقم الجامعي (`Student ID`) للمسؤول الذي قام بفك الحظر.
 
-Historical rules:
+القواعد التاريخية:
 
-* Every Ban/Unban cycle has its own record.
-* Historical records must remain available after later Ban/Unban cycles.
-* Historical records must remain available after deletion of the associated student account.
-* Historical administrator names and Student IDs must remain available even if an administrator later changes their profile or their account is deleted.
-* The database references to deleted accounts may become NULL while historical snapshots remain preserved.
-* Ban History does not store Student Email or Phone Number snapshots.
-* Ban Reason is not part of the approved Ban History design.
+* يكون لكل دورة حظر/فك حظر سجلها المستقل.
+* يجب (إلزامي) أن تبقى السجلات التاريخية متاحة بعد دورات الحظر/فك الحظر اللاحقة.
+* يجب (إلزامي) أن تبقى السجلات التاريخية متاحة بعد حذف حساب الطالب المرتبط.
+* يجب (إلزامي) أن تبقى أسماء المسؤولين التاريخية وأرقامهم الجامعية (`Student IDs`) متاحة حتى لو عدّل المسؤول ملفه الشخصي لاحقًا أو تم حذف حسابه.
+* يجوز أن تصبح مراجع قاعدة البيانات للحسابات المحذوفة `NULL` مع استمرار الحفاظ على اللقطات التاريخية (`Historical Snapshots`).
+* لا يخزّن سجل تاريخ الحظر (`Ban History`) لقطات للبريد الإلكتروني أو رقم هاتف الطالب.
+* لا يُعد سبب الحظر (`Ban Reason`) جزءًا من التصميم المعتمد لسجل تاريخ الحظر (`Ban History`).
 
-### 12.5 Ban History Search
+### 12.5 البحث في تاريخ الحظر
 
-Admin and Owner can search Ban History using:
+يمكن للمسؤول (`Admin`) والمالك (`Owner`) البحث في تاريخ الحظر (`Ban History`) باستخدام:
 
-* Student Name
-* Student ID
+* اسم الطالب (`Student Name`)
+* الرقم الجامعي (`Student ID`)
 
-The search must work against the historical student information stored in the Ban History records, including records whose associated user account no longer exists.
+يجب (إلزامي) أن يعمل البحث على معلومات الطالب التاريخية المخزّنة في سجلات تاريخ الحظر (`Ban History`)، بما في ذلك السجلات التي لم يعد حساب المستخدم المرتبط بها قائمًا.
 
-Ban and Unban operations must also appear in the Administrative Audit Log.
+يجب (إلزامي) أيضًا أن تظهر عمليات الحظر وفك الحظر في سجل التدقيق الإداري (`Administrative Audit Log`).
 
-## 13. Online Status
+## 13. حالة الاتصال (`Online Status`)
 
-Online Status is separate from Account Status.
+حالة الاتصال (`Online Status`) منفصلة عن حالة الحساب (`Account Status`).
 
-It is visible only to Admin and Owner.
+وهي مرئية فقط للمسؤول (`Admin`) والمالك (`Owner`).
 
-Statuses
+الحالات
 
-Online
+متصل (`Online`)
 
-The student is currently connected to the platform.
+الطالب متصل حاليًا بالمنصة.
 
-Offline
+غير متصل (`Offline`)
 
-The student is not currently connected, and fewer than seven days have passed since their last visit.
+الطالب غير متصل حاليًا، ومضى أقل من سبعة أيام على آخر زيارة له.
 
-Away
+غائب (`Away`)
 
-Seven days or more have passed since the student’s last visit.
+مضى سبعة أيام أو أكثر على آخر زيارة للطالب.
 
-Last Seen
+آخر ظهور (`Last Seen`)
 
-Admin and Owner can view:
+يمكن للمسؤول (`Admin`) والمالك (`Owner`) عرض:
 
-* Last online date.
-* Last online time.
+* تاريخ آخر اتصال.
+* وقت آخر اتصال.
 
-The status is determined from connection and activity information rather than manually managed account data.
+تُحدَّد الحالة بناءً على معلومات الاتصال والنشاط بدلًا من بيانات الحساب المُدارة يدويًا.
 
-The technical mechanism for detecting active connections and disconnections is defined during Architecture Design.
+تُحدَّد الآلية التقنية لاكتشاف الاتصالات النشطة وانقطاع الاتصال أثناء مرحلة تصميم البنية (`Architecture Design`).
 
-## 14. Student Management
+## 14. إدارة الطلاب (`Student Management`)
 
-### 14.1 Search
+### 14.1 البحث
 
-Admin and Owner can search students using one search field across:
+يمكن للمسؤول (`Admin`) والمالك (`Owner`) البحث عن الطلاب باستخدام حقل بحث واحد يشمل:
 
-* Name
-* Student ID
-* Phone Number
+* الاسم (`Name`)
+* الرقم الجامعي (`Student ID`)
+* رقم الهاتف (`Phone Number`)
 
-Email is not included in the search fields.
+لا يُدرج البريد الإلكتروني ضمن حقول البحث.
 
-Search uses Contains matching.
+يستخدم البحث مطابقة الاحتواء (`Contains Matching`).
 
-### 14.2 Filters
+### 14.2 التصفية (`Filters`)
 
-The Student Management page supports:
+تدعم صفحة إدارة الطلاب (`Student Management`) التصفية حسب:
 
-* Academic Level
-* Group
-* Account Status
-* Online Status
+* المستوى الدراسي (`Academic Level`)
+* المجموعة (`Group`)
+* حالة الحساب (`Account Status`)
+* حالة الاتصال (`Online Status`)
 
-Search operates together with the selected filters and pagination.
+يعمل البحث بالتكامل مع عوامل التصفية المختارة وترقيم الصفحات (`Pagination`).
 
-### 14.3 Sorting and Pagination
+### 14.3 الترتيب وترقيم الصفحات (`Pagination`)
 
-* Default sorting uses created_at DESC, followed by id DESC.
-* Page size is 20 records.
-* Search, filters, sorting, and pagination state are represented in URL parameters.
+* يستخدم الترتيب الافتراضي `created_at DESC`، يليه `id DESC`.
+* حجم الصفحة هو 20 سجلًا.
+* تُعكس حالة البحث وعوامل التصفية والترتيب وترقيم الصفحات (`Pagination`) في معاملات الرابط (`URL Parameters`).
 
-### 14.4 Student Information
+### 14.4 معلومات الطلاب
 
-Admin and Owner can view student information and manage permitted account operations.
+يمكن للمسؤول (`Admin`) والمالك (`Owner`) عرض معلومات الطلاب وإدارة عمليات الحساب المسموح بها.
 
-Online Status is available only in administrative interfaces and is separate from Account Status.
+تتوفر حالة الاتصال (`Online Status`) في الواجهات الإدارية فقط وهي منفصلة عن حالة الحساب (`Account Status`).
 
-## 15. Administrative Role Management
+## 15. الإدارة الإدارية للأدوار
 
-* Admin and Owner can create student accounts.
-* All newly created accounts receive the Student role.
-* Only Owner can promote a Student to Admin.
-* Only Owner can demote an Admin to Student.
-* Admin cannot change another user’s role.
-* No one can create another Owner.
-* Role changes must be recorded in the Administrative Audit Log.
+* يمكن للمسؤول (`Admin`) والمالك (`Owner`) إنشاء حسابات للطلاب.
+* تحصل جميع الحسابات المنشأة حديثًا على دور الطالب (`Student`).
+* يقتصر حق ترقية الطالب (`Student`) إلى مسؤول (`Admin`) على المالك (`Owner`) فقط.
+* يقتصر حق تخفيض رتبة المسؤول (`Admin`) إلى طالب (`Student`) على المالك (`Owner`) فقط.
+* لا يجوز للمسؤول (`Admin`) تغيير دور أي مستخدم آخر.
+* لا يجوز لأي شخص إنشاء مالك (`Owner`) آخر.
+* يجب (إلزامي) تسجيل تغييرات الأدوار في سجل التدقيق الإداري (`Administrative Audit Log`).
 
-## 16. Administrative Audit Log
+## 16. سجل التدقيق الإداري (`Administrative Audit Log`)
 
-The system records administrative account operations.
+يسجّل النظام العمليات الإدارية على الحسابات.
 
-### 16.1 Recorded Operations
+### 16.1 العمليات المسجّلة
 
-* Student account creation.
-* Student profile updates.
-* Student account deletion.
-* Student ban.
-* Student unban.
-* Role promotion.
-* Role demotion.
+* إنشاء حساب طالب.
+* تحديثات الملف الشخصي للطالب.
+* حذف حساب طالب.
+* حظر طالب.
+* فك الحظر عن طالب.
+* ترقية الدور.
+* تخفيض الدور.
 
-### 16.2 Audit Information
+### 16.2 معلومات التدقيق
 
-Each record should include:
+يُوصى بأن يتضمن كل سجل ما يلي:
 
-* Administrator identity.
-* Administrator’s name as it was at the time of the operation.
-* Administrator’s Student ID as it was at the time of the operation, when applicable.
-* Action type.
-* Affected account or entity.
-* Date and time.
-* Old values and new values when applicable.
+* هوية المسؤول (`Administrator Identity`).
+* اسم المسؤول كما كان وقت تنفيذ العملية.
+* الرقم الجامعي (`Student ID`) للمسؤول كما كان وقت تنفيذ العملية، عند الاقتضاء.
+* نوع الإجراء (`Action Type`).
+* الحساب أو الكيان المتأثر.
+* التاريخ والوقت.
+* القيم القديمة والقيم الجديدة عند الاقتضاء.
 
-The historical name and Student ID of the administrator who performed an action must remain available in the audit record even if that administrator later changes their profile information or their account is deleted.
+يجب (إلزامي) أن يظل الاسم التاريخي والرقم الجامعي (`Student ID`) للمسؤول الذي نفّذ الإجراء متاحَين في سجل التدقيق حتى لو غيّر المسؤول معلومات ملفه الشخصي لاحقًا أو تم حذف حسابه.
 
-Administrative Audit Logs are accessible through the Admin Dashboard.
+يمكن الوصول إلى سجلات التدقيق الإداري من خلال لوحة تحكم الإدارة (`Admin Dashboard`).
 
-They are not displayed within individual student profile pages.
+ولا تُعرض هذه السجلات داخل صفحات الملفات الشخصية الفردية للطلاب.
 
-Student-initiated profile changes and account deletions are not included in the Administrative Audit Log unless explicitly covered by another module’s requirements.
+لا تُدرج تعديلات الملف الشخصي وعمليات حذف الحسابات التي يبادر بها الطالب في سجل التدقيق الإداري ما لم تنص متطلبات وحدة أخرى على ذلك صراحة.
 
-Audit Log retention is 365 days, per the Administrative Audit Log PRD.
+مدة الاحتفاظ بسجل التدقيق (`Audit Log`) هي 365 يومًا، وفقًا لوثيقة متطلبات المنتج الخاصة بسجل التدقيق الإداري (`Administrative Audit Log PRD`).
 
-## 17. Business Rules Summary
+## 17. ملخص قواعد العمل (`Business Rules`)
 
-1. Student ID must be unique across all existing accounts.
-2. Email must be unique across all existing accounts.
-3. Phone Number must be globally unique across all existing accounts.
-4. Every newly created account receives the Student role by default.
-5. Self-registration requires successful email OTP verification.
-6. Administrative account creation activates the account immediately without OTP.
-7. Only Owner can manage Admin roles.
-8. Admin and Owner can edit student profile information except passwords, subject to account-status restrictions.
-9. Only students manage their own passwords.
-10. Account deletion is permanent.
-11. A banned account cannot be deleted until it has been unbanned.
-12. Unban changes the account status to Active and allows normal account operations.
-13. Banned users cannot authenticate or access protected services. Their identifiers remain assigned to their existing accounts until those accounts are deleted.
-14. Manual logout revokes all sessions across all devices.
-15. Ban immediately revokes all sessions.
-16. Account Status and Online Status are independent.
-17. Online Status is visible only to Admin and Owner.
-18. Academic Level and Group are administratively managed options.
-19. Academic Level and Group names can be modified while accounts reference them.
-20. Academic Level and Group cannot be deleted while accounts reference them.
-21. Every Ban and Unban cycle must be preserved in Ban History.
-22. Ban History preserves student and administrator identity snapshots.
-23. Ban History search supports Student Name and Student ID.
-24. Each module deletes the data it owns when responding to an account-deletion request.
-25. Account deletion removes personal notifications, read statuses, and push subscriptions owned by Notifications.
-26. When account deletion removes a team leader, Projects & Teams automatically selects a new leader if members remain and transfers invitations and join requests to that leader.
-27. If account deletion leaves a team with no members, Projects & Teams deletes the team and its related invitations and join requests.
-28. Identity & Access coordinates account deletion across dependent modules within the approved transaction strategy.
-29. Student ID, Email, and Phone Number cannot be modified while an account is Banned.
+1. يجب (إلزامي) أن يكون الرقم الجامعي (`Student ID`) فريدًا عبر جميع الحسابات القائمة.
+2. يجب (إلزامي) أن يكون البريد الإلكتروني فريدًا عبر جميع الحسابات القائمة.
+3. يجب (إلزامي) أن يكون رقم الهاتف فريدًا عالميًا عبر جميع الحسابات القائمة.
+4. يحصل كل حساب منشأ حديثًا على دور الطالب (`Student`) افتراضيًا.
+5. يتطلب التسجيل الذاتي نجاح التحقق من البريد الإلكتروني عبر `OTP`.
+6. يفعّل الإنشاء الإداري للحساب الحساب فورًا دون الحاجة إلى `OTP`.
+7. المالك (`Owner`) فقط يمكنه إدارة أدوار المسؤولين (`Admin`).
+8. يمكن للمسؤول (`Admin`) والمالك (`Owner`) تعديل معلومات الملف الشخصي للطالب باستثناء كلمات المرور، وفقًا لقيود حالة الحساب.
+9. الطلاب فقط هم من يديرون كلمات المرور الخاصة بهم.
+10. حذف الحساب نهائي.
+11. يُمنع حذف حساب محظور قبل فك الحظر عنه.
+12. يغيّر فك الحظر حالة الحساب إلى نشط (`Active`) ويتيح عمليات الحساب المعتادة.
+13. لا يمكن للمستخدمين المحظورين (`Banned`) المصادقة أو الوصول إلى الخدمات المحمية. وتظل معرّفاتهم مسندة إلى حساباتهم القائمة حتى يتم حذف تلك الحسابات.
+14. يؤدي تسجيل الخروج اليدوي إلى إلغاء جميع الجلسات عبر جميع الأجهزة.
+15. يؤدي الحظر فورًا إلى إلغاء جميع الجلسات.
+16. حالة الحساب (`Account Status`) وحالة الاتصال (`Online Status`) مستقلتان عن بعضهما.
+17. حالة الاتصال (`Online Status`) مرئية فقط للمسؤول (`Admin`) والمالك (`Owner`).
+18. المستوى الدراسي (`Academic Level`) والمجموعة (`Group`) خيارات تُدار إداريًا.
+19. يمكن تعديل أسماء المستويات الدراسية (`Academic Levels`) والمجموعات (`Groups`) مع وجود حسابات تشير إليها.
+20. يُمنع حذف المستويات الدراسية (`Academic Levels`) والمجموعات (`Groups`) مع وجود حسابات تشير إليها.
+21. يجب (إلزامي) الاحتفاظ بكل دورة حظر وفك حظر في تاريخ الحظر (`Ban History`).
+22. يحتفظ تاريخ الحظر (`Ban History`) بلقطات (`Snapshots`) لهوية الطالب والمسؤول.
+23. يدعم البحث في تاريخ الحظر (`Ban History`) اسم الطالب (`Student Name`) والرقم الجامعي (`Student ID`).
+24. تحذف كل وحدة البيانات التي تمتلكها عند الاستجابة لطلب حذف حساب.
+25. يزيل حذف الحساب الإشعارات الشخصية وحالات القراءة واشتراكات الدفع (`Push Subscriptions`) المملوكة لوحدة الإشعارات (`Notifications`).
+26. عندما يزيل حذف الحساب قائد فريق، تختار وحدة المشاريع والفِرق (`Projects & Teams`) تلقائيًا قائدًا جديدًا في حال بقاء أعضاء، وتنقل الدعوات وطلبات الانضمام إلى ذلك القائد.
+27. إذا ترك حذف الحساب فريقًا بلا أعضاء، تحذف وحدة المشاريع والفِرق (`Projects & Teams`) الفريق والدعوات وطلبات الانضمام المرتبطة به.
+28. تنسّق وحدة الهوية والصلاحيات (`Identity & Access`) حذف الحساب عبر الوحدات المعتمدة عليها ضمن استراتيجية المعاملات (`Transaction Strategy`) المعتمدة.
+29. يُمنع تعديل الرقم الجامعي (`Student ID`) أو البريد الإلكتروني أو رقم الهاتف أثناء كون الحساب محظورًا (`Banned`).
 
-## 18. Dependencies on Other Modules
+## 18. الاعتماديات على الوحدات الأخرى
 
-Admin Dashboard
+لوحة تحكم الإدارة (`Admin Dashboard`)
 
-Provides administrative access to:
+توفر وصولًا إداريًا إلى:
 
-* Student Management.
-* Administrative Audit Logs.
-* Account and role management.
-* Academic Level and Group management.
-* Ban History.
+* إدارة الطلاب (`Student Management`).
+* سجلات التدقيق الإداري (`Administrative Audit Logs`).
+* إدارة الحسابات والأدوار.
+* إدارة المستويات الدراسية (`Academic Levels`) والمجموعات (`Groups`).
+* تاريخ الحظر (`Ban History`).
 
-The Admin Dashboard is a presentation and query layer. It does not own Identity & Access data.
+تُعد لوحة تحكم الإدارة (`Admin Dashboard`) طبقة عرض واستعلام، ولا تمتلك بيانات وحدة الهوية والصلاحيات (`Identity & Access`).
 
-User Schedule
+جدول المستخدم (`User Schedule`)
 
-Account deletion must remove the student’s schedule selections and related schedule records.
+يجب (إلزامي) أن يزيل حذف الحساب اختيارات الجدول الدراسي للطالب وسجلات الجدول المرتبطة بها.
 
-User Schedule owns and deletes its own data.
+تمتلك وحدة جدول المستخدم (`User Schedule`) بياناتها وتتولى حذفها بنفسها.
 
-Assignments
+التكليفات (`Assignments`)
 
-Account deletion must remove the student’s assignment submission status records.
+يجب (إلزامي) أن يزيل حذف الحساب سجلات حالة تسليم التكليفات الخاصة بالطالب.
 
-Assignments owns and deletes its own data.
+تمتلك وحدة التكليفات (`Assignments`) بياناتها وتتولى حذفها بنفسها.
 
-Projects & Teams
+المشاريع والفِرق (`Projects & Teams`)
 
-Account deletion must remove memberships, invitations, and join requests associated with the student.
+يجب (إلزامي) أن يزيل حذف الحساب العضويات والدعوات وطلبات الانضمام المرتبطة بالطالب.
 
-Projects & Teams owns and deletes its own data. It must also apply the team-leader replacement and empty-team deletion rules defined in Section 11.4.
+تمتلك وحدة المشاريع والفِرق (`Projects & Teams`) بياناتها وتتولى حذفها بنفسها، كما يجب (إلزامي) أن تطبّق قواعد استبدال قائد الفريق وحذف الفريق الفارغ المحددة في القسم 11.4.
 
-Notifications
+الإشعارات (`Notifications`)
 
-Account deletion must remove the student’s personal notifications, notification read statuses, and push notification subscriptions.
+يجب (إلزامي) أن يزيل حذف الحساب الإشعارات الشخصية للطالب وحالات قراءة الإشعارات واشتراكات إشعارات الدفع (`Push Notifications`).
 
-Notifications owns and deletes its own data.
+تمتلك وحدة الإشعارات (`Notifications`) بياناتها وتتولى حذفها بنفسها.
 
-Courses Management
+إدارة المقررات (`Courses Management`)
 
-Student access to course content depends on their approved schedule selections.
+يعتمد وصول الطالب إلى محتوى المقررات الدراسية على اختيارات جدوله الدراسي المؤكدة.
 
-Account deletion must remove the student’s content viewing history through the Courses module.
+يجب (إلزامي) أن يزيل حذف الحساب سجل مشاهدة المحتوى الخاص بالطالب من خلال وحدة المقررات (`Courses`).
 
-Audit Log
+سجل التدقيق (`Audit Log`)
 
-Identity & Access sends the required administrative account-operation information to Audit Log.
+ترسل وحدة الهوية والصلاحيات (`Identity & Access`) معلومات العمليات الإدارية المطلوبة على الحسابات إلى سجل التدقيق (`Audit Log`).
 
-Audit Log preserves the administrator’s name and Student ID as they were at the time of the operation.
+يحتفظ سجل التدقيق (`Audit Log`) باسم المسؤول ورقمه الجامعي (`Student ID`) كما كانا وقت تنفيذ العملية.
 
-## 19. Engineering Decisions
+## 19. القرارات الهندسية
 
-The following decisions have been established during Architecture Design.
+تم اعتماد القرارات التالية أثناء مرحلة تصميم البنية (`Architecture Design`).
 
-### 19.1 Database
+### 19.1 قاعدة البيانات
 
-* MySQL is used as the module’s relational database.
-* The module owns its tables and data.
-* Primary Keys use BIGINT UNSIGNED AUTO_INCREMENT.
-* Table and column names use snake_case.
-* Tables use InnoDB.
-* Character Set is utf8mb4.
-* Collation is utf8mb4_unicode_ci.
-* Date and time values are stored in UTC using DATETIME.
-* Schema changes are managed through Laravel Migrations.
-* Database constraints and Laravel Validation are both used.
+* يُستخدم MySQL كقاعدة بيانات علائقية للوحدة.
+* تمتلك الوحدة جداولها وبياناتها.
+* تستخدم المفاتيح الأساسية (`Primary Keys`) النوع `BIGINT UNSIGNED AUTO_INCREMENT`.
+* تستخدم أسماء الجداول والأعمدة تنسيق `snake_case`.
+* تستخدم الجداول محرك التخزين `InnoDB`.
+* مجموعة المحارف (`Character Set`) هي `utf8mb4`.
+* الترتيب (`Collation`) هو `utf8mb4_unicode_ci`.
+* تُخزَّن قيم التاريخ والوقت بتوقيت `UTC` باستخدام النوع `DATETIME`.
+* تُدار تغييرات المخطط عبر ترحيلات Laravel (`Laravel Migrations`).
+* يُستخدم كل من قيود قاعدة البيانات (`Constraints`) والتحقق في Laravel (`Laravel Validation`) معًا.
 
-### 19.2 Session Management
+### 19.2 إدارة الجلسات (`Session Management`)
 
-* Laravel Redis Session Driver is used.
-* Authentication sessions are not stored in a MySQL sessions table.
-* A Session Management Service exists inside Identity & Access.
-* Modules and application operations that require session revocation use this service.
-* Other modules must not interact directly with Redis to revoke Identity & Access sessions.
+* يُستخدم `Laravel Redis Session Driver` لإدارة الجلسات.
+* لا تُخزَّن جلسات المصادقة في جدول جلسات بقاعدة بيانات MySQL.
+* توجد خدمة إدارة جلسات (`Session Management Service`) داخل وحدة الهوية والصلاحيات (`Identity & Access`).
+* تستخدم الوحدات وعمليات التطبيق التي تتطلب إلغاء الجلسات هذه الخدمة.
+* يُمنع على الوحدات الأخرى التفاعل مباشرة مع Redis لإلغاء جلسات وحدة الهوية والصلاحيات (`Identity & Access`).
 
-### 19.3 Account Deletion Coordination
+### 19.3 تنسيق حذف الحساب
 
-* Account deletion uses one Database Transaction for related database cleanup operations.
-* Identity & Access coordinates cleanup by calling services owned by dependent modules.
-* Each module deletes only the data it owns.
-* The account record is deleted after all required database cleanup operations succeed.
-* Any database cleanup failure causes the transaction to roll back.
-* Physical file deletion from external storage occurs after the database transaction commits.
+* يستخدم حذف الحساب معاملة قاعدة بيانات واحدة (`Database Transaction`) لعمليات التنظيف المرتبطة في قاعدة البيانات.
+* تنسّق وحدة الهوية والصلاحيات (`Identity & Access`) عملية التنظيف عبر استدعاء الخدمات المملوكة للوحدات المعتمدة عليها.
+* تحذف كل وحدة البيانات التي تمتلكها فقط.
+* يُحذف سجل الحساب بعد نجاح جميع عمليات التنظيف المطلوبة في قاعدة البيانات.
+* يؤدي أي فشل في تنظيف قاعدة البيانات إلى التراجع الكامل عن المعاملة (`Rollback`).
+* يحدث الحذف الفعلي للملفات من التخزين الخارجي بعد إتمام (`Commit`) معاملة قاعدة البيانات.
 
-### 19.4 Ban History Data
+### 19.4 بيانات تاريخ الحظر (`Ban History`)
 
-* Ban History uses historical identity snapshots.
-* Foreign Key references to users are nullable where account deletion may remove the referenced account.
-* Deleting a referenced account must not delete its historical Ban records.
-* The historical snapshots remain available independently of the associated account record.
-* Ban Reason is excluded from the approved database design.
-* Banned accounts cannot be deleted before unban.
-* Student ID, Email, and Phone Number remain assigned to the existing account throughout the ban period.
-* No separate reserved-identifier records are required for banned accounts.
+* يستخدم تاريخ الحظر (`Ban History`) لقطات الهوية التاريخية (`Historical Identity Snapshots`).
+* تكون مراجع المفاتيح الأجنبية (`Foreign Keys`) إلى جدول `users` قابلة للقيمة الفارغة (`Nullable`) حيث قد يؤدي حذف الحساب إلى إزالة الحساب المشار إليه.
+* يُمنع أن يؤدي حذف حساب مشار إليه إلى حذف سجلات الحظر التاريخية الخاصة به.
+* تظل اللقطات التاريخية (`Historical Snapshots`) متاحة بشكل مستقل عن سجل الحساب المرتبط.
+* يُستبعد سبب الحظر (`Ban Reason`) من التصميم المعتمد لقاعدة البيانات.
+* يُمنع حذف الحسابات المحظورة قبل فك الحظر.
+* تبقى قيم الرقم الجامعي (`Student ID`) والبريد الإلكتروني ورقم الهاتف مسندة إلى الحساب القائم طوال فترة الحظر.
+* لا توجد حاجة إلى سجلات منفصلة للمعرّفات المحجوزة للحسابات المحظورة.
 
-### 19.5 Database Relationships
+### 19.5 علاقات قاعدة البيانات
 
-* Academic Level and Group references use ON DELETE RESTRICT.
-* OTP records use ON DELETE CASCADE when their associated user is deleted.
-* Ban History user and administrator references use ON DELETE SET NULL.
-* All Foreign Keys use ON UPDATE RESTRICT.
+* تستخدم مراجع المستوى الدراسي (`Academic Level`) والمجموعة (`Group`) القيد `ON DELETE RESTRICT`.
+* تستخدم سجلات `OTP` القيد `ON DELETE CASCADE` عند حذف المستخدم المرتبط بها.
+* تستخدم مراجع المستخدم والمسؤول في تاريخ الحظر (`Ban History`) القيد `ON DELETE SET NULL`.
+* تستخدم جميع المفاتيح الأجنبية (`Foreign Keys`) القيد `ON UPDATE RESTRICT`.
 
-## 20. Acceptance Criteria
+## 20. معايير القبول (`Acceptance Criteria`)
 
-The module is considered ready when:
+تُعد الوحدة جاهزة عندما تتحقق الشروط التالية:
 
-* Students can register and verify their email.
-* Admin and Owner can create active student accounts without OTP.
-* Users can authenticate and maintain persistent sessions.
-* Logout revokes all sessions across devices.
-* Banned accounts cannot authenticate.
-* Password recovery and password changes work according to the defined rules.
-* Profile editing respects role and account-status permissions.
-* Student ID, Email, and Phone Number cannot be modified while an account is Banned.
-* Students can permanently delete their accounts after password verification, provided they are not banned.
-* Admin and Owner can permanently delete student accounts after the account has been unbanned.
-* Account deletion removes associated data through the responsible modules.
-* Account deletion follows the approved transaction and rollback strategy.
-* Student ID, Email, and Phone Number belonging to a banned account cannot be reused by another account while the banned account exists.
-* Unban removes the banned status and allows normal account operations.
-* After unban and successful account deletion, the identifiers become available for reuse, subject to normal uniqueness constraints.
-* Admin and Owner can manage bans and unbans.
-* All Ban and Unban cycles remain available in Ban History.
-* Ban History preserves student and administrator snapshots after account deletion.
-* Admin and Owner can search Ban History by Student Name and Student ID.
-* Admin and Owner can search and filter students using the defined fields and filters.
-* Admin and Owner can view Online Status and Last Seen.
-* Admin and Owner can create and manage Academic Level and Group options.
-* Referenced Academic Levels and Groups cannot be deleted.
-* Academic Level and Group names can be edited without changing their IDs.
-* Only Owner can manage Admin roles.
-* Administrative account operations appear in the Audit Log.
-* Audit Log preserves the responsible administrator’s name and Student ID as they were at the time of the operation.
-* Account deletion removes personal notifications, read statuses, and push subscriptions.
-* Account deletion applies the agreed team-leader replacement, invitation/request transfer, and empty-team deletion rules.
+* يتمكن الطلاب من التسجيل والتحقق من بريدهم الإلكتروني.
+* يتمكن المسؤول (`Admin`) والمالك (`Owner`) من إنشاء حسابات طلاب نشطة دون `OTP`.
+* يتمكن المستخدمون من المصادقة والاحتفاظ بجلسات مستمرة.
+* يؤدي تسجيل الخروج إلى إلغاء جميع الجلسات عبر كافة الأجهزة.
+* لا تتمكن الحسابات المحظورة (`Banned`) من المصادقة.
+* تعمل استعادة كلمة المرور وتغيير كلمة المرور وفق القواعد المحددة.
+* يحترم تعديل الملف الشخصي صلاحيات الدور وقيود حالة الحساب.
+* يُمنع تعديل الرقم الجامعي (`Student ID`) أو البريد الإلكتروني أو رقم الهاتف أثناء كون الحساب محظورًا (`Banned`).
+* يتمكن الطلاب من حذف حساباتهم نهائيًا بعد التحقق من كلمة المرور، بشرط ألا يكونوا محظورين.
+* يتمكن المسؤول (`Admin`) والمالك (`Owner`) من حذف حسابات الطلاب نهائيًا بعد فك الحظر عن الحساب.
+* يزيل حذف الحساب البيانات المرتبطة من خلال الوحدات المسؤولة عنها.
+* يتبع حذف الحساب استراتيجية المعاملات (`Transactions`) والتراجع (`Rollback`) المعتمدة.
+* يُمنع إعادة استخدام الرقم الجامعي (`Student ID`) أو البريد الإلكتروني أو رقم الهاتف التابع لحساب محظور من قِبل حساب آخر ما دام الحساب المحظور قائمًا.
+* يزيل فك الحظر حالة الحظر ويتيح عمليات الحساب المعتادة.
+* بعد فك الحظر ونجاح حذف الحساب، تصبح المعرّفات متاحة لإعادة الاستخدام، وفقًا لقيود التفرد (`Uniqueness`) المعتادة.
+* يتمكن المسؤول (`Admin`) والمالك (`Owner`) من إدارة عمليات الحظر وفك الحظر.
+* تظل جميع دورات الحظر وفك الحظر متاحة في تاريخ الحظر (`Ban History`).
+* يحتفظ تاريخ الحظر (`Ban History`) بلقطات (`Snapshots`) الطالب والمسؤول بعد حذف الحساب.
+* يتمكن المسؤول (`Admin`) والمالك (`Owner`) من البحث في تاريخ الحظر (`Ban History`) بواسطة اسم الطالب والرقم الجامعي (`Student ID`).
+* يتمكن المسؤول (`Admin`) والمالك (`Owner`) من البحث عن الطلاب وتصفيتهم باستخدام الحقول وعوامل التصفية المحددة.
+* يتمكن المسؤول (`Admin`) والمالك (`Owner`) من عرض حالة الاتصال (`Online Status`) وآخر ظهور (`Last Seen`).
+* يتمكن المسؤول (`Admin`) والمالك (`Owner`) من إنشاء وإدارة خيارات المستوى الدراسي (`Academic Level`) والمجموعة (`Group`).
+* يُمنع حذف المستويات الدراسية (`Academic Levels`) والمجموعات (`Groups`) المشار إليها.
+* يمكن تعديل أسماء المستويات الدراسية (`Academic Levels`) والمجموعات (`Groups`) دون تغيير معرّفاتها (`IDs`).
+* المالك (`Owner`) فقط يمكنه إدارة أدوار المسؤولين (`Admin`).
+* تظهر العمليات الإدارية للحسابات في سجل التدقيق (`Audit Log`).
+* يحتفظ سجل التدقيق (`Audit Log`) باسم المسؤول المنفّذ ورقمه الجامعي (`Student ID`) كما كانا وقت تنفيذ العملية.
+* يزيل حذف الحساب الإشعارات الشخصية وحالات القراءة واشتراكات الدفع (`Push Subscriptions`).
+* يطبّق حذف الحساب القواعد المتفق عليها لاستبدال قائد الفريق، ونقل الدعوات والطلبات، وحذف الفريق الفارغ.
 
 ⸻
 
-End of PRD
+نهاية وثيقة متطلبات المنتج (`End of PRD`)
 
-Status: Updated Draft – Incorporates the latest approved Identity & Access decisions.
+الحالة (`Status`): مسودة محدّثة – تضم أحدث القرارات المعتمدة لوحدة الهوية والصلاحيات (`Identity & Access`).
 
-## Approved security amendments (2026-11-28)
+## التعديلات الأمنية المعتمدة (2026-11-28)
 
-- Sign in with `student_id` (1–11 digits, string, leading zeros preserved) and password. Student receives a full session after successful authentication; Admin/Owner must first complete registered-email OTP. Self-registration email verification and manual student creation exemption remain unchanged. Email OTP is two-step verification, not phishing-resistant MFA.
-- Idle timeout 7 days; absolute lifetime 30 days for every role; no remember-me. Only eligible authenticated user activity extends idle expiry; background polling, push and WebSocket heartbeats must not extend it. Both limits enforced server-side. Long privileged sessions increase residual takeover risk.
-- Global logout, password reset/change, ban and role transition increment `users.auth_version` atomically with the authoritative account mutation, then delete indexed Redis sessions and invalidate pending authentication/proofs; retry failed cleanup. Compare session version to current authoritative user on every protected request and sensitive mutation; fail closed on store errors. Unban never resurrects sessions. Account deletion rejects missing identities. No extra query when current user already fetched. Disconnect revoked WebSockets and reauthorize subscriptions; in-flight responses cannot be retroactively withdrawn.
-- Owner must verify registered-email OTP before semester start, semester reset/end, promotion or demotion. Self-account deletion remains current-password verified for Students. Self-email change requires OTP to both old and new addresses before commit; existing role permissions otherwise remain unchanged. No expansion of Admin/Owner profile-edit rights is implied; exact scope must be confirmed against the PRD. Admin and Owner cannot directly edit a student email address. A student verifies the old and new email addresses through OTP. Revoke all sessions after successful commit. Recovery without the old email and unspecified privileged self-profile or administrative fields remain denied pending clarification (D06–D07).
-- Engineering contract: reuse unified OTP routes. Add `login_verification` and `sensitive_operation` purposes; the latter binds proof to exact action and target. Email change uses the existing `email_change` purpose with server-side stage `old` then `new`, shared issuance quota; new address is the validated target, never arbitrary recipient. All proof/challenge states bind actor, purpose, target, auth_version and initiating browser context; 5-minute single-use proof, 5-minute login challenge, atomic consume and fail closed. No extra SQL OTP table. Resend does not restart password verification indefinitely. Require a new password login when pending login expires; recheck role, ban and epoch before issuing full session. No privileged session before OTP success.
-- Password policy: Password: 8–128 Unicode characters, uppercase, lowercase, digit and non-whitespace punctuation/symbol required; reject all whitespace and common/breached passwords; Argon2id salted hash only; no plaintext or reversible password storage.
-- Password recovery uses registered email and existing proof flow, with all-device revocation after success; no automatic login. Email-only recovery and email OTP are not independent phishing-resistant factors; stronger authenticator remains a future recommendation, not approved requirement. No new Owner recovery bypass.
+- يتم تسجيل الدخول باستخدام `student_id` (من 1 إلى 11 رقمًا، كنص مع الحفاظ على الأصفار البادئة) وكلمة المرور. يحصل الطالب (`Student`) على جلسة كاملة بعد نجاح المصادقة؛ بينما يجب (إلزامي) على المسؤول (`Admin`) أو المالك (`Owner`) إكمال التحقق عبر `OTP` المرسل إلى البريد الإلكتروني المسجّل أولًا. يبقى التحقق من البريد الإلكتروني في التسجيل الذاتي وإعفاء إنشاء حسابات الطلاب يدويًا دون تغيير. يُعد `OTP` عبر البريد الإلكتروني تحققًا بخطوتين (`Two-Step Verification`)، وليس مصادقة متعددة العوامل مقاومة للتصيد (`Phishing-Resistant MFA`).
+- مهلة الخمول (`Idle Timeout`) هي 7 أيام، والمدة القصوى المطلقة (`Absolute Lifetime`) هي 30 يومًا لكل دور، دون ميزة تذكّرني (`Remember Me`). يمدّد النشاط المؤهل للمستخدم المصادَق عليه فقط مهلة الخمول؛ ويجب (إلزامي) ألا تمدّدها عمليات الاستطلاع في الخلفية (`Background Polling`) أو إشعارات الدفع (`Push`) أو نبضات الاتصال (`WebSocket Heartbeats`). يُفرض كلا الحدّين من جهة الخادم (`Server-Side`). وتؤدي الجلسات الطويلة للحسابات ذات الامتيازات إلى زيادة المخاطر المتبقية للاستيلاء على الجلسة.
+- يؤدي تسجيل الخروج الشامل، أو إعادة تعيين/تغيير كلمة المرور، أو الحظر، أو تغيير الدور إلى زيادة قيمة `users.auth_version` بشكل ذري (`Atomically`) مع التعديل المعتمد على الحساب، ثم حذف جلسات Redis المفهرسة وإبطال عمليات المصادقة أو الإثباتات المعلقة، مع إعادة محاولة التنظيف عند الفشل. يجب (إلزامي) مقارنة إصدار الجلسة بالقيمة المرجعية الحالية للمستخدم عند كل طلب محمي وكل عملية تعديل حساسة، مع تطبيق مبدأ الإغلاق الآمن عند الفشل (`Fail-Closed`) في حال حدوث أخطاء في مخزن البيانات. لا يُعيد فك الحظر إحياء الجلسات السابقة أبدًا. ويرفض حذف الحساب الهويات غير الموجودة. لا يُنفّذ استعلام إضافي إذا كان المستخدم الحالي قد تم جلبه بالفعل. يجب فصل اتصالات `WebSockets` الملغاة وإعادة التفويض (`Reauthorize`) للاشتراكات؛ علمًا بأن الاستجابات الجارية بالفعل (`In-Flight Responses`) لا يمكن سحبها بأثر رجعي.
+- يجب (إلزامي) على المالك (`Owner`) التحقق عبر `OTP` المرسل إلى بريده الإلكتروني المسجّل قبل بدء الفصل الدراسي (الترم)، أو إعادة تعيين/إنهاء الفصل الدراسي، أو الترقية، أو تخفيض الدور. يبقى حذف الحساب الذاتي للطلاب متحققًا منه بكلمة المرور الحالية. ويتطلب تغيير البريد الإلكتروني الذاتي التحقق عبر `OTP` لكل من العنوان القديم والجديد قبل الاعتماد (`Commit`)؛ وتبقى صلاحيات الأدوار القائمة دون تغيير فيما عدا ذلك. لا يعني هذا أي توسيع لحقوق تعديل الملف الشخصي للمسؤول (`Admin`) أو المالك (`Owner`)؛ ويجب تأكيد النطاق الدقيق مقابل وثيقة متطلبات المنتج (`PRD`). لا يجوز للمسؤول (`Admin`) والمالك (`Owner`) تعديل عنوان البريد الإلكتروني للطالب مباشرة، وإنما يتحقق الطالب من العنوانين القديم والجديد عبر `OTP`، ثم تُلغى جميع الجلسات بعد نجاح الاعتماد (`Commit`). وتبقى الاستعادة دون البريد الإلكتروني القديم وحقول الملف الشخصي الذاتي أو الإداري غير المحددة للحسابات ذات الامتيازات مرفوضة لحين التوضيح (`D06–D07`).
+- العقد الهندسي (`Engineering Contract`): إعادة استخدام مسارات `OTP` الموحّدة. تُضاف الأغراض `login_verification` و`sensitive_operation`؛ حيث يربط الغرض الثاني الإثبات (`Proof`) بالإجراء والهدف المحددين بدقة. يستخدم تغيير البريد الإلكتروني الغرض القائم `email_change` مع مرحلة من جهة الخادم `old` ثم `new`، وحصة إصدار مشتركة؛ ويكون العنوان الجديد هو الهدف المتحقَّق من صحته، وليس أي مستلم عشوائي مطلقًا. تربط جميع حالات الإثبات والتحدي (`Proof/Challenge States`) الفاعل (`Actor`) والغرض (`Purpose`) والهدف (`Target`) و`auth_version` وسياق المتصفح المُبادر؛ وتكون صلاحية الإثبات 5 دقائق للاستخدام مرة واحدة، وتحدي تسجيل الدخول 5 دقائق، مع استهلاك ذري (`Atomic Consume`) ومبدأ الإغلاق الآمن عند الفشل (`Fail-Closed`). لا يُضاف أي جدول SQL إضافي لـ `OTP`. ولا تعيد عملية إعادة الإرسال تشغيل التحقق من كلمة المرور إلى ما لا نهاية. يُطلب تسجيل دخول جديد بكلمة المرور عند انتهاء صلاحية تسجيل الدخول المعلق، مع إعادة فحص الدور والحظر وحقبة الجلسة (`Session Epoch`) قبل إصدار الجلسة الكاملة. لا تُمنح أي جلسة ذات امتيازات قبل نجاح `OTP`.
+- سياسة كلمة المرور: كلمة المرور من 8 إلى 128 حرفًا بترميز Unicode، ويجب (إلزامي) احتواؤها على حرف كبير، وحرف صغير، ورقم، ورمز أو علامة ترقيم غير فراغية؛ وتُرفض جميع المسافات البيضاء وكلمات المرور الشائعة/المخترقة؛ وتُخزَّن باستخدام تجزئة مملّحة عبر `Argon2id` فقط؛ ولا يُسمح بتخزين كلمات المرور كنص صريح أو بشكل قابل للعكس.
+- تستخدم استعادة كلمة المرور البريد الإلكتروني المسجّل ومسار الإثبات القائم، مع إلغاء الجلسات على جميع الأجهزة بعد النجاح، ودون تسجيل دخول تلقائي. لا تُعد الاستعادة عبر البريد الإلكتروني فقط و`OTP` عبر البريد الإلكتروني عاملين مستقلين مقاومين للتصيد؛ ويبقى استخدام أداة مصادقة أقوى توصية مستقبلية وليس متطلبًا معتمدًا. ولا يوجد أي مسار استعادة بديل يتجاوز القواعد للمالك (`Owner`).
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-Admin and Owner cannot directly edit a student email address. A student verifies the old and new email addresses through OTP. Revoke all sessions after successful commit. Recovery without the old email and unspecified privileged self-profile or administrative fields remain denied pending clarification (D06–D07). Owner step-up applies to semester start and end/reset using the existing Identity OTP routes. Recheck action, account and session epoch before mutation. See [open decisions](../00-governance/OPEN_DECISIONS.md) for start binding.
+لا يجوز للمسؤول (`Admin`) والمالك (`Owner`) تعديل عنوان البريد الإلكتروني للطالب مباشرة. يتحقق الطالب من عنواني البريد الإلكتروني القديم والجديد عبر `OTP`. وتُلغى جميع الجلسات بعد نجاح الاعتماد (`Commit`). تبقى الاستعادة دون البريد الإلكتروني القديم وحقول الملف الشخصي الذاتي أو الإداري غير المحددة للحسابات ذات الامتيازات مرفوضة لحين التوضيح (`D06–D07`). ينطبق التحقق المعزّز (`Step-Up Verification`) للمالك (`Owner`) على بدء الفصل الدراسي وإنهائه/إعادة تعيينه باستخدام مسارات `OTP` القائمة في وحدة الهوية. ويجب إعادة التحقق من الإجراء والحساب وحقبة الجلسة (`Session Epoch`) قبل تنفيذ التعديل. راجع [القرارات المفتوحة](../00-governance/OPEN_DECISIONS.md) للاطلاع على ربط عملية البدء (`Start Binding`).

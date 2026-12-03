@@ -1,47 +1,47 @@
-# SIM Platform – Module Boundaries
+# منصة SIM – حدود الوحدات (`Module Boundaries`)
 
-## Architecture Style
-Modular Monolith. A single backend application divided into independent modules communicating through defined service interfaces and domain events, without direct access to each other's internal tables.
+## النمط المعماري (`Architecture Style`)
+التطبيق الأحادي المعياري (`Modular Monolith`). وهو تطبيق واجهة خلفية واحد مقسّم إلى وحدات (`Modules`) مستقلة تتواصل فيما بينها عبر واجهات خدمات محددة (`Service interfaces`) وأحداث نطاق (`Domain Events`)، دون وصول مباشر إلى الجداول الداخلية الخاصة بوحدة أخرى.
 
-## Core Business Modules
-| Module | Responsibilities |
+## الوحدات التجارية الأساسية (`Core Business Modules`)
+| الوحدة (`Module`) | المسؤوليات |
 |---|---|
-| Identity & Access | Registration, authentication, authorization, roles, profiles, academic levels and groups, verification, OTP, passwords, bans, deletion, sessions, online presence |
-| SemesterManagement | Owns semesters and coordinates start, end, reset and write fencing |
-| Courses | Course definitions, lectures, sections, weekly options, one-time changes, educational files, PDF, AI summaries, content analytics |
-| User Schedule | Course and option selections, weekly schedules, credit hours, validation, conflicts, confirmation, status, handling Courses changes |
-| Assignments | Assignments, deadlines, submission tracking and status rules |
-| Exams | Exam management, types, scheduling and conflict validation |
-| Projects & Teams | Projects, teams, memberships, leadership, invitations, join requests and capacity |
-| Notifications | In-app and push notifications, recipients, read status, preferences, subscriptions, retention and deletion |
-| Audit Log | Administrative actions, actor and entity snapshots, old/new values and historical records |
+| `Identity & Access` | التسجيل، المصادقة (`Authentication`)، التفويض (`Authorization`)، الأدوار، الملفات الشخصية، المستويات والمجموعات الأكاديمية، التحقق، `OTP`، كلمات المرور، الحظر (`Bans`)، الحذف، الجلسات (`Sessions`)، والحضور المتصل (`Online Presence`) |
+| `SemesterManagement` | تمتلك جدول `semesters` وتُنسّق البدء، والإنهاء، والتصفير، وتسييج الكتابة (`Write fencing` — منع الكتابة أثناء انتقال حالة الفصل الدراسي أو خارجه) |
+| `Courses` | تعريفات المقررات الدراسية، المحاضرات، السكاشن، الخيارات الأسبوعية، التغييرات لمرة واحدة، الملفات التعليمية، ملفات `PDF`، ملخصات الذكاء الاصطناعي (`AI summaries`)، وتحليلات المحتوى |
+| `User Schedule` | اختيارات المقررات الدراسية والخيارات الزمنية، الجداول الأسبوعية، الساعات المعتمدة، التحقق من الصحة، التعارضات، الاعتماد، الحالة، ومعالجة تغييرات وحدة `Courses` |
+| `Assignments` | التكليفات، المواعيد النهائية، تتبع التسليم، وقواعد الحالات |
+| `Exams` | إدارة الامتحانات، أنواعها، جدولتها، والتحقق من تعارضاتها |
+| `Projects & Teams` | المشروعات، الفرق، العضويات، القيادة، الدعوات، طلبات الانضمام، والسعة القصوى |
+| `Notifications` | الإشعارات داخل التطبيق وإشعارات الدفع (`Push Notifications`)، المستلمون، حالة القراءة، التفضيلات، الاشتراكات، مدة الاحتفاظ، والحذف |
+| `Audit Log` | الإجراءات الإدارية، لقطات الفاعل والكيانات (`Actor and entity snapshots`)، القيم القديمة والجديدة، والسجلات التاريخية |
 
-## Presentation / Query Layer
-Admin Dashboard aggregates information from business modules and owns no business data.
+## طبقة العرض والاستعلام (`Presentation / Query Layer`)
+تجمع لوحة تحكم الإدارة (`Admin Dashboard`) المعلومات من الوحدات التجارية ولا تمتلك أي بيانات أعمال (`Business data`).
 
-## Shared Infrastructure
-- File Storage
-- Email Delivery
-- Queue Management
-- Scheduled Tasks
-- Logging
-- Exception Handling
-- Redis / Caching
-- Real-Time Communication (Laravel Reverb)
+## البنية التحتية المشتركة (`Shared Infrastructure`)
+- تخزين الملفات (`File Storage`)
+- إرسال البريد الإلكتروني (`Email Delivery`)
+- إدارة قوائم الانتظار (`Queue Management`)
+- المهام المجدولة (`Scheduled Tasks`)
+- التسجيل التقني (`Logging`)
+- معالجة الاستثناءات (`Exception Handling`)
+- `Redis` / التخزين المؤقت (`Caching`)
+- الاتصال الفوري (`Real-Time Communication` — `Laravel Reverb`)
 
-## Internal Capabilities
-OTP and Online Presence belong to Identity & Access. Content Analytics, AI Summary Generation and GeminiClient belong to Courses. Cache management uses Laravel Cache API and Redis.
+## القدرات الداخلية (`Internal Capabilities`)
+ينتمي كل من `OTP` و`Online Presence` إلى `Identity & Access`. وتنتمي تحليلات المحتوى (`Content Analytics`) وتوليد ملخصات الذكاء الاصطناعي (`AI Summary Generation`) و`GeminiClient` إلى `Courses`. وتستخدم إدارة التخزين المؤقت `Laravel Cache API` و`Redis`.
 
-## Architectural Rules
-Each module owns its data and business logic. Cross-module access uses services or domain events. Shared infrastructure owns technical capabilities, not business rules. Do not create independent modules without architectural justification.
+## القواعد المعمارية (`Architectural Rules`)
+تمتلك كل وحدة بياناتها ومنطق العمل (`Business Logic`) الخاص بها. ويستخدم الوصول عبر الوحدات الخدمات (`Services`) أو أحداث النطاق (`Domain Events`). وتمتلك البنية التحتية المشتركة القدرات التقنية لا قواعد العمل. يُمنع إنشاء وحدات مستقلة دون مبرر معماري.
 
-## Approved Structure
-9 core business modules, 1 presentation/query layer, 8 shared infrastructure components.
+## الهيكل المعتمد (`Approved Structure`)
+9 وحدات تجارية أساسية، طبقة عرض واستعلام واحدة، و8 مكوّنات للبنية التحتية المشتركة.
 
 
-## Baseline precedence
-See `../00-governance/BASELINE_RULES.md` and `OPEN_DECISIONS.md`. Older conflicting statements are not implementation authority.
+## أسبقية الخط الأساسي (`Baseline precedence`)
+راجع `../00-governance/BASELINE_RULES.md` و`OPEN_DECISIONS.md`. لا تُعد العبارات الأقدم المتعارضة معها مرجعية للتنفيذ.
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-**SemesterManagement** owns `semesters`, active-term reads and lifecycle guarding. It coordinates reset through owning module services. Completed semester IDs, numbers and dates are retained permanently. Audit records the successful administrative lifecycle mutation atomically. Projects audits administrative project CRUD and leader reassignment. AI retry and withdrawal audit through Courses. See the [dependency map](../08-implementation-planning/SIM_Module_Dependency_Map.md) for the phased graph.
+تمتلك **`SemesterManagement`** جدول `semesters`، وقراءات الفصل الدراسي النشط، وحماية دورة حياة الفصل الدراسي (`Lifecycle guarding`). كما تُنسّق عملية التصفير من خلال خدمات الوحدات المالكة. يتم الاحتفاظ بمعرّفات الفصول الدراسية المكتملة وأرقامها وتواريخها بشكل دائم. يُسجّل `Audit Log` تغييرات دورة الحياة الإدارية الناجحة بشكل ذري (`Atomically`). تُدقّق `Projects` عمليات `CRUD` الإدارية للمشروعات وإعادة تعيين القائد في `Audit Log`. كما تُدقّق عمليات إعادة محاولة الذكاء الاصطناعي وسحب الملخصات من خلال `Courses`. راجع [خريطة الاعتماديات](../08-implementation-planning/SIM_Module_Dependency_Map.md) للاطلاع على المخطط المرحلي.

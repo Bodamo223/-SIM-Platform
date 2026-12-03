@@ -1,78 +1,78 @@
-# SIM Platform – Exams Management
+# منصة SIM – إدارة الامتحانات (`Exams Management`)
 
-Status: Requirements Analysis Completed; updated with approved database-design requirements.
+الحالة: اكتمل تحليل المتطلبات؛ ومحدّث بمتطلبات تصميم قاعدة البيانات المعتمدة.
 
-## Overview and Roles
+## نظرة عامة والأدوار
 
-Admin and Owner manage exams. Students access only exams for courses in their confirmed schedules, including direct API authorization. The module displays exam information rather than administering exams or recording grades.
+يدير المسؤول (`Admin`) والمالك (`Owner`) الامتحانات. يطّلع الطلاب (`Student`) فقط على امتحانات المقررات الدراسية المدرجة في جداولهم المؤكدة، بما في ذلك التحقق من التفويض (`Authorization`) عند الوصول المباشر إلى واجهات `API`. تعرض الوحدة معلومات الامتحانات فقط، ولا تتولى عقد الامتحانات أو رصد الدرجات.
 
-## Exam Types and Data
+## أنواع الامتحانات والبيانات
 
-Supported types:
+الأنواع المدعومة:
 
-- Quiz (`quiz`)
-- Midterm Exam (`midterm`)
-- Final Exam (`final`)
-- Practical / Oral Exam (`practical_or_oral`), displayed as عملي / شفوي.
+- امتحان قصير (`quiz`)
+- امتحان منتصف الفصل (`midterm`)
+- امتحان نهائي (`final`)
+- امتحان عملي / شفوي (`practical_or_oral`)، ويُعرض باسم عملي / شفوي.
 
-Unlimited exams of each type per course are allowed.
+يُسمح بعدد غير محدود من الامتحانات لكل نوع في كل مقرر دراسي.
 
-| Field | Requirement |
+| الحقل | المتطلب |
 |---|---|
-| Course | Required |
-| Exam type | Required |
-| Date | Required |
-| Start time | Required |
-| End time | Required; later than start time on the same date |
-| Location | Required, free text |
-| Exam topics | Required, nonempty list of nonempty text items |
+| المقرر الدراسي | إلزامي |
+| نوع الامتحان | إلزامي |
+| التاريخ | إلزامي |
+| وقت البدء | إلزامي |
+| وقت الانتهاء | إلزامي؛ يجب أن يكون لاحقًا لوقت البدء في التاريخ نفسه |
+| المكان | إلزامي، نص حر |
+| موضوعات الامتحان | إلزامي، قائمة غير فارغة من عناصر نصية غير فارغة |
 
-Exam topics replace the previous description field. Topics are stored as a JSON array and displayed as a list in the interface.
+تحل موضوعات الامتحان محل حقل الوصف السابق. تُخزَّن الموضوعات كمصفوفة `JSON` وتُعرض كقائمة في الواجهة.
 
-## Admin Operations
+## عمليات المسؤول (`Admin`)
 
-Create exams with validation and conflict checks. Exams become visible immediately; there is no separate publishing date. Admin and Owner can edit all fields including course, even after expiry. Reject conflicting changes and preserve old data. Permanently delete exams, notify affected students and retain audit records. No restoration.
+إنشاء الامتحانات مع التحقق من صحة البيانات (`Validation`) وفحص التعارضات. تصبح الامتحانات مرئية فورًا؛ ولا يوجد تاريخ نشر منفصل. يمكن للمسؤول (`Admin`) والمالك (`Owner`) تعديل جميع الحقول بما في ذلك المقرر الدراسي، حتى بعد انتهاء وقت الامتحان. يجب رفض التعديلات المتعارضة مع الحفاظ على البيانات القديمة. كما يمكن حذف الامتحانات نهائيًا، وإشعار الطلاب المتأثرين، والاحتفاظ بسجلات التدقيق (`Audit Log`). ولا توجد إمكانية للاستعادة.
 
-## Student Operations
+## عمليات الطالب (`Student`)
 
-Show full exam details, including the topics list, in the Exams page only, not the weekly schedule. Students see exams only for their confirmed courses. Expired exams disappear from student view but remain available to administrators until term reset. Deleted exams disappear from all views.
+عرض تفاصيل الامتحان كاملة، بما في ذلك قائمة الموضوعات، في صفحة الامتحانات فقط وليس في الجدول الأسبوعي. يرى الطلاب الامتحانات الخاصة بمقرراتهم المؤكدة فقط. تختفي الامتحانات المنتهية من عرض الطالب، لكنها تبقى متاحة للمسؤولين حتى إعادة ضبط الفصل الدراسي (الترم). أما الامتحانات المحذوفة فتختفي من جميع الواجهات.
 
-## Filtering and Ordering
+## التصفية والترتيب
 
-Support filtering exams by exam type and chronological ordering. Authorization and expiry rules remain applicable to filtered results. No additional default sort direction or filter behavior has been approved.
+دعم تصفية الامتحانات حسب نوع الامتحان والترتيب الزمني. تبقى قواعد التفويض (`Authorization`) وانتهاء الصلاحية سارية على النتائج المصفّاة. لم يُعتمد أي اتجاه ترتيب افتراضي إضافي أو سلوك تصفية إضافي.
 
-## Conflict Validation
+## التحقق من التعارضات (`Conflict Validation`)
 
-Reject overlapping exams for the same course, or for different courses with at least one shared student in confirmed schedules. Check on creation, time changes and course changes; exclude the exam being edited. Compare overlapping time ranges on the same date; adjacent ranges are permitted. Do not compare against weekly lectures or sections. Reject the entire operation on conflict and display the reason.
+يجب رفض الامتحانات المتداخلة زمنيًا للمقرر الدراسي نفسه، أو لمقررات دراسية مختلفة يشترك فيها طالب واحد على الأقل ضمن الجداول المؤكدة. يجب إجراء الفحص عند الإنشاء، وتغيير الوقت، وتغيير المقرر، مع استبعاد الامتحان الجاري تعديله. تُقارن الفترات الزمنية المتداخلة في التاريخ نفسه؛ وتُسمح الفترات المتجاورة (التي ينتهي أحدها عند بداية الآخر). لا يُقارن الامتحان مع المحاضرات أو السكاشن الأسبوعية. وعند وجود تعارض، تُرفض العملية بالكامل مع عرض السبب.
 
-Conflict validation and persistence must use a database transaction and appropriate locking to prevent concurrent administrative operations from creating conflicting exams. Exact locking details remain pending implementation design.
+يجب أن يعتمد التحقق من التعارضات وحفظ البيانات على معاملة قاعدة بيانات (`Database Transaction`) وآلية قفل (`Locking`) مناسبة لمنع العمليات الإدارية المتزامنة من إنشاء امتحانات متعارضة. وتبقى تفاصيل القفل الدقيقة معلقة لحين تصميم التنفيذ.
 
-## Notifications
+## الإشعارات
 
-Notify affected students on creation, update and deletion/cancellation. Recipients are students with the relevant course in confirmed schedules. The Notifications module handles delivery and storage.
+إشعار الطلاب المتأثرين عند الإنشاء والتحديث والحذف/الإلغاء. المستلمون هم الطلاب الذين يضم جدولهم المؤكد المقرر الدراسي المعني. وتتولى وحدة الإشعارات (`Notifications`) توصيل الإشعارات وتخزينها.
 
-## Audit Log
+## سجل التدقيق (`Audit Log`)
 
-Record create, update and delete operations, actor, affected exam, timestamp, old/new values and deletion snapshots. Preserve history after exam deletion. The Audit Log module owns these records.
+تسجيل عمليات الإنشاء والتحديث والحذف، والمنفّذ، والامتحان المتأثر، والطابع الزمني، والقيم القديمة والجديدة، ولقطات الحذف (`Deletion Snapshots`). يجب الحفاظ على التاريخ بعد حذف الامتحان. وتمتلك وحدة سجل التدقيق (`Audit Log`) هذه السجلات.
 
-## Engineering Considerations and Open Decisions
+## الاعتبارات الهندسية والقرارات المفتوحة
 
-The approved database design uses one `exams` table, a required course foreign key, a fixed exam-type ENUM, date and time fields, location, required JSON topics, and timestamps. Database constraints enforce valid time ranges and nonempty topic arrays. Laravel validates individual topic strings.
+يستخدم تصميم قاعدة البيانات المعتمد جدولًا واحدًا باسم `exams`، ومفتاحًا أجنبيًا (`Foreign Key`) إلزاميًا للمقرر الدراسي، وعمود `ENUM` ثابتًا لنوع الامتحان، وحقولًا للتاريخ والوقت، والمكان، وحقل `JSON` إلزاميًا للموضوعات، وطوابع زمنية (`Timestamps`). وتفرض قيود قاعدة البيانات (`Constraints`) صحة نطاقات الوقت وعدم فراغ مصفوفات الموضوعات، بينما يتحقق `Laravel` من صحة النصوص الفردية لكل موضوع.
 
-Schedule integration for shared students, exact concurrency-safe locking, notification delivery, expiry filtering, UTC timestamp storage and Cairo display, access control and audit retention remain implementation considerations. The timezone convention for separate date/time fields, exam expiry and recipient handling follow D09. No new functional decisions are made on these points.
+تبقى نقاط مثل التكامل مع الجدول الدراسي لتحديد الطلاب المشتركين، وآلية القفل الآمنة للتزامن (`Concurrency-Safe Locking`)، وتوصيل الإشعارات، وتصفية الامتحانات المنتهية، وتخزين الطوابع الزمنية بتوقيت `UTC` مع العرض بتوقيت القاهرة، والتحكم في الوصول، وسياسة الاحتفاظ بسجل التدقيق ضمن اعتبارات التنفيذ. وتتبع اصطلاحات المنطقة الزمنية لحقول التاريخ/الوقت المنفصلة، وانتهاء الامتحان، والتعامل مع المستلمين قرار `D09`. ولم تُتخذ أي قرارات وظيفية جديدة بشأن هذه النقاط.
 
-## Acceptance Criteria
+## معايير القبول (`Acceptance Criteria`)
 
-- Students cannot access exams outside their confirmed courses.
-- Admin and Owner can create, edit and permanently delete exams.
-- All required fields are validated; topics contain at least one nonempty text item.
-- The four approved exam types are supported and filterable.
-- Exams become visible immediately to eligible students.
-- Same-course overlaps and shared-student cross-course overlaps are rejected without changing existing data.
-- Weekly schedule events do not participate in exam conflict validation.
-- Expired exams are hidden from students and retained for administrators until term reset.
-- Administrative changes generate the required notifications and audit records.
+- يُمنع وصول الطلاب إلى امتحانات خارج مقرراتهم المؤكدة.
+- يمكن للمسؤول (`Admin`) والمالك (`Owner`) إنشاء الامتحانات وتعديلها وحذفها نهائيًا.
+- يتم التحقق من جميع الحقول الإلزامية، وتحتوي الموضوعات على عنصر نصي واحد غير فارغ على الأقل.
+- يتم دعم الأنواع الأربعة المعتمدة للامتحانات مع إمكانية التصفية بها.
+- تصبح الامتحانات مرئية فورًا للطلاب المؤهلين.
+- تُرفض التداخلات الزمنية في المقرر نفسه أو بين مقررات مختلفة يشترك فيها طلاب، دون تغيير البيانات القائمة.
+- لا تدخل أحداث الجدول الأسبوعي في التحقق من تعارضات الامتحانات.
+- تُخفى الامتحانات المنتهية عن الطلاب وتُحتفظ بها للمسؤولين حتى إعادة ضبط الفصل الدراسي (الترم).
+- تولّد التغييرات الإدارية الإشعارات وسجلات التدقيق المطلوبة.
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-An exam expires exactly at its end time. Hide expired exams from student listings and detail responses while retaining admin access until reset. On a course change, notify previous-only students of the change using a projection that excludes unauthorized details, notify the new course and send a single appropriate notification to students in both audiences. Recheck authorization at delivery (D09).
+ينتهي الامتحان بالضبط عند وقت انتهائه. يجب إخفاء الامتحانات المنتهية من قوائم الطلاب واستجابات التفاصيل، مع الإبقاء على وصول المسؤولين إليها حتى إعادة الضبط. وعند تغيير المقرر الدراسي، يجب إشعار طلاب المقرر السابق فقط بالتغيير باستخدام تمثيل مصفّى (`Projection`) يستبعد التفاصيل غير المصرّح بها، وإشعار طلاب المقرر الجديد، وإرسال إشعار واحد مناسب للطلاب المنتمين إلى الفئتين معًا. كما يجب إعادة التحقق من التفويض (`Authorization`) عند التوصيل (`D09`).

@@ -1,65 +1,65 @@
-# SIM Platform — Projects & Teams API Design
+# منصة SIM — تصميم واجهة برمجة التطبيقات للمشاريع والفرق (Projects & Teams API Design)
 
-Status: proposed contracts under Owner delegation; implementation and integration verification pending.
+الحالة: عقود (Contracts) مقترحة بموجب تفويض المالك (`Owner`)؛ بانتظار التنفيذ والتحقق من التكامل.
 
-## 1. Sources and scope
+## 1. المصادر والنطاق
 
-SIM_Projects_and_Teams_PRD.md; SIM_Projects_and_Teams_Database_Design.md; SIM_Audit_Log_PRD.md; SIM_Database_Review.md. No project titles, deadlines, marks or uploads.
+SIM_Projects_and_Teams_PRD.md؛ SIM_Projects_and_Teams_Database_Design.md؛ SIM_Audit_Log_PRD.md؛ SIM_Database_Review.md. لا يشمل هذا النطاق عناوين المشاريع، أو المواعيد النهائية، أو الدرجات، أو رفع الملفات.
 
-## 2. Common contract
+## 2. العقد المشترك (Common Contract)
 
-All paths are relative to `/api/v1`. Every route requires an authenticated active account. S = Student; M = Admin or Owner. Student identity is derived from the session. Apply Sanctum stateful authentication, CSRF protection for mutations, policies, Form Requests and API Resources. Authorize every target and nested relationship; never trust a client-supplied actor. GET has no body; query parameters are identified explicitly. IDs are positive integers; page is a positive integer; proposed page size 20 unless an approved module rule overrides it. Unknown mutable fields are rejected. JSON keys are snake_case. Success resources use `{ "data": ... }`; paginated collections also have `links` and `meta`; 204 has no body. Common failures for every route: 400 malformed request, 401 unauthenticated, 403 forbidden/banned, 404 missing or concealed target, 422 invalid input, 429 throttled, 500 unexpected error; 409 for state conflicts. Error body `{ "message": "...", "code": "STABLE_CODE" }`, with `errors` for validation. UTC timestamps use ISO 8601; academic local dates/times use Africa/Cairo. Read operations have no side effects except explicit read-status mutations. Use module services, transactions, constraints, and after-commit external delivery. Route names, proposed page sizes, resource projections and error codes are engineering choices, not new functional requirements. Approved all-team listing amendment is reflected in the companion PRD; no project schema changes.
+جميع المسارات نسبية إلى `/api/v1`. يتطلب كل مسار حساباً مصادَقاً عليه ونشطاً. يشير الرمز `S` إلى الطالب (`Student`)؛ ويشير الرمز `M` إلى المسؤول (`Admin`) أو المالك (`Owner`). تُشتق هوية الطالب من الجلسة (Session). يجب تطبيق مصادقة Sanctum المعتمدة على الحالة (Stateful Authentication)، وحماية CSRF لعمليات التعديل (Mutations)، والسياسات (`Policies`)، وطلبات التحقق (`Form Requests`)، وموارد الواجهة (`API Resources`). يجب التحقق من الصلاحية (Authorization) لكل هدف ولكل علاقة متداخلة؛ ولا يجوز أبداً الوثوق بهوية الفاعل المُرسَلة من جهة العميل (Client). لا تحتوي طلبات `GET` على جسم طلب (Body)؛ وتُحدَّد معاملات الاستعلام (Query Parameters) صراحةً. المعرّفات (`IDs`) أعداد صحيحة موجبة؛ والمعامل `page` عدد صحيح موجب؛ وحجم الصفحة المقترح هو 20 ما لم تلغِه قاعدة معتمدة للوحدة. تُرفَض أي حقول قابلة للتعديل غير معروفة. مفاتيح JSON بصيغة `snake_case`. تستخدم موارد النجاح الصيغة `{ "data": ... }`؛ كما تتضمن المجموعات المُرقَّمة (Paginated Collections) الحقلين `links` و`meta`؛ ولا تحتوي الاستجابة `204` على جسم استجابة. الأخطاء المشتركة لجميع المسارات: `400` طلب غير سليم الصياغة، `401` غير مصادَق عليه، `403` ممنوع الصلاحية أو حساب محظور، `404` هدف مفقود أو مخفي، `422` مدخلات غير صالحة، `429` تجاوز حد الطلبات (Rate Limiting)، `500` خطأ غير متوقع؛ و`409` لتعارضات الحالة. جسم الخطأ هو `{ "message": "...", "code": "STABLE_CODE" }`، مع حقل `errors` لأخطاء التحقق من المدخلات. تستخدم الطوابع الزمنية بتوقيت UTC صيغة ISO 8601؛ وتستخدم التواريخ والأوقات الأكاديمية المحلية المنطقة الزمنية `Africa/Cairo`. لا تُحدِث عمليات القراءة أي آثار جانبية باستثناء تعديلات حالة القراءة الصريحة. يجب استخدام خدمات الوحدات (Module Services)، والمعاملات البرمجية لقاعدة البيانات (`Database Transactions`)، والقيود (`Constraints`)، والإرسال الخارجي بعد الاعتماد (`After-Commit External Delivery`). تُعد أسماء المسارات، وأحجام الصفحات المقترحة، وإسقاطات الموارد (Resource Projections)، وأكواد الأخطاء خيارات هندسية وليست متطلبات وظيفية جديدة. ينعكس التعديل المعتمد لعرض جميع الفرق في مستند المتطلبات المرافق (PRD)؛ ولا توجد تغييرات على مخطط قاعدة البيانات (Schema) للمشاريع.
 
-## 3. Response resources
+## 3. موارد الاستجابة (Response Resources)
 
-Project: id, course_id, created_at, updated_at. Person: user_id, name, student_id only where authorized (administrative monitoring; student visibility limited to necessary name/ID for team interaction). Team: id, project_id, leader (Person), name derived from leader, max_members, member_count, available_slots, created_at, updated_at. TeamDetail: Team plus members (Person[] with joined_at). Invitation: id, team_id, invited_user (Person), created_at. JoinRequest: id, team_id, requesting_user (Person), created_at. ProjectState: Project plus course (id, name, course_code, credit_hours, course_type) and my_team (Team or null). Management project lists include the same course projection, without my_team. No stored derived names/counts.
+`Project`: الحقول `id`، `course_id`، `created_at`، `updated_at`. `Person`: الحقول `user_id`، `name`، و`student_id` فقط حيثما يكون ذلك مصرَّحاً به (للمراقبة الإدارية؛ بينما تقتصر رؤية الطالب على الاسم/المعرّف اللازم للتفاعل داخل الفريق). `Team`: الحقول `id`، `project_id`، `leader` (`Person`)، `name` المشتق من اسم القائد، `max_members`، `member_count`، `available_slots`، `created_at`، `updated_at`. `TeamDetail`: حقول `Team` بالإضافة إلى `members` (`Person[]` مع حقل `joined_at`). `Invitation`: الحقول `id`، `team_id`، `invited_user` (`Person`)، `created_at`. `JoinRequest`: الحقول `id`، `team_id`، `requesting_user` (`Person`)، `created_at`. `ProjectState`: حقول `Project` بالإضافة إلى `course` (`id`, `name`, `course_code`, `credit_hours`, `course_type`) و`my_team` (`Team` أو `null`). تتضمن قوائم المشاريع الإدارية نفس إسقاط `course` دون الحقل `my_team`. لا تُخزَّن الأسماء أو الأعداد المشتقة في قاعدة البيانات.
 
-## 4. Endpoint contracts (25 routes)
+## 4. عقود نقاط النهاية (25 مساراً)
 
-| Method and path | Access | Request / validation | Success response | Specific errors (in addition to common errors) |
+| الطريقة والمسار (Method and path) | الصلاحية | الطلب / التحقق (Request / validation) | استجابة النجاح | أخطاء محددة (بالإضافة إلى الأخطاء المشتركة) |
 |---|---|---|---|---|
-| GET `/projects` | S | none | 200 ProjectState[] | common |
-| GET `/projects/{project}/teams` | S | query page?; list all teams including full teams; optional availability filter is not required | 200 paginated Team[] | 403 unselected course |
-| GET `/projects/{project}/teams/{team}` | S | team belongs to project; eligible course; member or team with vacancy | 200 TeamDetail (limited member projection) | 403 forbidden |
-| POST `/projects/{project}/teams` | S | max_members integer 1–65535 | 201 TeamDetail | 409 ALREADY_IN_TEAM |
-| POST `/projects/{project}/teams/{team}/leave` | S | none; current member | 204 | 409 NOT_TEAM_MEMBER |
-| DELETE `/projects/{project}/teams/{team}` | S current leader | none | 204 | 403 not leader |
-| DELETE `/projects/{project}/teams/{team}/members/{user}` | S current leader | target current member other than leader | 204 | 409 NOT_TEAM_MEMBER; 403 self removal |
-| GET `/projects/{project}/eligible-students` | S current leader | query page?; eligible course students not in a team | 200 paginated Person[] (limited projection) | 403 not leader |
-| POST `/projects/{project}/teams/{team}/invitations` | S current leader | user_id eligible target, not self | 201 Invitation | 409 DUPLICATE_INVITATION or TEAM_FULL or ALREADY_IN_TEAM |
-| GET `/projects/{project}/invitations` | S | none; own pending invitations | 200 Invitation[] | common |
-| POST `/projects/{project}/invitations/{invitation}/accept` | S invited user | none | 200 TeamDetail | 409 TEAM_FULL or ALREADY_IN_TEAM |
-| POST `/projects/{project}/invitations/{invitation}/reject` | S invited user | none | 204 | 409 already resolved |
-| POST `/projects/{project}/teams/{team}/join-requests` | S | none; eligible requester | 201 JoinRequest | 409 TEAM_FULL or ALREADY_IN_TEAM or DUPLICATE_REQUEST |
-| GET `/projects/{project}/teams/{team}/join-requests` | S current leader | none | 200 JoinRequest[] | 403 not leader |
-| POST `/projects/{project}/teams/{team}/join-requests/{request}/accept` | S current leader | none | 200 TeamDetail | 409 TEAM_FULL or ALREADY_IN_TEAM |
-| POST `/projects/{project}/teams/{team}/join-requests/{request}/reject` | S current leader | none | 204 | 403 not leader |
-| GET `/admin/projects` | M | query page? | 200 paginated Project[] | common |
-| POST `/admin/projects` | M | course_id exists and unique per term | 201 Project | 409 PROJECT_ALREADY_EXISTS |
-| PATCH `/admin/projects/{project}` | M | course_id exists and unique; see unresolved reassignment policy | 200 Project | 409 PROJECT_ALREADY_EXISTS or PROJECT_REASSIGNMENT_UNRESOLVED |
-| DELETE `/admin/projects/{project}` | M | none | 204 | 409 concurrent conflict |
-| GET `/admin/projects/{project}/teams` | M | query page? | 200 paginated Team[] | common |
-| GET `/admin/projects/{project}/teams/{team}` | M | none | 200 TeamDetail | common |
-| GET `/admin/projects/{project}/teams/{team}/invitations` | M | none | 200 Invitation[] | common |
-| GET `/admin/projects/{project}/teams/{team}/join-requests` | M | none | 200 JoinRequest[] | common |
-| PATCH `/admin/projects/{project}/teams/{team}/leader` | M | user_id must be existing member | 200 TeamDetail | 409 NOT_TEAM_MEMBER |
+| GET `/projects` | S | لا يوجد | 200 `ProjectState[]` | الأخطاء المشتركة |
+| GET `/projects/{project}/teams` | S | معامل استعلام: `page`?؛ سرد جميع الفرق بما في ذلك الفرق المكتملة؛ لا يُشترط مرشِّح اختياري للتوفر | 200 paginated `Team[]` | 403 مقرر دراسي غير مُختار |
+| GET `/projects/{project}/teams/{team}` | S | الفريق يتبع المشروع؛ مقرر مؤهل؛ عضو في الفريق أو فريق به مقاعد شاغرة | 200 `TeamDetail` (بإسقاط محدود للأعضاء) | 403 ممنوع الصلاحية |
+| POST `/projects/{project}/teams` | S | `max_members` عدد صحيح بين 1 و65535 | 201 `TeamDetail` | 409 `ALREADY_IN_TEAM` |
+| POST `/projects/{project}/teams/{team}/leave` | S | لا يوجد؛ عضو حالي في الفريق | 204 | 409 `NOT_TEAM_MEMBER` |
+| DELETE `/projects/{project}/teams/{team}` | S القائد الحالي | لا يوجد | 204 | 403 ليس القائد |
+| DELETE `/projects/{project}/teams/{team}/members/{user}` | S القائد الحالي | الهدف عضو حالي بخلاف القائد | 204 | 409 `NOT_TEAM_MEMBER`؛ 403 إزالة الذات ممنوعة |
+| GET `/projects/{project}/eligible-students` | S القائد الحالي | معامل استعلام: `page`?؛ طلاب المقرر المؤهلون غير المنضمين إلى فريق | 200 paginated `Person[]` (إسقاط محدود) | 403 ليس القائد |
+| POST `/projects/{project}/teams/{team}/invitations` | S القائد الحالي | `user_id` هدف مؤهل، وليس المستخدم نفسه | 201 `Invitation` | 409 `DUPLICATE_INVITATION` أو `TEAM_FULL` أو `ALREADY_IN_TEAM` |
+| GET `/projects/{project}/invitations` | S | لا يوجد؛ دعوات المستخدم المعلقة الخاصة به | 200 `Invitation[]` | الأخطاء المشتركة |
+| POST `/projects/{project}/invitations/{invitation}/accept` | S المستخدم المدعو | لا يوجد | 200 `TeamDetail` | 409 `TEAM_FULL` أو `ALREADY_IN_TEAM` |
+| POST `/projects/{project}/invitations/{invitation}/reject` | S المستخدم المدعو | لا يوجد | 204 | 409 تم حسمها بالفعل |
+| POST `/projects/{project}/teams/{team}/join-requests` | S | لا يوجد؛ مقدِّم طلب مؤهل | 201 `JoinRequest` | 409 `TEAM_FULL` أو `ALREADY_IN_TEAM` أو `DUPLICATE_REQUEST` |
+| GET `/projects/{project}/teams/{team}/join-requests` | S القائد الحالي | لا يوجد | 200 `JoinRequest[]` | 403 ليس القائد |
+| POST `/projects/{project}/teams/{team}/join-requests/{request}/accept` | S القائد الحالي | لا يوجد | 200 `TeamDetail` | 409 `TEAM_FULL` أو `ALREADY_IN_TEAM` |
+| POST `/projects/{project}/teams/{team}/join-requests/{request}/reject` | S القائد الحالي | لا يوجد | 204 | 403 ليس القائد |
+| GET `/admin/projects` | M | معامل استعلام: `page`? | 200 paginated `Project[]` | الأخطاء المشتركة |
+| POST `/admin/projects` | M | `course_id` موجود وفريد على مستوى الفصل الدراسي | 201 `Project` | 409 `PROJECT_ALREADY_EXISTS` |
+| PATCH `/admin/projects/{project}` | M | `course_id` موجود وفريد؛ راجع سياسة إعادة الإسناد غير المحسومة | 200 `Project` | 409 `PROJECT_ALREADY_EXISTS` أو `PROJECT_REASSIGNMENT_UNRESOLVED` |
+| DELETE `/admin/projects/{project}` | M | لا يوجد | 204 | 409 تعارض متزامن |
+| GET `/admin/projects/{project}/teams` | M | معامل استعلام: `page`? | 200 paginated `Team[]` | الأخطاء المشتركة |
+| GET `/admin/projects/{project}/teams/{team}` | M | لا يوجد | 200 `TeamDetail` | الأخطاء المشتركة |
+| GET `/admin/projects/{project}/teams/{team}/invitations` | M | لا يوجد | 200 `Invitation[]` | الأخطاء المشتركة |
+| GET `/admin/projects/{project}/teams/{team}/join-requests` | M | لا يوجد | 200 `JoinRequest[]` | الأخطاء المشتركة |
+| PATCH `/admin/projects/{project}/teams/{team}/leader` | M | يجب أن يكون `user_id` عضواً حالياً في الفريق | 200 `TeamDetail` | 409 `NOT_TEAM_MEMBER` |
 
-## 5. Business rules and integration
+## 5. قواعد العمل والتكامل
 
-Example team create `{"max_members":5}`. Example response `{"data":{"id":"3","project_id":"2","leader":{"user_id":"9","name":"Ahmed"},"name":"Ahmed","max_members":5,"member_count":1,"available_slots":4,"members":[{"user_id":"9","name":"Ahmed","joined_at":"2026-11-26T08:00:00Z"}],"created_at":"2026-11-26T08:00:00Z","updated_at":"2026-11-26T08:00:00Z"}}`. All nested IDs must match parent. No admin membership mutations or student leader reassignment. Create team and creator membership atomically. All capacity/leader/member operations lock stable rows and recheck enrollment, role, pending record, capacity and membership uniqueness; delete accepted/rejected pending row in same transaction. Joining cancels other same-project pending invitations and join requests. Oldest remaining member by created_at then id becomes leader on departure; empty team deleted. Project deletion cleans dependents. Course removal/account deletion triggers owner service cleanup. Project course reassignment with existing teams is not defined: route contract provisional, do not implement mutation until policy reconciled. Eligible-student discovery and team detail visibility are proposed projections supporting approved interaction; confirm privacy and UI scope. Invitation creation capacity check proposed; acceptance always rechecks. Notify only PRD events after commit. Audit administrative project CRUD and administrative leader changes on success. No public history of resolved invitations or requests.
+مثال إنشاء فريق: `{"max_members":5}`. مثال الاستجابة: `{"data":{"id":"3","project_id":"2","leader":{"user_id":"9","name":"Ahmed"},"name":"Ahmed","max_members":5,"member_count":1,"available_slots":4,"members":[{"user_id":"9","name":"Ahmed","joined_at":"2026-11-26T08:00:00Z"}],"created_at":"2026-11-26T08:00:00Z","updated_at":"2026-11-26T08:00:00Z"}}`. يجب أن تتطابق جميع المعرّفات المتداخلة مع العنصر الأب. يُمنع تعديل عضويات الفرق من قِبل الإدارة، ويُمنع إعادة تعيين القائد من قِبل الطلاب. يجب إنشاء الفريق وعضوية منشئه بشكل ذري (Atomically). يجب على جميع عمليات السعة والقيادة والعضوية قفل الصفوف المستقرة (`Row Locks`) وإعادة التحقق من التسجيل في المقرر، والدور، والسجل المعلق، والسعة، وتفرّد العضوية؛ وحذف صف الدعوة أو الطلب المعلق المقبول/المرفوض ضمن المعاملة نفسها. يُلغي الانضمام إلى فريق جميع الدعوات وطلبات الانضمام المعلقة الأخرى للطالب في المشروع نفسه. عند مغادرة القائد، يصبح أقدم عضو متبقٍّ حسب `created_at` ثم `id` هو القائد الجديد؛ وإذا أصبح الفريق فارغاً يُحذَف. يُنظِّف حذف المشروع جميع الكيانات التابعة له. يُطلق حذف المقرر أو حذف الحساب عملية تنظيف عبر الخدمة المالكة. لم تُحدَّد سياسة إعادة إسناد المشروع إلى مقرر آخر في حال وجود فرق قائمة: عقد المسار مؤقت، ويُمنع تنفيذ التعديل حتى يتم توفيق السياسة. تُعد آليات اكتشاف الطلاب المؤهلين ورؤية تفاصيل الفريق إسقاطات مقترحة لدعم التفاعل المعتمد؛ ويجب تأكيد نطاق الخصوصية وواجهة المستخدم. فحص السعة عند إنشاء الدعوة مقترح، بينما يُعاد التحقق من السعة دائماً عند القبول. يجب إرسال الإشعارات لأحداث مستند المتطلبات (PRD) فقط وبعد اعتماد المعاملة (After Commit). يجب توثيق عمليات `CRUD` الإدارية للمشاريع وتغييرات القيادة الإدارية في سجل التدقيق (`Audit Log`) عند النجاح. لا يوجد سجل تاريخي عام للدعوات أو الطلبات المحسومة.
 
-## 6. Verification checklist
+## 6. قائمة التحقق (Verification Checklist)
 
-Test nested IDs, cross-course access, leader authorization, duplicate pending records, simultaneous last-slot acceptance, simultaneous join across teams, leader replacement, empty-team deletion, membership cleanup, and admin limits.
+اختبار المعرّفات المتداخلة، والوصول عبر المقررات المختلفة، وصلاحيات القائد، والسجلات المعلقة المكررة، والقبول المتزامن للمقعد الأخير، والانضمام المتزامن عبر أكثر من فريق، واستبدال القائد، وحذف الفريق الفارغ، وتنظيف العضويات، وحدود صلاحيات الإدارة.
 
-## 7. Implementation
+## 7. التنفيذ (Implementation)
 
-Register module routes centrally in routes/api.php under v1. Use owning module controllers, services, policies, requests and resources; no repository or DTO required by default. No runtime tests performed.
+يجب تسجيل مسارات الوحدة مركزياً في `routes/api.php` تحت البادئة `v1`. يجب استخدام المتحكمات (Controllers) والخدمات (Services) والسياسات (Policies) وطلبات التحقق (Form Requests) والموارد (Resources) التابعة للوحدة المالكة؛ ولا يُشترط استخدام طبقة Repository أو DTO افتراضياً. لم تُجرَ أي اختبارات وقت التشغيل (Runtime Tests).
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-Successful membership cancels all other pending invitations and join requests for that student in the same project. Students may request again after leaving and rechecking eligibility. No time-based expiration. Upcoming work must confirm how the pending-only contract represents cancellation and stale concurrent accepts before enabling it. No new status, table or endpoint is approved. Audit only successful administrative project create/update/delete and leader reassignment. Student actions and automatic succession stay outside the Administrative Audit Log (D04/D10).
+يُلغي نجاح الانضمام إلى عضوية فريق جميع الدعوات وطلبات الانضمام المعلقة الأخرى لذلك الطالب في المشروع نفسه. يجوز للطلاب إرسال طلب مجدداً بعد المغادرة وإعادة التحقق من الأهلية. لا توجد صلاحية زمنية لانتهاء الدعوات أو الطلبات. يجب في الأعمال القادمة تأكيد كيفية تمثيل عقد السجلات المعلقة فقط (Pending-Only Contract) للإلغاء ولحالات القبول المتزامنة القديمة قبل تفعيله. لم يُعتمَد أي حالة جديدة أو جدول جديد أو نقطة نهاية جديدة. يُوثَّق في سجل التدقيق الإداري (`Audit Log`) فقط عمليات الإنشاء والتعديل والحذف الإدارية الناجحة للمشاريع وإعادة تعيين القائد إدارياً؛ بينما تبقى إجراءات الطلاب والخلافة التلقائية للقيادة خارج سجل التدقيق الإداري (`D04`/`D10`).
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-D14 applies to all JSON response resources, nested projections and DB identifiers in allowlisted snapshots. Serialize them as decimal strings. Counts, grades, status values, OTP/proof tokens and academic Student IDs retain their contract types. Validate numeric path identifiers for unsigned BIGINT format and range without JavaScript number coercion. Confirm request-side compatibility and precision above 2^53−1 under FND-08 and FE-01. No route additions.
+ينطبق القرار `D14` على جميع موارد استجابة JSON، والإسقاطات المتداخلة، ومعرّفات قاعدة البيانات في اللقطات المسموح بها (Allowlisted Snapshots). يجب تسلسلها (Serialize) كسلاسل نصية عشرية (Decimal Strings). تحتفظ العدادات، والدرجات، وقيم الحالات، ورموز التحقق (OTP/Proof Tokens)، والأرقام الجامعية الأكاديمية (`Student IDs`) بأنواعها التعاقدية الأصلية. يجب التحقق من معرّفات المسار الرقمية للتأكد من مطابقتها لصيغة ونطاق `BIGINT` غير الموقّع (Unsigned) دون تحويل عددي قسري من JavaScript (JavaScript Number Coercion). يجب تأكيد التوافق من جهة الطلب والدقة للأعداد الأكبر من `2^53−1` ضمن `FND-08` و`FE-01`. لا توجد إضافات على المسارات.

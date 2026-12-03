@@ -1,31 +1,31 @@
-# SIM Platform – Schedule Builder Database Design
+# منصة SIM – تصميم قاعدة بيانات منشئ الجدول الدراسي (Schedule Builder)
 
-**Status:** Reviewed design – approved decisions consolidated  
-**Architecture:** Modular Monolith  
-**Backend:** Laravel  
-**Database:** MySQL / InnoDB
+**الحالة:** تصميم تمت مراجعته – القرارات المعتمدة مجمّعة  
+**المعمارية:** Modular Monolith (معمارية أحادية مقسّمة إلى موديولات)  
+**الواجهة الخلفية (Backend):** Laravel  
+**قاعدة البيانات:** MySQL / InnoDB
 
-## 1. Scope and ownership
+## 1. النطاق والملكية
 
-UserSchedule owns student schedules, selections and histories. Courses owns weekly options and one-time changes. SemesterManagement owns semesters and coordinates the lifecycle.
+يمتلك موديول `UserSchedule` جداول الطلاب الدراسية، واختياراتهم، وسجلاتهم التاريخية. ويمتلك موديول `Courses` الخيارات الأسبوعية للمقررات والتعديلات الاستثنائية لمرة واحدة (`One-Time Changes`). بينما يمتلك موديول `SemesterManagement` الفصول الدراسية (الأترام) وينسّق دورة حياتها.
 
-Modules use service interfaces and domain events rather than directly accessing another module's internal tables. All seven tables reside in the same database.
+تتواصل الموديولات عبر واجهات الخدمات (`Service Interfaces`) وأحداث النطاق (`Domain Events`) بدلًا من الوصول المباشر إلى الجداول الداخلية لموديول آخر. وتقع الجداول السبعة جميعها في قاعدة البيانات نفسها.
 
-## 2. Database standards
+## 2. معايير قاعدة البيانات
 
-- All primary keys are `BIGINT UNSIGNED AUTO_INCREMENT`.
-- Foreign keys use `BIGINT UNSIGNED` and `ON UPDATE RESTRICT`.
-- Table and column names use plural snake_case and snake_case respectively.
-- Character set: `utf8mb4`; collation: `utf8mb4_unicode_ci`.
-- DATETIME values are stored in UTC and displayed in Africa/Cairo. Weekly TIME values represent local academic timetable times; occurrence dates represent local calendar dates.
-- Use Laravel migrations, validation and transactions. Use NOT NULL unless absence is meaningful.
-- Ensure supporting foreign-key indexes exist without duplicating indexes already covering the same leading columns.
+- جميع المفاتيح الأساسية (`Primary Keys`) من النوع `BIGINT UNSIGNED AUTO_INCREMENT`.
+- تستخدم المفاتيح الأجنبية (`Foreign Keys`) النوع `BIGINT UNSIGNED` والقيد `ON UPDATE RESTRICT`.
+- تُسمّى الجداول بصيغة الجمع `snake_case` والأعمدة بصيغة `snake_case`.
+- مجموعة المحارف (Character Set): `utf8mb4`؛ ومقارنة النصوص (Collation): `utf8mb4_unicode_ci`.
+- تُخزَّن قيم `DATETIME` بتوقيت `UTC` وتُعرض بتوقيت `Africa/Cairo`. وتمثل قيم `TIME` الأسبوعية أوقات الجدول الأكاديمي المحلية، بينما تمثل تواريخ الحدوث (`Occurrence Dates`) التواريخ التقويمية المحلية.
+- تُستخدم Laravel Migrations والتحقق (Validation) والمعاملات (`Database Transactions`). ويجب استخدام `NOT NULL` ما لم يكن غياب القيمة ذا معنى حقيقي.
+- يجب التأكد من وجود الفهارس الداعمة للمفاتيح الأجنبية دون تكرار فهارس تغطي بالفعل نفس الأعمدة البادئة (Leading Columns).
 
-## 3. Table definitions
+## 3. تعريفات الجداول
 
 ### 3.1 `semesters`
 
-| Column | Data type | Constraints |
+| العمود | نوع البيانات | القيود |
 |---|---|---|
 | id | BIGINT UNSIGNED | PK, AUTO_INCREMENT |
 | number | TINYINT UNSIGNED | NOT NULL |
@@ -34,25 +34,25 @@ Modules use service interfaces and domain events rather than directly accessing 
 | created_at | DATETIME | NOT NULL |
 | updated_at | DATETIME | NOT NULL |
 
-**Constraints and indexes**
+**القيود والفهارس**
 
-- PRIMARY KEY (id)
-- CHECK (number IN (1, 2))
-- CHECK (ended_at IS NULL OR ended_at > started_at)
+- `PRIMARY KEY (id)`
+- `CHECK (number IN (1, 2))`
+- `CHECK (ended_at IS NULL OR ended_at > started_at)`
 
-**Rules**
+**القواعد**
 
-- Two terms only; no summer term.
-- Owner manually starts and ends terms; dates are not predetermined.
-- `ended_at IS NULL` identifies an active term.
-- Laravel must enforce at most one active term using concurrency-safe transaction handling. The exact locking mechanism is not finalized.
-- Operational tables do not contain `semester_id` because only current-term operational data is retained.
+- فصلان دراسيان فقط؛ ولا يوجد فصل صيفي.
+- يبدأ المالك (`Owner`) الفصول الدراسية وينهيها يدويًا؛ فالتواريخ غير محددة مسبقًا.
+- تشير الحالة `ended_at IS NULL` إلى الفصل الدراسي النشط.
+- يجب أن يفرض Laravel وجود فصل دراسي نشط واحد على الأكثر باستخدام معالجة معاملات آمنة ضد التزامن؛ ولا تزال آلية القفل (`Locking`) الدقيقة غير محسومة بعد.
+- لا تحتوي الجداول التشغيلية على `semester_id` لأنه لا يتم الاحتفاظ إلا بالبيانات التشغيلية للفصل الدراسي الحالي.
 
 ### 3.2 `course_schedule_options`
 
-**Owner:** Courses
+**المالك:** `Courses`
 
-| Column | Data type | Constraints |
+| العمود | نوع البيانات | القيود |
 |---|---|---|
 | id | BIGINT UNSIGNED | PK, AUTO_INCREMENT |
 | course_id | BIGINT UNSIGNED | FK, NOT NULL |
@@ -64,25 +64,25 @@ Modules use service interfaces and domain events rather than directly accessing 
 | created_at | DATETIME | NOT NULL |
 | updated_at | DATETIME | NOT NULL |
 
-**Constraints and indexes**
+**القيود والفهارس**
 
-- PRIMARY KEY (id)
-- FK (course_id) REFERENCES courses(id) ON DELETE RESTRICT ON UPDATE RESTRICT
-- CHECK (start_time < end_time)
-- Supporting index on course_id.
+- `PRIMARY KEY (id)`
+- `FK (course_id) REFERENCES courses(id) ON DELETE RESTRICT ON UPDATE RESTRICT`
+- `CHECK (start_time < end_time)`
+- فهرس داعم على `course_id`.
 
-**Rules**
+**القواعد**
 
-- A course can have multiple lecture and section options.
-- Friday is excluded from regular weekly options.
-- No capacity limit is defined for options.
-- Options are distinct from educational lectures and sections; educational files are shared across the course's options.
+- يمكن أن يكون للمقرر الدراسي عدة خيارات للمحاضرات (`lecture`) والسكاشن (`section`).
+- يُستبعد يوم الجمعة من الخيارات الأسبوعية المنتظمة.
+- لا يوجد حد أقصى للسعة للخيارات.
+- هذه الخيارات مستقلة عن المحاضرات والسكاشن التعليمية؛ إذ تُشارك الملفات التعليمية عبر جميع خيارات المقرر الدراسي.
 
 ### 3.3 `student_schedules`
 
-**Owner:** User Schedule
+**المالك:** `User Schedule`
 
-| Column | Data type | Constraints |
+| العمود | نوع البيانات | القيود |
 |---|---|---|
 | id | BIGINT UNSIGNED | PK, AUTO_INCREMENT |
 | user_id | BIGINT UNSIGNED | FK, NOT NULL, UNIQUE |
@@ -90,25 +90,25 @@ Modules use service interfaces and domain events rather than directly accessing 
 | created_at | DATETIME | NOT NULL |
 | updated_at | DATETIME | NOT NULL |
 
-**Constraints and indexes**
+**القيود والفهارس**
 
-- PRIMARY KEY (id)
-- UNIQUE (user_id)
-- INDEX (status)
-- FK (user_id) REFERENCES users(id) ON DELETE RESTRICT ON UPDATE RESTRICT
+- `PRIMARY KEY (id)`
+- `UNIQUE (user_id)`
+- `INDEX (status)`
+- `FK (user_id) REFERENCES users(id) ON DELETE RESTRICT ON UPDATE RESTRICT`
 
-**Rules**
+**القواعد**
 
-- Each student has zero or one persisted schedule.
-- No draft schedule is persisted before successful confirmation.
-- Total credit hours are calculated from selected courses, not stored in this table.
-- Administrative invalidation may change a previously confirmed schedule to incomplete.
+- يمتلك كل طالب صفرًا أو جدولًا دراسيًا محفوظًا واحدًا.
+- لا يُحفظ أي جدول مسوّدة (`Draft`) في قاعدة البيانات قبل نجاح التأكيد.
+- يُحسب إجمالي الساعات المعتمدة (`Credit Hours`) من المقررات المختارة، ولا يُخزَّن في هذا الجدول.
+- قد يؤدي الإبطال الإداري (Administrative Invalidation) إلى تغيير حالة جدول مؤكَّد سابقًا إلى `incomplete`.
 
 ### 3.4 `schedule_selections`
 
-**Owner:** User Schedule
+**المالك:** `User Schedule`
 
-| Column | Data type | Constraints |
+| العمود | نوع البيانات | القيود |
 |---|---|---|
 | id | BIGINT UNSIGNED | PK, AUTO_INCREMENT |
 | schedule_id | BIGINT UNSIGNED | FK, NOT NULL |
@@ -118,29 +118,29 @@ Modules use service interfaces and domain events rather than directly accessing 
 | created_at | DATETIME | NOT NULL |
 | updated_at | DATETIME | NOT NULL |
 
-**Constraints and indexes**
+**القيود والفهارس**
 
-- PRIMARY KEY (id)
-- UNIQUE (schedule_id, course_id)
-- FK (schedule_id) REFERENCES student_schedules(id) ON DELETE CASCADE
-- FK (course_id) REFERENCES courses(id) ON DELETE RESTRICT
-- FK (lecture_option_id) REFERENCES course_schedule_options(id) ON DELETE SET NULL
-- FK (section_option_id) REFERENCES course_schedule_options(id) ON DELETE SET NULL
-- All foreign keys use ON UPDATE RESTRICT.
-- Supporting indexes on course_id, lecture_option_id and section_option_id; the composite UNIQUE covers schedule_id.
+- `PRIMARY KEY (id)`
+- `UNIQUE (schedule_id, course_id)`
+- `FK (schedule_id) REFERENCES student_schedules(id) ON DELETE CASCADE`
+- `FK (course_id) REFERENCES courses(id) ON DELETE RESTRICT`
+- `FK (lecture_option_id) REFERENCES course_schedule_options(id) ON DELETE SET NULL`
+- `FK (section_option_id) REFERENCES course_schedule_options(id) ON DELETE SET NULL`
+- تستخدم جميع المفاتيح الأجنبية القيد `ON UPDATE RESTRICT`.
+- فهارس داعمة على `course_id` و`lecture_option_id` و`section_option_id`؛ بينما يغطي قيد التفرد المركّب `UNIQUE` العمود `schedule_id`.
 
-**Rules**
+**القواعد**
 
-- One selection row per course per schedule.
-- Laravel validates that both selected options belong to the selected course and have the correct type.
-- Both options must be present for successful confirmation.
-- Nullable option references allow administrative invalidation without removing the selected course.
+- صف اختيار واحد لكل مقرر دراسي في كل جدول دراسي.
+- يتحقق Laravel من أن كلا الخيارين المختارين ينتميان إلى المقرر الدراسي المختار ولهما النوع الصحيح (`lecture` و`section`).
+- يجب وجود كلا الخيارين لنجاح التأكيد.
+- تتيح المراجع القابلة لـ `NULL` لخيارات المحاضرة والسكشن تنفيذ الإبطال الإداري دون إزالة المقرر الدراسي المختار.
 
 ### 3.5 `one_time_schedule_changes`
 
-**Owner:** Courses
+**المالك:** `Courses`
 
-| Column | Data type | Constraints |
+| العمود | نوع البيانات | القيود |
 |---|---|---|
 | id | BIGINT UNSIGNED | PK, AUTO_INCREMENT |
 | schedule_option_id | BIGINT UNSIGNED | FK, NOT NULL |
@@ -155,12 +155,12 @@ Modules use service interfaces and domain events rather than directly accessing 
 | created_at | DATETIME | NOT NULL |
 | updated_at | DATETIME | NOT NULL |
 
-**Constraints and indexes**
+**القيود والفهارس**
 
-- PRIMARY KEY (id)
-- INDEX (schedule_option_id, original_date)
-- FK (schedule_option_id) REFERENCES course_schedule_options(id) ON DELETE CASCADE ON UPDATE RESTRICT
-- Type-specific CHECK constraint, expressed below.
+- `PRIMARY KEY (id)`
+- `INDEX (schedule_option_id, original_date)`
+- `FK (schedule_option_id) REFERENCES course_schedule_options(id) ON DELETE CASCADE ON UPDATE RESTRICT`
+- قيد `CHECK` خاص بكل نوع، كما هو موضح أدناه.
 
 ```sql
 CHECK (
@@ -178,38 +178,38 @@ CHECK (new_start_time IS NULL OR new_end_time IS NULL
        OR new_start_time < new_end_time)
 ```
 
-**Rules**
+**القواعد**
 
-- An exception affects a specific occurrence, not the recurring weekly option.
-- original_location preserves the location at the time the exception is created.
-- `revoked_at IS NULL` means the exception is active; a non-null value records when the exception was revoked.
-- Revoking an exception restores the regular occurrence, sends a notification and retains the exception record while its parent option exists.
-- Cancelling an occurrence (`type = 'cancelled'`) differs from revoking an exception.
-- Rescheduling conflicts trigger notifications only; they do not automatically alter student selections.
-- Administrative actor information belongs to Audit Log, not a created_by column here.
-- Students see relevant current/upcoming exceptions; historical records remain internal until reset, subject to parent deletion.
+- يؤثر الاستثناء في موعد محدد واحد فقط (`Occurrence`)، وليس في الخيار الأسبوعي المتكرر.
+- يحتفظ `original_location` بالمكان الأصلي وقت إنشاء الاستثناء.
+- تعني `revoked_at IS NULL` أن الاستثناء نشط، بينما تسجّل القيمة غير الفارغة وقت إلغاء الاستثناء (`Revocation`).
+- يؤدي إلغاء الاستثناء إلى استعادة الموعد المنتظم، وإرسال إشعار، والاحتفاظ بسجل الاستثناء طالما ظل الخيار الأب قائمًا.
+- يختلف إلغاء الموعد (`type = 'cancelled'`) عن التراجع عن الاستثناء (`Revoking an Exception`).
+- تؤدي تعارضات إعادة الجدولة إلى إرسال إشعارات فقط، ولا تغيّر اختيارات الطلاب تلقائيًا.
+- تنتمي معلومات الفاعل الإداري إلى سجل التدقيق (`Audit Log`)، ولا يوجد عمود `created_by` هنا.
+- يرى الطلاب الاستثناءات الحالية والقادمة ذات الصلة؛ بينما تظل السجلات التاريخية داخلية حتى إعادة ضبط الفصل الدراسي، مع خضوعها لحذف الخيار الأب.
 
 ### 3.6 `schedule_confirmation_history`
 
-**Owner:** User Schedule
+**المالك:** `User Schedule`
 
-| Column | Data type | Constraints |
+| العمود | نوع البيانات | القيود |
 |---|---|---|
 | id | BIGINT UNSIGNED | PK, AUTO_INCREMENT |
 | schedule_id | BIGINT UNSIGNED | FK, NOT NULL |
 | confirmed_at | DATETIME | NOT NULL |
 
-- PRIMARY KEY (id)
-- INDEX (schedule_id, confirmed_at)
-- FK (schedule_id) REFERENCES student_schedules(id) ON DELETE CASCADE ON UPDATE RESTRICT
-- Record each successful initial confirmation and reconfirmation.
-- Immutable timestamp-only history; no schedule snapshot or updated_at.
+- `PRIMARY KEY (id)`
+- `INDEX (schedule_id, confirmed_at)`
+- `FK (schedule_id) REFERENCES student_schedules(id) ON DELETE CASCADE ON UPDATE RESTRICT`
+- يُسجَّل كل تأكيد أولي ناجح وكل إعادة تأكيد ناجحة.
+- سجل تاريخي غير قابل للتعديل (`Immutable`) يقتصر على الطوابع الزمنية فقط؛ دون لقطة للجدول (`Schedule Snapshot`) أو `updated_at`.
 
 ### 3.7 `schedule_modification_history`
 
-**Owner:** User Schedule
+**المالك:** `User Schedule`
 
-| Column | Data type | Constraints |
+| العمود | نوع البيانات | القيود |
 |---|---|---|
 | id | BIGINT UNSIGNED | PK, AUTO_INCREMENT |
 | schedule_id | BIGINT UNSIGNED | FK, NOT NULL |
@@ -218,15 +218,15 @@ CHECK (new_start_time IS NULL OR new_end_time IS NULL
 | changes | JSON | NOT NULL |
 | created_at | DATETIME | NOT NULL |
 
-- PRIMARY KEY (id)
-- INDEX (schedule_id, created_at)
-- FK (schedule_id) REFERENCES student_schedules(id) ON DELETE CASCADE ON UPDATE RESTRICT
-- changes stores before/after information for the modification.
-- source = admin includes Owner operations.
-- Record persisted modifications, including administrative option invalidation; do not record unconfirmed edits as committed changes.
-- Immutable; no updated_at.
+- `PRIMARY KEY (id)`
+- `INDEX (schedule_id, created_at)`
+- `FK (schedule_id) REFERENCES student_schedules(id) ON DELETE CASCADE ON UPDATE RESTRICT`
+- يخزّن `changes` تفاصيل ما قبل التعديل وما بعده.
+- تشمل القيمة `source = admin` عمليات المالك (`Owner`) أيضًا.
+- تُسجَّل التعديلات المحفوظة فعليًا، بما في ذلك الإبطال الإداري للخيارات؛ ولا يجوز تسجيل التعديلات غير المؤكَّدة كتغييرات معتمدة.
+- غير قابل للتعديل (`Immutable`)؛ ولا يوجد عمود `updated_at`.
 
-## 4. Relationships and ERD
+## 4. العلاقات ومخطط العلاقات (ERD)
 
 ```mermaid
 erDiagram
@@ -247,62 +247,62 @@ erDiagram
     }
 ```
 
-The semesters table has no direct FK relationship to operational tables. users and courses are existing external-module tables, not additional tables created by this design.
+لا يمتلك جدول `semesters` علاقة مفتاح أجنبي (`FK`) مباشرة مع الجداول التشغيلية. ويُعد جدولا `users` و`courses` جدولين قائمين في موديولات خارجية، وليسا جدولين إضافيين ينشئهما هذا التصميم.
 
-## 5. Business rules and persistence
+## 5. قواعد العمل والحفظ
 
-- Students manually select courses they registered for at college; no university database integration.
-- Students may select their registered courses across academic levels. Course prerequisites have been removed completely (D03).
-- Credit hours are integers; zero-credit courses are allowed.
-- Minimum confirmed total: 13; maximum: 21. Adding courses cannot exceed 21; dropping courses must respect the minimum rule.
-- One lecture option and one section option per selected course are required.
-- Prevent overlaps between any selected weekly lecture/section intervals on the same day. Adjacent intervals do not overlap.
-- First confirmation persists the schedule and selections. Later edits are persisted only after successful reconfirmation; the previously persisted schedule remains in effect until then, except for administrative invalidation.
-- Validate current options, credit hours and conflicts on the backend before committing.
-- Confirmation and its associated history writes must be atomic.
-- Exams and quizzes are displayed separately in Exams, not in the weekly schedule.
-- Admin and Owner may view student schedules and search by name or Student ID, but cannot directly edit a student's choices.
+- يختار الطلاب يدويًا المقررات الدراسية التي سجّلوها في الكلية؛ فلا يوجد تكامل مع قاعدة بيانات الجامعة.
+- يجوز للطلاب اختيار مقرراتهم المسجّلة عبر مختلف المستويات الأكاديمية، وقد أُزيلت المتطلبات السابقة للمقررات (`Course Prerequisites`) بالكامل (`D03`).
+- الساعات المعتمدة أعداد صحيحة؛ ويُسمح بالمقررات ذات الصفر ساعة معتمدة.
+- الحد الأدنى لمجموع الساعات المعتمدة المؤكَّدة هو 13، والحد الأقصى هو 21. لا يجوز لإضافة المقررات تجاوز 21 ساعة، كما يجب أن يحترم حذف المقررات قاعدة الحد الأدنى.
+- يُلزم اختيار خيار محاضرة واحد وخيار سكشن واحد لكل مقرر دراسي مختار.
+- يجب منع التداخل بين أي فترات أسبوعية مختارة للمحاضرات والسكاشن في اليوم نفسه. ولا تُعدّ الفترات المتجاورة متداخلة.
+- يؤدي التأكيد الأول إلى حفظ الجدول والاختيارات في قاعدة البيانات. أما التعديلات اللاحقة فلا تُحفظ إلا بعد نجاح إعادة التأكيد، ويظل الجدول المحفوظ سابقًا ساريًا حتى ذلك الحين باستثناء حالات الإبطال الإداري.
+- يجب التحقق من الخيارات الحالية والساعات المعتمدة والتعارضات في الواجهة الخلفية (`Backend`) قبل تنفيذ `Commit`.
+- يجب أن يكون التأكيد وعمليات الكتابة المرتبطة به في السجل التاريخي ذريةً (Atomic).
+- تُعرض الامتحانات والاختبارات القصيرة بصورة منفصلة في موديول الامتحانات (`Exams`) وليس في الجدول الأسبوعي.
+- يجوز للمسؤول (`Admin`) والمالك (`Owner`) عرض جداول الطلاب والبحث بالاسم أو بالرقم الجامعي (`Student ID`)، ولكن لا يجوز لهما تعديل اختيارات الطالب مباشرةً.
 
-## 6. Administrative changes
+## 6. التعديلات الإدارية
 
-- When a regular option is deleted, its selection references become NULL, affected schedules become incomplete and affected students receive notifications.
-- When a regular option is edited, revalidate affected schedules. If conflicts arise, invalidate affected selections and mark those schedules incomplete; otherwise retain selections.
-- Students must choose replacements and reconfirm incomplete schedules.
-- A credit-hour change that puts a schedule outside 13–21 hours makes it incomplete and triggers notification.
-- Creating, editing or revoking a one-time exception notifies affected students. The recurring option remains unchanged.
-- Coordinate changes to options, selections, status and history through owning-module services and transactions; do not rely on SET NULL alone to implement business rules.
+- عند حذف خيار منتظم، تصبح مراجع الاختيار المرتبطة به `NULL`، وتتحول الجداول المتأثرة إلى `incomplete`، ويُرسل إشعار للطلاب المتأثرين.
+- عند تعديل خيار منتظم، يجب إعادة التحقق من الجداول المتأثرة؛ فإذا نشأت تعارضات، تُبطل الاختيارات المتأثرة وتُوسم تلك الجداول بـ `incomplete`، وإلا يُحتفظ بالاختيارات كما هي.
+- يجب على الطلاب اختيار بدائل وإعادة تأكيد الجداول غير المكتملة (`incomplete`).
+- إذا أدى تعديل الساعات المعتمدة لمقرر إلى خروج جدول عن النطاق `13–21` ساعة، يتحول الجدول إلى `incomplete` ويُطلق إشعار للطالب.
+- يؤدي إنشاء استثناء لمرة واحدة أو تعديله أو إلغاؤه إلى إشعار الطلاب المتأثرين، بينما يبقى الخيار الأسبوعي المتكرر دون تغيير.
+- يجب تنسيق التغييرات على الخيارات والاختيارات وحالة الجدول والسجل التاريخي عبر خدمات الموديولات المالكة والمعاملات (`Database Transactions`)، وعدم الاعتماد على `SET NULL` وحده لتنفيذ قواعد العمل (`Business Logic`).
 
-## 7. Integration
+## 7. التكامل
 
-| Module | Responsibility |
+| الموديول | المسؤولية |
 |---|---|
-| Identity & Access | Owns users; provides identity and account status; coordinates account deletion. |
-| Courses | Owns course definitions, regular options and exceptions; publishes relevant changes. |
-| User Schedule | Owns confirmed selections, validation, schedule status and histories. |
-| Assignments / Exams / Projects & Teams | Obtain confirmed course selections through User Schedule interfaces. |
-| Notifications | Receives relevant events and manages recipients and delivery. |
-| Audit Log | Records applicable administrative operations independently of schedule histories. |
-| Admin Dashboard | Presentation/query layer only; owns no schedule data. |
+| Identity & Access | يمتلك جدول `users`؛ ويوفر الهوية وحالة الحساب؛ وينسّق حذف الحساب. |
+| Courses | يمتلك تعريفات المقررات، والخيارات المنتظمة، والاستثناءات؛ وينشر التغييرات ذات الصلة. |
+| User Schedule | يمتلك الاختيارات المؤكَّدة، والتحقق، وحالة الجدول، والسجلات التاريخية. |
+| Assignments / Exams / Projects & Teams | تحصل على اختيارات المقررات المؤكَّدة عبر واجهات `User Schedule`. |
+| Notifications | يستقبل الأحداث ذات الصلة ويدير المستلمين والتسليم. |
+| Audit Log | يسجّل العمليات الإدارية ذات الصلة بصورة مستقلة عن السجلات التاريخية للجدول. |
+| Admin Dashboard | طبقة عرض/استعلام فقط؛ ولا يمتلك أي بيانات خاصة بالجداول الدراسية. |
 
-## 8. Deletion and term reset
+## 8. الحذف وإعادة ضبط الفصل الدراسي
 
-- Account deletion: Identity & Access calls User Schedule to remove the student's schedule within the coordinated database transaction. Selections and both history tables cascade from the schedule. The user FK restricts deletion until cleanup succeeds.
-- At term end, Owner initiates coordinated deletion of term-specific data. Delete student schedules (and dependent selections/histories), one-time changes and regular options, along with operational data owned by other modules.
-- Students must rebuild schedules in the new term.
-- No old schedule versions or term-specific operational history are archived by this design.
-- Existing account data remains. Stable course definitions are retained under the earlier Courses design; the later broad reset wording requires reconciliation before implementation (see section 9).
-- Physical file cleanup is performed by the owning module after successful database commit where applicable.
+- حذف الحساب: يستدعي موديول `Identity & Access` موديول `User Schedule` لإزالة جدول الطالب ضمن معاملة قاعدة البيانات المنسّقة. وتُحذف الاختيارات وجدولا السجل التاريخي تسلسليًا (`CASCADE`) عند حذف الجدول. ويقيّد المفتاح الأجنبي للمستخدم عملية الحذف حتى ينجح التنظيف.
+- عند نهاية الفصل الدراسي، يبدأ المالك (`Owner`) حذفًا منسّقًا للبيانات الخاصة بالفصل: حذف جداول الطلاب (والاختيارات والسجلات التاريخية التابعة لها)، والتعديلات لمرة واحدة، والخيارات المنتظمة، إلى جانب البيانات التشغيلية المملوكة للموديولات الأخرى.
+- يجب على الطلاب إعادة بناء جداولهم الدراسية في الفصل الدراسي الجديد.
+- لا يؤرشف هذا التصميم أي نسخ قديمة من الجداول أو أي سجل تاريخي تشغيلي خاص بفصل سابق.
+- تبقى بيانات الحسابات القائمة محفوظة. وتُحتفظ بتعريفات المقررات الثابتة وفق تصميم `Courses` الأقدم؛ غير أن الصياغة الأوسع اللاحقة لإعادة الضبط تتطلب تسوية ومواءمة قبل التنفيذ (انظر القسم 9).
+- يتولى الموديول المالك تنظيف الملفات الفعلية من التخزين بعد نجاح `Commit` في قاعدة البيانات حيثما ينطبق ذلك.
 
-## 9. Review items and limits of approval
+## 9. بنود المراجعة وحدود الاعتماد
 
-The seven table structures above consolidate the approved design. The following are explicitly not new approved decisions:
+تُجمّع بنى الجداول السبعة أعلاه التصميم المعتمد. أما البنود التالية فليست صراحةً قرارات معتمدة جديدة:
 
-- Completed rows are retained permanently by SemesterManagement. Verify fencing despite the absence of operational semester FKs.
-- The earlier architecture retains stable course definitions and Audit Log records across terms, whereas later discussion described deleting everything except users. Confirm the precise reset boundary before implementing destructive operations; preserve referenced identity lookup records unless explicitly revised.
-- ON DELETE CASCADE on one_time_schedule_changes removes exception history if its parent option is deleted before term end. Revocation alone preserves the record. Full history retention after parent deletion is not guaranteed by the approved schema.
-- Only one active exception per original option/date. Revoke before replacing. Finalize concurrency enforcement against the existing schema before implementing.
-- The exact concurrency/locking strategy, event delivery implementation and JSON history payload schema remain implementation decisions.
-- Supporting FK indexes are documented as required by InnoDB, not as newly approved performance indexes.
-- Weekly local TIME and occurrence DATE interpretation is documented to distinguish them from UTC DATETIME storage; confirm this convention during implementation if needed.
+- يحتفظ موديول `SemesterManagement` بالصفوف المكتملة في `semesters` بصورة دائمة. يجب التحقق من آلية التسييج والعزل الزمني (`Fencing` — أي منع العمليات المتأخرة أو القديمة من التأثير على فصل دراسي جديد) رغم غياب مفاتيح أجنبية للفصل الدراسي في الجداول التشغيلية.
+- تحتفظ المعمارية الأقدم بتعريفات المقررات الثابتة وسجلات سجل التدقيق (`Audit Log`) عبر الفصول الدراسية، بينما وصف نقاش لاحق حذف كل شيء باستثناء `users`. يجب تأكيد الحد الدقيق لإعادة الضبط قبل تنفيذ العمليات الهدّامة، والحفاظ على السجلات المرجعية للهوية ما لم يُعتمَد تعديل صريح على ذلك.
+- يؤدي القيد `ON DELETE CASCADE` على `one_time_schedule_changes` إلى حذف سجل الاستثناءات إذا حُذف الخيار الأب قبل نهاية الفصل الدراسي، بينما يحافظ الإلغاء (`Revocation`) وحده على السجل. ولا يضمن المخطط المعتمد الاحتفاظ الكامل بالسجل التاريخي بعد حذف الخيار الأب.
+- يُسمح باستثناء نشط واحد فقط لكل خيار أصلي وتاريخ أصلي، ويجب إلغاء الاستثناء القائم قبل استبداله. يجب حسم آلية فرض ذلك ضد التزامن على المخطط الحالي قبل التنفيذ.
+- تبقى استراتيجية التزامن والقفل الدقيقة، وتنفيذ تسليم الأحداث، ومخطط حمولات `JSON` الخاصة بالسجل التاريخي (`JSON History Payload Schema`) قرارات تنفيذية لاحقة.
+- وُثِّقت الفهارس الداعمة للمفاتيح الأجنبية بوصفها متطلبًا من InnoDB، وليس كفهارس أداء معتمدة حديثًا.
+- وُثِّق تفسير قيم `TIME` المحلية الأسبوعية و`DATE` لتواريخ الحدوث للتمييز بينها وبين تخزين `DATETIME` بتوقيت `UTC`؛ ويجب تأكيد هذه القاعدة أثناء التنفيذ إذا لزم الأمر.
 
-**End of document**
+**نهاية الوثيقة**

@@ -1,54 +1,54 @@
-# SIM Platform implementation plan
+# خطة تنفيذ منصة SIM
 
-**Planning baseline 2026-12-02.** Proceed to M00 after accepting this planning baseline. Feature implementation and production activation require the gates in the [Open Decisions Register](../00-governance/OPEN_DECISIONS.md).
+**خط أساس التخطيط `2026-12-02`.** يتم الانتقال إلى المرحلة `M00` بعد اعتماد خط أساس التخطيط هذا. ويتطلب تنفيذ الميزات والتفعيل في بيئة الإنتاج استيفاء البوابات المعتمدة في [سجل القرارات المفتوحة](../00-governance/OPEN_DECISIONS.md).
 
-The Owner develops the backend and tests manually. Follow the [development workflow](SIM_Development_Workflow.md), [architecture map](SIM_Module_Dependency_Map.md), [migration plan](SIM_Migration_Plan.md) and [test strategy](SIM_Test_Strategy.md). The [ADR Register](../00-governance/ADR_REGISTER.md) records approvals D01–D22. The [backlog](SIM_Implementation_Backlog.csv) and [RTM](../00-governance/RTM.csv) connect requirements, contracts, tasks and acceptance cases. GitHub Issues and Projects will track live work after setup.
+يتولى المالك (`Owner`) تطوير الواجهة الخلفية وكتابة الاختبارات يدويًا. التزم بـ[سير عمل التطوير](SIM_Development_Workflow.md)، و[خريطة التبعيات المعمارية](SIM_Module_Dependency_Map.md)، و[خطة التهجير](SIM_Migration_Plan.md)، و[استراتيجية الاختبار](SIM_Test_Strategy.md). يوثّق [سجل القرارات المعمارية (ADR Register)](../00-governance/ADR_REGISTER.md) الاعتمادات `D01`–`D22`. وتربط [قائمة المهام (Backlog)](SIM_Implementation_Backlog.csv) و[مصفوفة تتبع المتطلبات (RTM)](../00-governance/RTM.csv) بين المتطلبات والعقود والمهام وحالات القبول. وستتولى `GitHub Issues` و`GitHub Projects` تتبع العمل الحي بعد الإعداد.
 
-## Milestones
+## المراحل الرئيسية (Milestones)
 
-| ID | Milestone | Exit outcome | Backlog | Cancelled |
+| المعرّف | المرحلة (Milestone) | مخرج الإغلاق (Exit Outcome) | مهام Backlog | المهام الملغاة |
 |---|---|---|---|---|
-| M00 | Project Foundation | Repository baseline, private workflow, reproducible dev/test, analysis tools | 9 | 0 |
-| M01 | Identity & Access | Identity schema, OTP, profiles, sessions and administration | 8 | 0 |
-| M02 | Semester Management | Stable lifecycle guard, read, Owner start step-up | 3 | 0 |
-| M03 | Courses Core | Course catalog, options, credit and exceptions | 6 | 1 |
-| M04 | User Schedule | Confirmed access and safe schedule changes | 5 | 0 |
-| M05 | Courses Educational Content | Ready-only file publication, delivery and analytics | 6 | 0 |
-| M06 | Assignments | Lazy status projection, atomic actions and statistics | 4 | 0 |
-| M07 | Exams | Conflict-safe exams, expiry and private audiences | 3 | 0 |
-| M08 | Projects & Teams | Unique team membership, cancellation and scoped administration | 6 | 0 |
-| M09 | Notifications | Preferences, recipients, inbox and account-safe push | 5 | 0 |
-| M10 | Lifecycle Integration | Owning-module cleanup, account deletion and semester reset | 4 | 0 |
-| M11 | Audit Log & Admin Dashboard | Audit retention and read-only dashboard projections | 3 | 0 |
-| M12 | AI Summary System | Independent AI generation and explicit activation gates | 7 | 0 |
-| M13 | Frontend Integration | Incremental contract evidence and product journeys | 6 | 0 |
-| M14 | System Testing & Verification | MySQL, API, concurrency, security, performance, recovery and UAT evidence | 5 | 0 |
-| M15 | Deployment & DevOps | Isolation, capacity and cost verification, release/rollback and optional AI gates | 4 | 0 |
-| M16 | Production Operations | Retention, alerts, restore and post-release health | 3 | 0 |
+| M00 | Project Foundation (تأسيس المشروع) | خط أساس المستودع، وسير العمل الخاص، وبيئة التطوير والاختبار القابلة لإعادة الإنتاج، وأدوات التحليل | 9 | 0 |
+| M01 | Identity & Access (الهوية والوصول) | مخطط الهوية، ورموز التحقق `OTP`، والملفات الشخصية، والجلسات، والإدارة | 8 | 0 |
+| M02 | Semester Management (إدارة الفصل الدراسي) | حارس دورة الحياة المستقر (Lifecycle Guard)، وعمليات القراءة، والتحقق المعزَّز (`Step-Up Verification`) لبدء الفصل الدراسي بواسطة المالك (`Owner`) | 3 | 0 |
+| M03 | Courses Core (نواة المقررات الدراسية) | دليل المقررات، وخيارات الجدول، والساعات المعتمدة، والاستثناءات | 6 | 1 |
+| M04 | User Schedule (الجدول الدراسي للطالب) | الوصول المؤكَّد للمقررات وتعديلات الجدول الآمنة | 5 | 0 |
+| M05 | Courses Educational Content (المحتوى التعليمي للمقررات) | نشر الملفات الجاهزة فقط (`ready`-only)، وتسليم الملفات، والتحليلات | 6 | 0 |
+| M06 | Assignments (التكليفات) | إسقاط الحالة الكسول (Lazy Status Projection)، والإجراءات الذرية (Atomic Actions)، والإحصائيات | 4 | 0 |
+| M07 | Exams (الامتحانات) | امتحانات خالية من التعارضات، وإدارة انتهاء الصلاحية، والجمهور الخاص (Private Audiences) | 3 | 0 |
+| M08 | Projects & Teams (المشاريع والفرق) | تفرّد عضوية الفريق، والإلغاء، والإدارة محدودة النطاق | 6 | 0 |
+| M09 | Notifications (الإشعارات) | التفضيلات، والمستلمون، وصندوق الوارد، وإشعارات الدفع (`Push Notifications`) الآمنة على مستوى الحساب | 5 | 0 |
+| M10 | Lifecycle Integration (تكامل دورة الحياة) | التنظيف عبر الوحدة المالكة، وحذف الحساب، وإعادة تعيين الفصل الدراسي (Semester Reset) | 4 | 0 |
+| M11 | Audit Log & Admin Dashboard (سجل التدقيق ولوحة تحكم المسؤول) | الاحتفاظ بسجل التدقيق (`Audit Log`) وإسقاطات لوحة التحكم للقراءة فقط | 3 | 0 |
+| M12 | AI Summary System (نظام الملخصات بالذكاء الاصطناعي) | التوليد المستقل بالذكاء الاصطناعي وبوابات التفعيل الصريحة | 7 | 0 |
+| M13 | Frontend Integration (تكامل الواجهة الأمامية) | أدلة التحقق التدريجي من العقود ومسارات استخدام المنتج | 6 | 0 |
+| M14 | System Testing & Verification (اختبار النظام والتحقق منه) | أدلة MySQL، وAPI، والتزامن (Concurrency)، والأمن، والأداء، والتعافي (Recovery)، واختبار قبول المستخدم (UAT) | 5 | 0 |
+| M15 | Deployment & DevOps (النشر والعمليات) | العزل، والتحقق من السعة والتكلفة، وإجراءات الإطلاق والتراجع (Release/Rollback)، وبوابات الذكاء الاصطناعي الاختيارية | 4 | 0 |
+| M16 | Production Operations (عمليات الإنتاج) | سياسات الاحتفاظ، والتنبيهات، والاستعادة، ومراقبة صحة النظام بعد الإطلاق | 3 | 0 |
 
-## Sequencing and release
+## التسلسل والإطلاق
 
-Use task dependencies over milestone order. Bring AUD-01, NOT-01/02/04, IA-02 and SEM-02 forward. Build catalog/options before schedule and confirmed-course access before protected content. Create the AI schema and hooks with disabled provider integration before publishing files. Design and implement owner cleanup before account delete and semester reset. Verify frontend contracts throughout development. Keep provider and curriculum checks independent of ordinary PDF delivery and base production deployment.
+قدّم تبعيات المهام على الترتيب التسلسلي للمراحل. بكّر بتنفيذ `AUD-01` و`NOT-01/02/04` و`IA-02` و`SEM-02`. ابنِ دليل المقررات وخياراتها قبل الجدول الدراسي، وأنشئ آلية التحقق من الوصول المؤكَّد للمقررات قبل المحتوى المحمي. أنشئ مخطط الذكاء الاصطناعي ونقاط الربط (Hooks) مع تعطيل تكامل المزوّد (Provider Integration) قبل نشر الملفات. صمّم ونفّذ إجراءات التنظيف الخاصة بالوحدات المالكة قبل تنفيذ حذف الحساب وإعادة تعيين الفصل الدراسي. تحقّق من عقود الواجهة الأمامية بشكل مستمر طوال مراحل التطوير. حافظ على استقلالية فحوصات المزوّد والمنهج الدراسي عن تسليم ملفات `PDF` الاعتيادية وعن النشر الأساسي في الإنتاج.
 
-The base release requires verified migrations and routes, security and performance acceptance, deployment and restore evidence, and Owner sign-off. AI activation has separate gates for provider eligibility, curriculum, quality, quota and cost. Use the release checklists linked in the test strategy.
+يتطلب الإطلاق الأساسي ملفات تهجير (`Migrations`) ومسارات (`Routes`) مُتحقَّقًا منها، وقبولًا للأمن والأداء، وأدلة للنشر والاستعادة، واعتماد المالك (`Owner`). أما تفعيل الذكاء الاصطناعي فله بوابات منفصلة تخص أهلية المزوّد، والمنهج الدراسي، والجودة، والحصص (Quotas)، والتكلفة. استخدم قوائم التحقق الخاصة بالإطلاق المرتبطة في استراتيجية الاختبار.
 
-## Risk register
+## سجل المخاطر (Risk Register)
 
-| Risk | Impact | Mitigation | Owner | Verification |
+| الخطر | الأثر | خطة التخفيف (Mitigation) | المسؤول | التحقق |
 |---|---|---|---|---|
-| Frontend source files or unpublished edits are lost | High | Compare source files and working changes with the rollback snapshot and verify a clean clone | Owner / Foundation | FND-01, FND-02 |
-| Credentials or runtime artifacts enter history | High | Inventory tracking and ignore behavior, use secret protection and private access, review archive and backup scope | Owner / Foundation | FND-06 |
-| Bad migration or FK order breaks restore | High | One initial migration per business table, dependency checks, isolated reverse rollback and restore rehearsal | Owner / Foundation | FND-07, VER-01, DEP-03 |
-| Reset, deletion or reassignment races corrupt data | High | Per-operation lock order, term fence, module cleanup and bounded retries for safe deadlocks | SemesterManagement / module owners | LIFE-01–04, VER-03 |
-| OTP, session or browser push state crosses account boundaries | High | Dual proof, epoch revocation, denied privileged bypass, endpoint ownership and dispatch rechecks | IdentityAccess / Notifications | IA-02/04/05, NOT-04/05, VER-03 |
-| Pending team acceptance exceeds capacity or revives cancelled requests | High | Atomic revalidation, membership uniqueness and cancellation contract | ProjectsTeams | PRJ-02/06 |
-| Identifier truncation changes resource identity | High | Unsigned bounds, decimal string JSON IDs and frontend precision fixtures | Foundation / Frontend | FND-08, FE-01, VER-02 |
-| Conversion fails or AI causes PDF unavailability | High | Ready-only file publication, private storage and separately gated asynchronous generation | Courses | CR-09/10, AI-04 |
-| Provider terms, quotas or billing block AI | High | Disable live calls until verified. Reserve quota centrally and prohibit paid fallback | Courses / deployment | AI-02, AI-07, DEP-04 |
-| AI summary is inaccurate or incompatible | High | Authorized golden corpus, existing rubric and renderer acceptance before activation | Courses / Frontend | AI-03/07, FE-06 |
-| Free capacity or backups fail at launch | High | Verify dated quotas and capacity, encrypted offsite backups, measured load and isolated restores | Deployment / Operations | DEP-01, VER-04, OPS-01 |
-| Catalog evidence is incomplete | Medium | Get authoritative codes, syllabi and elective names. Keep gaps explicit | Courses | CR-02, AI-03 |
+| فقدان ملفات مصدر الواجهة الأمامية أو التعديلات غير المنشورة | مرتفع (High) | مقارنة ملفات المصدر والتغييرات الجارية مع لقطة التراجع (`Rollback Snapshot`) والتحقق من نسخة جديدة نظيفة (`Clean Clone`) | Owner / Foundation | FND-01, FND-02 |
+| دخول بيانات الاعتماد أو مخرجات وقت التشغيل إلى سجل Git | مرتفع (High) | جرد الملفات المتتبَّعة وسلوك ملف `.gitignore`، واستخدام حماية الأسرار والوصول الخاص، ومراجعة نطاق الأرشيف والنسخ الاحتياطية | Owner / Foundation | FND-06 |
+| خطأ في ترتيب ملفات التهجير أو المفاتيح الأجنبية (`Foreign Keys`) يُفشل الاستعادة | مرتفع (High) | ملف تهجير إنشاء أولي واحد لكل جدول أعمال، وفحص التبعيات، وتجربة التراجع العكسي المعزول وتدريب الاستعادة | Owner / Foundation | FND-07, VER-01, DEP-03 |
+| حالات التسابق (`Race Conditions`) أثناء إعادة التعيين أو الحذف أو إعادة التوزيع تُفسد البيانات | مرتفع (High) | ترتيب أقفال محدد لكل عملية، وحاجز الفصل الدراسي (`Term Fence`)، والتنظيف عبر الوحدات المالكة، وإعادة محاولة محدودة لحالات الجمود (`Deadlocks`) الآمنة | SemesterManagement / module owners | LIFE-01–04, VER-03 |
+| تسرّب حالة `OTP` أو الجلسة أو إشعارات الدفع في المتصفح عبر حدود الحسابات | مرتفع (High) | الإثبات المزدوج (Dual Proof)، والإلغاء عبر حقبة الجلسة (`Session Epoch`)، ومنع تجاوز التحقق للحسابات ذات الصلاحيات، والتحقق من ملكية نقطة النهاية (Endpoint Ownership)، وإعادة الفحص قبل الإرسال | IdentityAccess / Notifications | IA-02/04/05, NOT-04/05, VER-03 |
+| قبول طلبات الفرق المعلّقة يتجاوز السعة أو يُعيد إحياء طلبات ملغاة | مرتفع (High) | إعادة التحقق الذري (Atomic Revalidation)، وتفرّد العضوية، وعقد الإلغاء | ProjectsTeams | PRJ-02/06 |
+| اقتطاع المعرّفات الرقمية (Identifier Truncation) يغيّر هوية المورد | مرتفع (High) | حدود الأعداد غير السالبة (`Unsigned Bounds`)، وتمثيل معرّفات `JSON` كسلاسل نصية عشرية، واختبارات دقة الأرقام في الواجهة الأمامية | Foundation / Frontend | FND-08, FE-01, VER-02 |
+| فشل التحويل أو الذكاء الاصطناعي يؤدي إلى عدم توفّر ملفات `PDF` | مرتفع (High) | نشر الملفات الجاهزة فقط (`ready`-only)، والتخزين الخاص، والتوليد غير المتزامن (Asynchronous) المحكوم ببوابات منفصلة | Courses | CR-09/10, AI-04 |
+| شروط المزوّد أو الحصص أو الفوترة تعيق عمل الذكاء الاصطناعي | مرتفع (High) | تعطيل الاستدعاءات الحية لحين التحقق، وحجز الحصص مركزيًا، وحظر التحوّل التلقائي إلى البدائل المدفوعة (`Paid Fallback`) | Courses / deployment | AI-02, AI-07, DEP-04 |
+| عدم دقة ملخص الذكاء الاصطناعي أو عدم توافقه | مرتفع (High) | مجموعة مرجعية معتمدة (Authorized Golden Corpus)، ومعيار التقييم المعتمد (Rubric)، وقبول عارض الواجهة الأمامية قبل التفعيل | Courses / Frontend | AI-03/07, FE-06 |
+| فشل السعة المجانية أو النسخ الاحتياطية عند الإطلاق | مرتفع (High) | التحقق من الحصص والسعة المؤرخة، والنسخ الاحتياطية المشفرة خارج الموقع (Offsite)، واختبار الأحمال المُقاسة، والاستعادة المعزولة | Deployment / Operations | DEP-01, VER-04, OPS-01 |
+| عدم اكتمال أدلة دليل المقررات | متوسط (Medium) | الحصول على الرموز الرسمية للمقررات، والمناهج (Syllabi)، وأسماء المقررات الاختيارية، مع إبقاء الفجوات موثقةً صراحةً | Courses | CR-02, AI-03 |
 
-## First task
+## المهمة الأولى
 
-**FND-01 — Baseline repository roots and tracking.** Record the source inventory and rollback evidence. Under FND-02 verify the current frontend files in the root index and the committed tree after an authorized commit. The Owner approved omitting independent frontend ancestry.
+**FND-01 — تأسيس خط الأساس لجذور المستودع والتتبّع.** سجّل جرد ملفات المصدر وأدلة التراجع. وتحت المهمة `FND-02` تحقّق من ملفات الواجهة الأمامية الحالية في فهرس الجذر (`Root Index`) وفي الشجرة المثبّتة (`Committed Tree`) بعد إجراء Commit مصرح به. وقد وافق المالك (`Owner`) على استبعاد السجل التاريخي المستقل للواجهة الأمامية.

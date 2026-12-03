@@ -1,13 +1,14 @@
-# SIM Platform – Notifications Database Design
+# منصة SIM – تصميم قاعدة بيانات الإشعارات (Notifications)
 
-Status: Logical schema approved; implementation details pending.
+الحالة: المخطط المنطقي (`Logical Schema`) معتمد؛ تفاصيل التنفيذ معلّقة لحين الاستكمال.
 
-## Standards
-MySQL InnoDB, utf8mb4, utf8mb4_unicode_ci. Plural snake_case tables and snake_case columns. All primary keys are BIGINT UNSIGNED AUTO_INCREMENT. Foreign keys match referenced types. DATETIME values are UTC; display in Africa/Cairo. Use Laravel migrations. All foreign keys use ON UPDATE RESTRICT.
+## المعايير
+
+قاعدة البيانات من نوع MySQL بمحرك InnoDB، مع الترميز `utf8mb4` ومقارنة النصوص `utf8mb4_unicode_ci`. تُسمى الجداول بصيغة الجمع `snake_case` والأعمدة بصيغة `snake_case`. جميع المفاتيح الأساسية من النوع `BIGINT UNSIGNED AUTO_INCREMENT`. تطابق المفاتيح الأجنبية (`Foreign Keys`) أنواع الأعمدة المرجعية. تُخزَّن قيم `DATETIME` بتوقيت `UTC` وتُعرض بتوقيت `Africa/Cairo`. تُستخدم Laravel Migrations. وتعتمد جميع المفاتيح الأجنبية القيد `ON UPDATE RESTRICT`.
 
 ## 1. notifications
 
-| Column | Type | Constraints |
+| العمود | النوع | القيود |
 |---|---|---|
 | id | BIGINT UNSIGNED | PK, AUTO_INCREMENT |
 | message | TEXT | NOT NULL |
@@ -16,15 +17,15 @@ MySQL InnoDB, utf8mb4, utf8mb4_unicode_ci. Plural snake_case tables and snake_ca
 | created_by | BIGINT UNSIGNED | NULL, FK users.id |
 | created_at | DATETIME | NOT NULL |
 
-Category values: `courses`, `schedule`, `assignments`, `exams`, `projects`, `announcements`, `account`, `system`.
-Type values: `manual`, `automatic`.
-Manual notifications require an authorized Admin or Owner sender at creation, validated in Laravel. Automatic notifications have NULL created_by. A deleted sender also results in NULL. Notifications are immutable; no updated_at, title or data column. Navigation uses category rather than stored item links.
+قيم `category`: `courses`، `schedule`، `assignments`، `exams`، `projects`، `announcements`، `account`، `system`.
+قيم `type`: `manual`، `automatic`.
+تتطلب الإشعارات اليدوية (`manual`) مرسِلًا مفوّضًا بدور المسؤول (`Admin`) أو المالك (`Owner`) وقت الإنشاء، ويتم التحقق من ذلك في Laravel. أما الإشعارات التلقائية (`automatic`) فتكون قيمة `created_by` فيها `NULL`. كما يؤدي حذف حساب المرسِل إلى تحوّل `created_by` إلى `NULL`. الإشعارات غير قابلة للتعديل (`Immutable`)؛ ولا توجد أعمدة `updated_at` أو `title` أو `data`. يعتمد التنقل داخل التطبيق على `category` بدلًا من تخزين روابط مباشرة للعناصر.
 
-Indexes: PRIMARY KEY (id), INDEX (created_by), INDEX (created_at), INDEX (category, created_at).
+الفهارس (`Indexes`): `PRIMARY KEY (id)`، `INDEX (created_by)`، `INDEX (created_at)`، `INDEX (category, created_at)`.
 
 ## 2. notification_recipients
 
-| Column | Type | Constraints |
+| العمود | النوع | القيود |
 |---|---|---|
 | id | BIGINT UNSIGNED | PK, AUTO_INCREMENT |
 | notification_id | BIGINT UNSIGNED | NOT NULL, FK notifications.id |
@@ -32,13 +33,13 @@ Indexes: PRIMARY KEY (id), INDEX (created_by), INDEX (created_at), INDEX (catego
 | read_at | DATETIME | NULL DEFAULT NULL |
 | deleted_at | DATETIME | NULL DEFAULT NULL |
 
-One row per notification and recipient. NULL read_at means unread. Non-NULL deleted_at hides the notification from that student while preserving admin statistics. No created_at or updated_at; notification creation time is obtained from notifications. Recipient membership is determined at creation.
+صف واحد لكل إشعار ومستلم. تعني قيمة `read_at` الفارغة (`NULL`) أن الإشعار غير مقروء. وتؤدي قيمة `deleted_at` غير الفارغة إلى إخفاء الإشعار عن ذلك الطالب مع الحفاظ على إحصاءات المسؤولين (`Admin`). لا يوجد عمود `created_at` أو `updated_at`؛ حيث يُستمد وقت إنشاء الإشعار من جدول `notifications`. وتُحدَّد قائمة المستلمين وقت إنشاء الإشعار.
 
-Indexes: PRIMARY KEY (id), UNIQUE (notification_id, user_id), INDEX (user_id, deleted_at, read_at).
+الفهارس (`Indexes`): `PRIMARY KEY (id)`، `UNIQUE (notification_id, user_id)`، `INDEX (user_id, deleted_at, read_at)`.
 
 ## 3. notification_preferences
 
-| Column | Type | Constraints |
+| العمود | النوع | القيود |
 |---|---|---|
 | id | BIGINT UNSIGNED | PK, AUTO_INCREMENT |
 | user_id | BIGINT UNSIGNED | NOT NULL, UNIQUE, FK users.id |
@@ -46,13 +47,13 @@ Indexes: PRIMARY KEY (id), UNIQUE (notification_id, user_id), INDEX (user_id, de
 | created_at | DATETIME | NOT NULL |
 | updated_at | DATETIME | NOT NULL |
 
-One record per student, created in the account creation transaction. The preference applies across devices and does not override browser permissions or affect in-app delivery.
+سجل واحد لكل طالب، يُنشأ ضمن معاملة إنشاء الحساب (`Database Transaction`). يسري هذا التفضيل عبر جميع الأجهزة ولا يتجاوز أذونات المتصفح ولا يؤثر على تسليم الإشعارات داخل التطبيق.
 
-Indexes: PRIMARY KEY (id), UNIQUE (user_id).
+الفهارس (`Indexes`): `PRIMARY KEY (id)`، `UNIQUE (user_id)`.
 
 ## 4. push_subscriptions
 
-| Column | Type | Constraints |
+| العمود | النوع | القيود |
 |---|---|---|
 | id | BIGINT UNSIGNED | PK, AUTO_INCREMENT |
 | user_id | BIGINT UNSIGNED | NOT NULL, FK users.id |
@@ -64,13 +65,13 @@ Indexes: PRIMARY KEY (id), UNIQUE (user_id).
 | created_at | DATETIME | NOT NULL |
 | updated_at | DATETIME | NOT NULL |
 
-Store the original endpoint for delivery and its SHA-256 hexadecimal hash for uniqueness and lookup. Laravel must compute the hash from the exact endpoint. p256dh and auth come from the browser and support Web Push encryption. Expiration is optional because browsers may not supply it. A student can have multiple subscriptions.
+يُخزَّن عنوان `endpoint` الأصلي لأغراض التسليم، مع تخزين بصمته السداسية العشرية بنظام `SHA-256` في `endpoint_hash` لفرض التفرد والبحث السريع. يجب أن يحسب Laravel البصمة من قيمة `endpoint` الدقيقة. وتأتي قيمتا `p256dh` و`auth` من المتصفح لدعم تشفير Web Push. أما `expiration_time` فاختياري لأن المتصفحات قد لا تزوّد المنصة به. ويمكن للطالب امتلاك عدة اشتراكات (`Push Subscriptions`).
 
-Indexes: PRIMARY KEY (id), UNIQUE (endpoint_hash), INDEX (user_id).
+الفهارس (`Indexes`): `PRIMARY KEY (id)`، `UNIQUE (endpoint_hash)`، `INDEX (user_id)`.
 
-## 5. Relationships and foreign keys
+## 5. العلاقات والمفاتيح الأجنبية
 
-| Foreign key | Referenced key | ON DELETE | ON UPDATE |
+| المفتاح الأجنبي | المفتاح المرجعي | ON DELETE | ON UPDATE |
 |---|---|---|---|
 | notifications.created_by | users.id | SET NULL | RESTRICT |
 | notification_recipients.notification_id | notifications.id | CASCADE | RESTRICT |
@@ -78,21 +79,24 @@ Indexes: PRIMARY KEY (id), UNIQUE (endpoint_hash), INDEX (user_id).
 | notification_preferences.user_id | users.id | RESTRICT | RESTRICT |
 | push_subscriptions.user_id | users.id | RESTRICT | RESTRICT |
 
-Notifications to recipients: one-to-many. Users to recipients and subscriptions: one-to-many. Users to preferences: one-to-zero-or-one at database level; one per student enforced by account creation workflow. Users to manually created notifications: one-to-many, optional sender reference.
+علاقة `notifications` بـ `notification_recipients`: واحد إلى متعدد (One-to-Many). علاقة `users` بكل من المستلمين والاشتراكات: واحد إلى متعدد. علاقة `users` بالتفضيلات: واحد إلى صفر-أو-واحد على مستوى قاعدة البيانات، ويُفرض وجود سجل واحد لكل طالب عبر سير عمل إنشاء الحساب. علاقة `users` بالإشعارات اليدوية المنشأة: واحد إلى متعدد، مع مرجع اختياري للمرسِل.
 
-## 6. Integrity and queries
-Unique constraints prevent duplicate recipients, preference records and endpoint hashes. No additional CHECK constraints were approved. Student queries exclude deleted_at IS NOT NULL and restrict user_id to the authenticated student. Admin recipient statistics include student-deleted records. Read status derives from read_at. The five counters derive from recipient records joined to notifications; no stored counters. Use notification created_at for date filters and ordering.
+## 6. السلامة والاستعلامات
 
-## 7. Lifecycle and cleanup
-Laravel Scheduler deletes notifications at 30 days from creation. Foreign-key cascade deletes recipient records. Term reset deletes notifications with categories courses, schedule, assignments, exams and projects; other categories retain normal expiry. Preferences and subscriptions survive term reset.
+تمنع قيود التفرد (`UNIQUE`) تكرار المستلمين، وسجلات التفضيلات، وبصمات `endpoint_hash`. ولم تُعتمد أي قيود `CHECK` إضافية. تستبعد استعلامات الطالب السجلات التي تكون فيها `deleted_at IS NOT NULL` وتقيّد `user_id` بالطالب المصادَق عليه (`Authenticated Student`). بينما تشمل إحصاءات المستلمين لدى المسؤولين السجلات التي حذفها الطلاب. وتُشتق حالة القراءة من `read_at`. كما تُشتق العدادات الخمسة من سجلات المستلمين المربوطة بجدول `notifications` دون تخزين عدادات منفصلة. ويُستخدم `created_at` الخاص بجدول `notifications` للتصفية حسب التاريخ والترتيب.
 
-Account deletion explicitly removes recipient, preference and subscription records within the cross-module database transaction before deleting the user. Disable push without deleting subscriptions; resume for valid subscriptions when enabled. Delete confirmed invalid or expired subscriptions. Stop push for banned accounts. Logout from all devices deletes all subscriptions for the account.
+## 7. دورة الحياة والتنظيف
 
-## 8. Implementation boundaries
-Notifications owns all four tables. Other modules publish relevant events; Notifications handles recipient selection, persistence and delivery. Laravel Reverb provides in-app real-time updates; Laravel Queues handles background push delivery. PWA, Service Worker, Web Push API and VAPID support browser delivery.
+يقوم `Laravel Scheduler` بحذف الإشعارات بعد مرور 30 يومًا على إنشائها، ويؤدي الحذف المتسلسل للمفتاح الأجنبي (`ON DELETE CASCADE`) إلى حذف سجلات المستلمين تلقائيًا. وعند إعادة ضبط الفصل الدراسي (الترم)، تُحذف الإشعارات التابعة للفئات `courses` و`schedule` و`assignments` و`exams` و`projects`، بينما تحتفظ الفئات الأخرى بمدة انتهاء الصلاحية المعتادة. وتبقى التفضيلات (`notification_preferences`) والاشتراكات (`push_subscriptions`) محفوظة بعد إعادة ضبط الفصل الدراسي.
 
-Exact transaction boundaries for notification creation, queue retry/deduplication, subscription ownership on shared browsers, and race handling remain implementation decisions. No additional columns or indexes are approved for these concerns. Protect endpoint and auth values from unauthorized exposure. The schema has not been executed or migration-tested.
+عند حذف الحساب، يجب إزالة سجلات المستلمين والتفضيلات والاشتراكات صراحةً ضمن معاملة قاعدة البيانات المشتركة عبر الموديولات قبل حذف سجل المستخدم. وعند تعطيل الإشعارات الفورية (`Push Notifications`) لا تُحذف الاشتراكات، بل يُستأنف الإرسال للاشتراكات الصالحة عند إعادة التفعيل. يجب حذف الاشتراكات المؤكَّد عدم صلاحيتها أو انتهاء مدتها. كما يجب إيقاف الإشعارات الفورية للحسابات المحظورة (`Banned`). ويؤدي تسجيل الخروج من جميع الأجهزة إلى حذف جميع الاشتراكات التابعة للحساب.
 
-## Implementation planning alignment — 2026-12-02
+## 8. حدود التنفيذ
 
-The categories are courses, schedule, assignments, exams, projects, announcements, account and system. Derive Today, Yesterday and Older using Africa/Cairo calendar dates. Retain notifications for 30 days. A subscription is account-owned. Suppress old-account delivery during shared-browser account switches, remove subscriptions on logout per the existing policy, block banned recipients, drop expired or invalid subscriptions, and recheck account and endpoint at dispatch. Keep unverified cross-owner transfer fail-closed (D12).
+يمتلك موديول الإشعارات (`Notifications`) الجداول الأربعة بالكامل. تنشر الموديولات الأخرى الأحداث ذات الصلة، بينما يتولى موديول الإشعارات اختيار المستلمين والحفظ والتسليم. يوفر `Laravel Reverb` التحديثات الفورية داخل التطبيق، بينما تتولى `Laravel Queues` إرسال الإشعارات الفورية (`Push Notifications`) في الخلفية. وتدعم تقنيات `PWA` و`Service Worker` و`Web Push API` و`VAPID` (بروتوكول تعريف خادم التطبيق لإرسال إشعارات المتصفح) التسليم عبر المتصفح.
+
+تبقى الحدود الدقيقة لمعاملات إنشاء الإشعارات، وإعادة المحاولة ومنع التكرار في قوائم الانتظار (`Queue Retry/Deduplication`)، وملكية الاشتراك على المتصفحات المشتركة، ومعالجة حالات التسابق (`Race Conditions`) قرارات تنفيذية لاحقة. ولم تُعتمد أي أعمدة أو فهارس إضافية لهذه الجوانب. يجب حماية قيم `endpoint` و`auth` من أي انكشاف غير مصرّح به. ولم يتم تنفيذ هذا المخطط أو اختبار Laravel Migrations الخاصة به بعد.
+
+## المواءمة مع تخطيط التنفيذ — 2026-12-02
+
+الفئات المعتمدة هي: `courses` و`schedule` و`assignments` و`exams` و`projects` و`announcements` و`account` و`system`. يجب اشتقاق تصنيفات "اليوم" (Today) و"أمس" (Yesterday) و"أقدم" (Older) باستخدام التواريخ التقويمية لتوقيت `Africa/Cairo`. تُحفظ الإشعارات لمدة 30 يومًا. الاشتراك (`Subscription`) مملوك للحساب؛ لذا يجب كبت التسليم للحساب القديم أثناء التبديل بين الحسابات على متصفح مشترك، وإزالة الاشتراكات عند تسجيل الخروج وفق السياسة المعتمدة، ومنع الإرسال للمستلمين المحظورين، وإسقاط الاشتراكات المنتهية أو غير الصالحة، وإعادة التحقق من الحساب و`endpoint` وقت الإرسال (`Dispatch`). كما يجب الإبقاء على نقل ملكية الاشتراك غير المتحقق منه بين مالكين مختلفين على مبدأ الإغلاق الآمن عند الفشل (`Fail-Closed`) وفق `D12`.

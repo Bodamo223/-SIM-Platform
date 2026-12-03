@@ -1,12 +1,12 @@
-# Module Communication – Architecture Design Document
+# التواصل بين الوحدات (`Module Communication`) – وثيقة التصميم المعماري
 
-**Project:** SIM Platform  
-**Phase:** Architecture Design  
-**Status:** Completed & Approved
+**المشروع:** منصة SIM  
+**المرحلة:** التصميم المعماري (`Architecture Design`)  
+**الحالة:** مكتملة ومعتمدة
 
 ---
 
-## 1. Overview
+## 1. نظرة عامة (`Overview`)
 
 تهدف هذه المرحلة إلى تحديد كيفية التواصل والتكامل بين Modules منصة SIM، مع الحفاظ على استقلالية كل Module ومسؤولياته.
 
@@ -19,18 +19,18 @@
 - قواعد حذف البيانات وتصفير الترم.
 - قواعد الوصول إلى بيانات الموديولات الأخرى.
 
-## 2. Architectural Communication Rules
+## 2. قواعد التواصل المعماري (`Architectural Communication Rules`)
 
 تعتمد المنصة القواعد التالية:
 
-### 2.1 Module Isolation
+### 2.1 عزل الوحدات (`Module Isolation`)
 
 - كل Module مسؤول عن بياناته وBusiness Logic الخاصة به.
 - ممنوع على أي Module قراءة أو تعديل جداول Module آخر مباشرة.
 - التواصل بين الموديولات يتم من خلال Services أو Domain Events.
 - كل Module ينفذ التعديلات على بياناته بنفسه.
 
-### 2.2 Service Calls
+### 2.2 استدعاءات الخدمات (`Service Calls`)
 
 تُستخدم عندما يحتاج Module إلى بيانات أو نتيجة فورية من Module آخر.
 
@@ -39,7 +39,7 @@
 - الحصول على بيانات المقرر من Courses.
 - التحقق من المقررات الموجودة في جدول الطالب المعتمد.
 
-### 2.3 Domain Events
+### 2.3 أحداث النطاق (`Domain Events`)
 
 تُستخدم للإعلان عن حدوث تغيير تحتاج Modules أخرى إلى الاستجابة له.
 
@@ -51,7 +51,7 @@
 
 الموديول الذي يرسل الحدث لا ينفذ Business Logic الخاصة بالموديولات المستقبلة.
 
-## 3. Identity & Access Integrations
+## 3. تكاملات `Identity & Access`
 
 ### 3.1 Identity & Access ↔ User Schedule
 
@@ -60,7 +60,7 @@
 - لا يتم إنشاء جدول تلقائي عند إنشاء حساب جديد.
 - User Schedule يستعلم من Identity & Access عن بيانات الهوية وحالة الحساب عند الحاجة.
 
-**Communication:** Service Calls + Coordinated Deletion.
+**آلية التواصل:** `Service Calls` + حذف منسّق (`Coordinated Deletion`).
 
 ### 3.2 Identity & Access ↔ Assignments
 
@@ -68,7 +68,7 @@
 - Assignments ينفذ الحذف على بياناته.
 - عند عرض بيانات الطالب للإدارة، يستعلم Assignments عن الاسم وStudent ID من Identity & Access.
 
-**Communication:** Service Calls + Coordinated Deletion.
+**آلية التواصل:** `Service Calls` + حذف منسّق (`Coordinated Deletion`).
 
 ### 3.3 Identity & Access ↔ Exams
 
@@ -77,7 +77,7 @@
 - لا توجد بيانات امتحانات شخصية للطالب تحتاج إلى حذف عند حذف حسابه.
 - يحتفظ Audit Log بهوية المسؤول التاريخية.
 
-**Communication:** Service Calls.
+**آلية التواصل:** `Service Calls`.
 
 ### 3.4 Identity & Access ↔ Projects & Teams
 
@@ -87,7 +87,7 @@
 - عند حذف حساب طالب، يطلب Identity & Access من Projects & Teams حذف البيانات التابعة له.
 - Projects & Teams ينفذ الحذف بنفسه.
 
-**Communication:** Service Calls + Coordinated Deletion.
+**آلية التواصل:** `Service Calls` + حذف منسّق (`Coordinated Deletion`).
 
 ### 3.5 Identity & Access ↔ Notifications
 
@@ -101,7 +101,7 @@ Notifications مسؤول عن تنفيذ الحذف.
 
 يمكن الاستعلام من Identity & Access عن بيانات الحساب عند الحاجة لعرض معلومات المستلمين.
 
-**Communication:** Service Calls + Coordinated Deletion.
+**آلية التواصل:** `Service Calls` + حذف منسّق (`Coordinated Deletion`).
 
 ### 3.6 Identity & Access ↔ Audit Log
 
@@ -115,15 +115,15 @@ Identity & Access يرسل أحداث العمليات الإدارية إلى A
 
 Audit Log مسؤول عن حفظ السجلات.
 
-**Historical Identity Preservation:**
+**الحفاظ على الهوية التاريخية (`Historical Identity Preservation`):**
 
 - لا يعتمد السجل التاريخي على وجود حساب المسؤول حاليًا.
 - يحتفظ باسم المسؤول وStudent ID كما كانا وقت تنفيذ العملية.
 - تظل السجلات محفوظة حتى بعد حذف الحساب أو تغيير بياناته.
 
-**Communication:** Domain Events.
+**آلية التواصل:** `Domain Events`.
 
-## 4. Courses Integrations
+## 4. تكاملات `Courses`
 
 ### 4.1 Courses ↔ User Schedule
 
@@ -172,7 +172,7 @@ Courses لا يتولى معالجة تعارضات جداول الطلاب.
 - Courses يحتفظ ببيانات الملف الوصفية، مثل الاسم والنوع والحجم والمعرف.
 - File Storage لا يقرر متى يُحذف الملف؛ القرار يعود إلى الموديول المالك للمحتوى.
 
-## 5. User Schedule Integrations
+## 5. تكاملات `User Schedule`
 
 ### 5.1 User Schedule ↔ Assignments
 
@@ -184,7 +184,7 @@ Courses لا يتولى معالجة تعارضات جداول الطلاب.
 - إذا أعاد الطالب المقرر إلى جدوله المعتمد، يستعيد الوصول إلى حالاته السابقة.
 - عند تصفير الترم، يحذف Assignments بيانات التكليفات وحالات التسليم.
 
-**Communication:** Service Calls.
+**آلية التواصل:** `Service Calls`.
 
 ### 5.2 User Schedule ↔ Exams
 
@@ -193,7 +193,7 @@ Courses لا يتولى معالجة تعارضات جداول الطلاب.
 - يستعلم عن الطلاب المسجلين في المقررات للتحقق من تعارض امتحانات مقررات مختلفة.
 - Exams مسؤول عن منطق التحقق من تعارض الامتحانات.
 
-**Communication:** Service Calls.
+**آلية التواصل:** `Service Calls`.
 
 ### 5.3 User Schedule ↔ Projects & Teams
 
@@ -210,15 +210,15 @@ Courses لا يتولى معالجة تعارضات جداول الطلاب.
 
 User Schedule لا يتولى تعديل عضويات الفرق بنفسه.
 
-**Communication:** Service Calls + Domain Events.
+**آلية التواصل:** `Service Calls` + `Domain Events`.
 
-## 6. Modules ↔ Notifications
+## 6. الوحدات (`Modules`) ↔ `Notifications`
 
 Notifications هو المسؤول المركزي عن إنشاء الإشعارات وإدارة المستلمين وحالات القراءة وإرسال Push Notifications.
 
 تقوم الموديولات بإرسال Domain Events عند وقوع الأحداث التي تتطلب إشعارات.
 
-### 6.1 Event Sources
+### 6.1 مصادر الأحداث (`Event Sources`)
 
 **Courses**
 - إنشاء تغيير استثنائي لموعد محاضرة أو سكشن.
@@ -250,7 +250,7 @@ Notifications هو المسؤول المركزي عن إنشاء الإشعار�
 - تغيير قائد الفريق.
 - مغادرة عضو.
 
-### 6.2 Notification Processing
+### 6.2 معالجة الإشعارات (`Notification Processing`)
 
 - الموديول المصدر يرسل الحدث.
 - Notifications يستقبل الحدث.
@@ -259,7 +259,7 @@ Notifications هو المسؤول المركزي عن إنشاء الإشعار�
 - يدير Read/Unread.
 - يرسل Push للمستخدمين الذين فعّلوا هذه الخاصية.
 
-### 6.3 One-Time Schedule Changes
+### 6.3 التغييرات الاستثنائية لمرة واحدة في الجدول (`One-Time Schedule Changes`)
 
 عند إنشاء أو تعديل تغيير استثنائي لموعد:
 
@@ -270,13 +270,13 @@ Notifications هو المسؤول المركزي عن إنشاء الإشعار�
 
 Notifications مسؤول عن الإشعار، بينما Courses مسؤول عن بيانات التغيير وUser Schedule مسؤول عن معالجة تأثيره على جداول الطلاب عند الحاجة.
 
-## 7. Modules ↔ Audit Log
+## 7. الوحدات (`Modules`) ↔ `Audit Log`
 
 Audit Log يستقبل الأحداث الإدارية من الموديولات المسؤولة عنها.
 
-### Modules that send Audit Events
+### الوحدات التي ترسل أحداث التدقيق (`Audit Events`)
 
-| Module | Operations |
+| الوحدة (`Module`) | العمليات (`Operations`) |
 |---|---|
 | Identity & Access | إنشاء الحسابات وتعديلها وحذفها إداريًا، Ban/Unban، تغيير الأدوار |
 | Courses | إنشاء وحذف Lecture/Section، تعديل البيانات، رفع وحذف الملفات، حذف المقرر |
@@ -284,43 +284,43 @@ Audit Log يستقبل الأحداث الإدارية من الموديولات
 | Exams | Create / Update / Delete |
 | Notifications | العمليات الإدارية الخاصة بالإشعارات |
 
-### Modules without Administrative Audit Records
+### الوحدات التي لا تمتلك سجلات تدقيق إدارية (`Administrative Audit Records`)
 
 - Projects & Teams: لا يسجل عملياته في Audit Log وفق القرار المعتمد.
 - User Schedule: تعديلات جداول الطلاب لا تسجل في Administrative Audit Log.
 
 Audit Log يحتفظ بالسجلات التاريخية حتى بعد حذف البيانات التشغيلية المرتبطة بها.
 
-## 8. Admin Dashboard Integrations
+## 8. تكاملات `Admin Dashboard`
 
 Admin Dashboard هي Presentation / Query Layer وليست Module مالكًا للبيانات.
 
-### Communication Rules
+### قواعد التواصل (`Communication Rules`)
 
 - تستعلم Dashboard من الموديولات من خلال Services أو Query Interfaces.
 - لا تقرأ جداول الموديولات مباشرة.
 - كل Module مسؤول عن حساب الإحصائيات الخاصة ببياناته.
 - Dashboard تجمع النتائج وتعرضها.
 
-### Data Sources
+### مصادر البيانات (`Data Sources`)
 
-| Dashboard Data | Source Module |
+| بيانات لوحة التحكم (`Dashboard Data`) | الوحدة المصدر (`Source Module`) |
 |---|---|
-| Total Students | Identity & Access |
-| Active Students | Identity & Access |
-| Banned Students | Identity & Access |
-| Courses | Courses |
-| Content Analytics | Courses |
-| Assignments | Assignments |
-| Exams | Exams |
-| Projects | Projects & Teams |
-| Notifications Statistics | Notifications |
-| Recent Activity | Audit Log |
-| Incomplete Schedules | User Schedule |
+| إجمالي الطلاب (`Total Students`) | Identity & Access |
+| الطلاب النشطون (`Active Students`) | Identity & Access |
+| الطلاب المحظورون (`Banned Students`) | Identity & Access |
+| المقررات الدراسية (`Courses`) | Courses |
+| تحليلات المحتوى (`Content Analytics`) | Courses |
+| التكليفات (`Assignments`) | Assignments |
+| الامتحانات (`Exams`) | Exams |
+| المشروعات (`Projects`) | Projects & Teams |
+| إحصائيات الإشعارات (`Notifications Statistics`) | Notifications |
+| النشاط الأخير (`Recent Activity`) | Audit Log |
+| الجداول غير المكتملة (`Incomplete Schedules`) | User Schedule |
 
-## 9. Shared Infrastructure Integrations
+## 9. تكاملات البنية التحتية المشتركة (`Shared Infrastructure Integrations`)
 
-### 9.1 Queue Management
+### 9.1 إدارة قوائم الانتظار (`Queue Management`)
 
 - الموديول يرسل Job عند الحاجة إلى تنفيذ عملية غير متزامنة.
 - Queue Management يتولى تخزين المهام وتشغيلها وإعادة المحاولة عند الفشل.
@@ -329,7 +329,7 @@ Admin Dashboard هي Presentation / Query Layer وليست Module مالكًا �
 
 مثال: Courses يرسل Job لتوليد AI Summary، والـ Worker ينفذ منطق التوليد التابع لـ Courses.
 
-### 9.2 Scheduled Tasks
+### 9.2 المهام المجدولة (`Scheduled Tasks`)
 
 - كل Module يحدد العمليات الدورية التي يحتاج إليها.
 - Scheduled Tasks يحدد مواعيد تشغيلها.
@@ -343,7 +343,7 @@ Admin Dashboard هي Presentation / Query Layer وليست Module مالكًا �
 
 Scheduled Tasks لا ينفذ Business Logic بنفسه.
 
-### 9.3 Redis / Caching
+### 9.3 `Redis` / التخزين المؤقت (`Caching`)
 
 - كل Module يحدد البيانات التي يحتاج إلى تخزينها مؤقتًا.
 - يستخدم Laravel Cache API للتعامل مع Redis.
@@ -351,7 +351,7 @@ Scheduled Tasks لا ينفذ Business Logic بنفسه.
 - Redis يوفر التخزين المشترك ولا يحتوي على Business Logic.
 - يمكن استخدام Redis أيضًا كـ Queue Backend وSession Storage وRate Limiting وOnline Presence.
 
-### 9.4 Real-Time Communication
+### 9.4 الاتصال الفوري (`Real-Time Communication`)
 
 تعتمد المنصة على Laravel Reverb.
 
@@ -364,9 +364,9 @@ Scheduled Tasks لا ينفذ Business Logic بنفسه.
 - Notifications: الإشعارات الجديدة.
 - Courses: تغييرات المواعيد الاستثنائية.
 
-## 10. Cross-Module Deletion Rules
+## 10. قواعد الحذف عبر الوحدات (`Cross-Module Deletion Rules`)
 
-### 10.1 Account Deletion
+### 10.1 حذف الحساب (`Account Deletion`)
 
 Identity & Access هو المسؤول عن تنسيق حذف الحساب.
 
@@ -381,17 +381,17 @@ Identity & Access هو المسؤول عن تنسيق حذف الحساب.
 
 لا يتم حذف بيانات الموديولات الأخرى مباشرة من Identity & Access.
 
-### 10.2 Course Deletion
+### 10.2 حذف المقرر الدراسي (`Course Deletion`)
 
-Course definitions cannot be deleted or deactivated by any role. No course-deletion workflow or event is implemented. Course selection removal and term reset are distinct operations.
+لا يمكن حذف تعريفات المقررات الدراسية أو تعطيلها بواسطة أي دور. ولا يُنفَّذ أي سير عمل أو حدث لحذف مقرر دراسي. وتُعد إزالة اختيار المقرر الدراسي وتصفير الفصل الدراسي عمليتين منفصلتين.
 
-### 10.3 Term Reset
+### 10.3 تصفير الفصل الدراسي (`Term Reset`)
 
 Owner يبدأ عملية التصفير يدويًا من Admin Dashboard.
 
 الموديولات المشاركة:
 
-| Module | Reset Responsibility |
+| الوحدة (`Module`) | مسؤولية التصفير (`Reset Responsibility`) |
 |---|---|
 | Courses | حذف المحتوى التعليمي والمواعيد التشغيلية والملفات التابعة، وتصفير إحصائيات المشاهدة |
 | User Schedule | حذف جداول الطلاب واختيارات المقررات |
@@ -405,7 +405,7 @@ Owner يبدأ عملية التصفير يدويًا من Admin Dashboard.
 - Identity & Access.
 - Audit Log.
 
-**Term Reset Rules:**
+**قواعد تصفير الفصل الدراسي (`Term Reset Rules`):**
 
 - التصفير يدوي بواسطة Owner.
 - يجب أن تشارك الموديولات في حذف البيانات التي تملكها.
@@ -414,7 +414,7 @@ Owner يبدأ عملية التصفير يدويًا من Admin Dashboard.
 - لا نحتفظ بأرشيف للمحتوى التشغيلي القديم.
 - تفاصيل Transactions وFailure Recovery وRollback تحدد في Integration & Transactions.
 
-## 11. Final Architectural Decisions
+## 11. القرارات المعمارية النهائية (`Final Architectural Decisions`)
 
 1. Modular Monolith هو الأسلوب المعماري المعتمد.
 2. كل Module يمتلك بياناته وBusiness Logic الخاصة به.
@@ -428,7 +428,7 @@ Owner يبدأ عملية التصفير يدويًا من Admin Dashboard.
 10. حذف الحساب وتصفير الترم عمليات متعددة الموديولات تحتاج تنسيقًا مركزيًا.
 11. تفاصيل Transactions وRetries وOutbox وFailure Recovery مؤجلة إلى Integration & Transactions.
 
-## 12. Pending Technical Design
+## 12. التصميم التقني المعلّق (`Pending Technical Design`)
 
 لم يتم تحديد تفاصيل التنفيذ التالية في هذه المرحلة:
 
@@ -446,13 +446,13 @@ Owner يبدأ عملية التصفير يدويًا من Admin Dashboard.
 
 ---
 
-**Document Status: Completed & Approved**  
-**Next Phase: Database Architecture**
+**حالة الوثيقة: مكتملة ومعتمدة**  
+**المرحلة التالية: معمارية قاعدة البيانات (`Database Architecture`)**
 
 
-## Baseline precedence
-See `../00-governance/BASELINE_RULES.md` and `OPEN_DECISIONS.md`. Older conflicting statements are not implementation authority.
+## أسبقية الخط الأساسي (`Baseline precedence`)
+راجع `../00-governance/BASELINE_RULES.md` و`OPEN_DECISIONS.md`. لا تُعد العبارات الأقدم المتعارضة معها مرجعية للتنفيذ.
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-**SemesterManagement** owns `semesters`, active-term reads and lifecycle guarding. It coordinates reset through owning module services. Completed semester IDs, numbers and dates are retained permanently. Audit records the successful administrative lifecycle mutation atomically. Projects audits administrative project CRUD and leader reassignment. AI retry and withdrawal audit through Courses. See the [dependency map](../08-implementation-planning/SIM_Module_Dependency_Map.md) for the phased graph.
+تمتلك **`SemesterManagement`** جدول `semesters`، وقراءات الفصل الدراسي النشط، وحماية دورة حياة الفصل الدراسي (`Lifecycle guarding`). كما تُنسّق عملية التصفير من خلال خدمات الوحدات المالكة. يتم الاحتفاظ بمعرّفات الفصول الدراسية المكتملة وأرقامها وتواريخها بشكل دائم. يُسجّل `Audit Log` تغييرات دورة الحياة الإدارية الناجحة بشكل ذري (`Atomically`). تُدقّق `Projects` عمليات `CRUD` الإدارية للمشروعات وإعادة تعيين القائد في `Audit Log`. كما تُدقّق عمليات إعادة محاولة الذكاء الاصطناعي وسحب الملخصات من خلال `Courses`. راجع [خريطة الاعتماديات](../08-implementation-planning/SIM_Module_Dependency_Map.md) للاطلاع على المخطط المرحلي.

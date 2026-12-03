@@ -1,12 +1,14 @@
-# SIM Platform — Administrative Audit Log Database Design
+# منصة SIM — تصميم قاعدة بيانات سجل التدقيق الإداري (`Audit Log`)
 
-Status: Design completed under Owner delegation; integration review and migration testing pending.
+الحالة: اكتمل التصميم بتفويض من المالك (`Owner`)؛ مراجعة التكامل واختبار الترحيلات (`Migrations`) معلقة لحين الاعتماد.
 
-## Standards
-MySQL InnoDB, utf8mb4/utf8mb4_unicode_ci, snake_case, BIGINT UNSIGNED identifiers, UTC DATETIME, Africa/Cairo display, Laravel migrations. One module-owned table: audit_logs.
+## المعايير
 
-## Schema
-| Column | Type | Constraints |
+MySQL InnoDB، والترميز والترتيب `utf8mb4`/`utf8mb4_unicode_ci`، وتسمية `snake_case`، ومعرّفات من نوع `BIGINT UNSIGNED`، وقيم `DATETIME` بتوقيت `UTC` مع العرض بتوقيت `Africa/Cairo`، وLaravel Migrations. جدول واحد فقط مملوك للوحدة: `audit_logs`.
+
+## المخطط (`Schema`)
+
+| العمود | النوع | القيود |
 |---|---|---|
 | id | BIGINT UNSIGNED | PRIMARY KEY AUTO_INCREMENT |
 | actor_id | BIGINT UNSIGNED | NULL, FK users.id |
@@ -22,34 +24,39 @@ MySQL InnoDB, utf8mb4/utf8mb4_unicode_ci, snake_case, BIGINT UNSIGNED identifier
 | new_values | JSON | NULL |
 | created_at | DATETIME | NOT NULL |
 
-No updated_at or deleted_at. No arbitrary defaults. actor_id is required at creation by application validation and becomes NULL when the actor is deleted. Actor snapshots remain unchanged. entity_type uses a stable application allowlist, not PHP class names. entity_id is a historical polymorphic identifier, not a foreign key. No uniqueness constraint on actor/entity/action because repeated legitimate operations are possible.
+لا يوجد عمود `updated_at` ولا `deleted_at`، ولا قيم افتراضية عشوائية. يُشترط وجود `actor_id` عند الإنشاء عبر التحقق في طبقة التطبيق (`Application Validation`) ويصبح `NULL` عند حذف الفاعل (`Actor`)، بينما تبقى اللقطات التاريخية (`Snapshots`) لبيانات الفاعل دون تغيير. يعتمد `entity_type` على قائمة سماح (`Allowlist`) مستقرة في التطبيق، وليس على أسماء أصناف PHP (`PHP Class Names`). ويُعدّ `entity_id` معرّفًا تاريخيًا متعدد الأشكال (`Polymorphic Identifier`) وليس مفتاحًا أجنبيًا (`Foreign Key`). لا يوجد قيد تفرد (`UNIQUE`) على الفاعل/الكيان/الإجراء لأن تكرار العمليات المشروعة أمر وارد.
 
-## Relationships
-users (1) to audit_logs (N), optional historical actor reference. FK actor_id references users(id) ON DELETE SET NULL ON UPDATE RESTRICT. No entity FK; deleting a target cannot cascade into audit history.
+## العلاقات
 
-## Indexes
-- PRIMARY KEY (id)
-- INDEX (actor_id, created_at)
-- INDEX (module, created_at)
-- INDEX (action, created_at)
-- INDEX (entity_type, entity_id)
-- INDEX (created_at)
+علاقة `users` (1) إلى `audit_logs` (N) كمرجع تاريخي اختياري للفاعل. يشير المفتاح الأجنبي `actor_id` إلى `users(id)` بقيد `ON DELETE SET NULL ON UPDATE RESTRICT`. لا يوجد مفتاح أجنبي للكيان المستهدف حتى لا يؤدي حذف أي كيان إلى حذف متتابع (`Cascade`) في سجل التدقيق التاريخي.
 
-The actor composite index supports the FK; no redundant standalone actor index. Default ordering created_at DESC, id DESC. Validate query plans with production-like data before adding more indexes.
+## الفهارس (`Indexes`)
 
-## Validation and snapshots
-Application validates module/action/entity combinations. JSON values are objects when present. Create: old_values NULL, new_values object. Delete: old_values object, new_values NULL. Update and state transitions: relevant before/after values; send/start/end/revoke use applicable snapshots. Use explicit allowlists and omit secrets, credentials and unnecessary personal data. Store historical names and roles at action time, not by later joins. Entity names may be NULL for entities without names. Actor ID is nullable solely to preserve history after deletion.
+- `PRIMARY KEY (id)`
+- `INDEX (actor_id, created_at)`
+- `INDEX (module, created_at)`
+- `INDEX (action, created_at)`
+- `INDEX (entity_type, entity_id)`
+- `INDEX (created_at)`
 
-## Transactions and lifecycle
-The owning module calls a central Audit Log service within the same MySQL transaction as the mutation. No asynchronous audit write for required records. Rollback removes both mutation and audit record. Avoid duplicate logs from cross-module listeners. No manual update/delete API; scheduled retention deletion and FK actor nullification are permitted lifecycle exceptions. Delete records older than or equal to the 365-day cutoff in batches; do not purge on semester reset. Account deletion preserves actor snapshots. Admin Dashboard reads a filtered projection, not another table.
+يدعم الفهرس المركّب للفاعل المفتاح الأجنبي؛ لذا لا حاجة لفهرس مستقل مكرر على `actor_id`. الترتيب الافتراضي هو `created_at DESC, id DESC`. يجب التحقق من خطط الاستعلام (`Query Plans`) باستخدام بيانات مشابهة لبيئة الإنتاج قبل إضافة أي فهارس إضافية.
 
-## Review and testing
-Test role access, snapshot correctness, transaction rollback, repeated operations, actor deletion, entity deletion, semester reset, retention cutoff and secret exclusion. Exact action mappings and snapshot allowlists must be reconciled with each module PRD. Retention, expanded audit scope, enum values and index selection are delegated design decisions. No migrations have been executed or tested.
+## التحقق واللقطات التاريخية (`Snapshots`)
 
-## Implementation planning alignment — 2026-12-02
+يتحقق التطبيق من صحة تركيبات `module`/`action`/`entity`. وتكون قيم `JSON` كائنات (`Objects`) عند وجودها. عند الإنشاء (`create`): تكون `old_values` بقيمة `NULL` و`new_values` كائنًا. وعند الحذف (`delete`): تكون `old_values` كائنًا و`new_values` بقيمة `NULL`. أما عند التحديث (`update`) وانتقالات الحالة: فتُسجّل قيم ما قبل التغيير وما بعده ذات الصلة؛ وتستخدم عمليات `send`/`start`/`end`/`revoke` اللقطات المناسبة لها. يجب استخدام قوائم سماح صريحة (`Explicit Allowlists`) واستبعاد الأسرار وبيانات الاعتماد والبيانات الشخصية غير الضرورية. تُخزّن الأسماء والأدوار التاريخية وقت تنفيذ الإجراء، لا عبر عمليات ربط (`Joins`) لاحقة. ويجوز أن تكون `entity_name` بقيمة `NULL` للكيانات التي لا تحمل اسمًا. كما أن قابلية `actor_id` لقيمة `NULL` مخصصة حصريًا للحفاظ على السجل التاريخي بعد حذف الفاعل.
 
-D04 records only successful administrative project create, update, delete and leader changes. D05 uses update on ai_summary with safe before/after status and actor information for manual retry and withdrawal. Exclude automated AI and student team activity. Apply explicit allowlists and atomic audit writes. Preserve 365-day audit retention. D16 proposes 14 days for separate operational logs.
+## المعاملات (`Transactions`) ودورة الحياة
 
-## Implementation planning alignment — 2026-12-02
+تستدعي الوحدة المالكة خدمة سجل التدقيق المركزية (`Audit Log Service`) ضمن نفس معاملة MySQL الخاصة بعملية التعديل؛ ويُمنع الكتابة غير المتزامنة (`Asynchronous Write`) لسجلات التدقيق الإلزامية. يؤدي التراجع عن المعاملة (`Rollback`) إلى إزالة كلٍّ من التعديل وسجل التدقيق معًا. يجب تجنب السجلات المكررة الناتجة عن مستمعي الأحداث عبر الوحدات (`Cross-Module Listeners`). لا توجد واجهة برمجية (`API`) للتحديث أو الحذف اليدوي؛ والاستثناءان المسموح بهما ضمن دورة الحياة هما الحذف المجدول وفق سياسة الاحتفاظ وتصفير `actor_id` إلى `NULL` عبر المفتاح الأجنبي. تُحذف السجلات الأقدم من أو المساوية لحد الاحتفاظ البالغ 365 يومًا على دفعات؛ ولا تُمسح عند إعادة ضبط الفصل الدراسي (`Semester Reset`). يحافظ حذف الحساب على لقطات الفاعل. وتقرأ لوحة تحكم المسؤول (`Admin Dashboard`) إسقاطًا مُصفّى (`Filtered Projection`) من هذا الجدول، لا من جدول آخر.
 
-The existing audit_logs.module enum includes schedule_builder and has no SemesterManagement value. D01 changes ownership, and D04/D05 do not change that enum. Before enabling lifecycle audit producers, agree whether existing start/end records use the legacy serialized token with a SemesterManagement UI label or whether to approve an enum/API change. Preserve historical filters and snapshots. See OD-09.
+## المراجعة والاختبار
+
+يجب اختبار صلاحيات الوصول حسب الدور، وصحة اللقطات التاريخية، والتراجع عن المعاملات (`Transaction Rollback`)، والعمليات المتكررة، وحذف الفاعل، وحذف الكيان، وإعادة ضبط الفصل الدراسي، وحدّ الاحتفاظ (365 يومًا)، واستبعاد الأسرار. كما يجب مطابقة خرائط الإجراءات الدقيقة وقوائم السماح للقطات مع وثيقة `PRD` لكل وحدة. وتُعدّ سياسة الاحتفاظ ونطاق التدقيق الموسّع وقيم `ENUM` واختيار الفهارس قرارات تصميم مُفوّضة. لم يتم تنفيذ أو اختبار أي ترحيلات (`Migrations`) بعد.
+
+## مواءمة تخطيط التنفيذ — 2026-12-02
+
+يسجّل القرار `D04` فقط عمليات الإنشاء والتحديث والحذف وتغيير القائد الإدارية الناجحة للمشاريع. ويستخدم القرار `D05` الإجراء `update` على `ai_summary` مع حالة آمنة قبل/بعد ومعلومات الفاعل عند إعادة المحاولة اليدوية وسحب الملخص. يجب استبعاد نشاط الذكاء الاصطناعي التلقائي ونشاط فرق الطلاب. يجب تطبيق قوائم سماح صريحة وكتابات تدقيق ذرّية (`Atomic Audit Writes`). يُحتفظ بسياسة الاحتفاظ بسجل التدقيق لمدة 365 يومًا، بينما يقترح القرار `D16` مدة 14 يومًا لسجلات التشغيل المنفصلة (`Operational Logs`).
+
+## مواءمة تخطيط التنفيذ — 2026-12-02
+
+يتضمن تعداد `audit_logs.module` الحالي القيمة `'schedule_builder'` ولا يحتوي على قيمة `SemesterManagement`. يُعدّل القرار `D01` الملكية، بينما لا يغيّر القراران `D04`/`D05` هذا التعداد. وقبل تفعيل مُنتِجي تدقيق دورة حياة الفصل الدراسي، يجب الاتفاق عمّا إذا كانت سجلات `start`/`end` الحالية ستستخدم الرمز التسلسلي الموروث (`Legacy Serialized Token`) مع تسمية واجهة مستخدم `SemesterManagement`، أم سيتم اعتماد تعديل على التعداد (`ENUM`) والواجهة البرمجية (`API`). يجب الحفاظ على الفلاتر التاريخية واللقطات. راجع `OD-09`.

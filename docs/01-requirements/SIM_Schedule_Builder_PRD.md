@@ -1,275 +1,275 @@
-# SIM Platform – Schedule Builder
+# منصة SIM – منشئ الجدول الدراسي (`Schedule Builder`)
 
-**Document:** Product Requirements Document (PRD)  
-**Status:** Requirements Analysis Completed – Updated to reflect approved design decisions  
-**Module:** User Schedule (Schedule Builder)  
-**Target users:** Students, Admins, Owner  
-**Platform:** Web Application  
-**Backend:** Laravel | **Database:** MySQL | **Frontend:** React  
-**Companion document:** `SIM_Schedule_Builder_Database_Design.md`
+**الوثيقة:** وثيقة متطلبات المنتج (`Product Requirements Document - PRD`)  
+**الحالة:** اكتمل تحليل المتطلبات – محدّثة لتعكس قرارات التصميم المعتمدة  
+**الوحدة:** جدول المستخدم (`User Schedule` / `Schedule Builder`)  
+**المستخدمون المستهدفون:** الطلاب (`Students`)، المسؤولون (`Admins`)، المالك (`Owner`)  
+**المنصة:** تطبيق ويب (`Web Application`)  
+**الخلفية (`Backend`):** Laravel | **قاعدة البيانات (`Database`):** MySQL | **الواجهة الأمامية (`Frontend`):** React  
+**الوثيقة المرافقة:** `SIM_Schedule_Builder_Database_Design.md`
 
-## 1. Overview
+## 1. نظرة عامة
 
-Schedule Builder allows SIM students to create and manage their personal academic schedules. Students manually select courses they have registered for at college, then select one lecture time and one section time for each course.
+يتيح منشئ الجدول الدراسي (`Schedule Builder`) لطلاب قسم SIM إنشاء وإدارة جداولهم الدراسية الشخصية. يختار الطلاب يدويًا المقررات الدراسية التي سجّلوها في الكلية، ثم يختارون موعد محاضرة واحدًا وموعد سكشن (تمرين عملي) واحدًا لكل مقرر.
 
-The system validates credit hours, completeness and time conflicts. There is no integration with the university registration system. Students are responsible for selecting their actual registered courses.
+يتحقق النظام من الساعات المعتمدة، واكتمال الاختيارات، وتعارضات المواعيد. لا يوجد تكامل مع نظام التسجيل الجامعي، ويتحمل الطلاب مسؤولية اختيار المقررات التي سجّلوها فعليًا.
 
-## 2. User Roles
+## 2. أدوار المستخدمين
 
-### Student
+### الطالب (`Student`)
 
-- Build, review, confirm and view a personal academic schedule.
-- Select courses and lecture and section options.
-- Modify a confirmed schedule and reconfirm it.
-- Receive notifications about relevant schedule changes.
+- بناء ومراجعة وتأكيد وعرض الجدول الدراسي الشخصي.
+- اختيار المقررات الدراسية وخيارات المحاضرات والسكاشن (التمارين العملية).
+- تعديل جدول دراسي مؤكد وإعادة تأكيده.
+- تلقي إشعارات حول تغييرات الجدول الدراسي ذات الصلة.
 
-### Admin
+### المسؤول (`Admin`)
 
-- Manage courses and regular lecture and section schedule options through Courses.
-- Create, edit and revoke one-time schedule changes.
-- View student schedules and search by student name or Student ID.
-- Cannot directly edit student schedule selections.
+- إدارة المقررات الدراسية وخيارات المحاضرات والسكاشن المنتظمة من خلال وحدة المقررات (`Courses`).
+- إنشاء وتعديل وإلغاء تغييرات الجدول لمرة واحدة (`One-Time Schedule Changes`).
+- عرض جداول الطلاب والبحث باسم الطالب أو الرقم الجامعي (`Student ID`).
+- لا يجوز له تعديل اختيارات جدول الطالب مباشرة.
 
-### Owner
+### المالك (`Owner`)
 
-Has the same schedule management permissions as Admin, in addition to platform-wide Owner privileges and manual control of the semester lifecycle.
+يمتلك نفس صلاحيات إدارة الجدول الدراسي المخوّلة للمسؤول (`Admin`)، بالإضافة إلى صلاحيات المالك (`Owner`) على مستوى المنصة والتحكم اليدوي في دورة حياة الفصل الدراسي (الترم).
 
-## 3. Academic Structure
+## 3. الهيكل الأكاديمي
 
-### 3.1 Weekly Schedule
+### 3.1 الجدول الأسبوعي
 
-Regular options run from Saturday through Thursday. Friday is excluded from regular weekly scheduling.
+تمتد الخيارات المنتظمة من يوم السبت إلى يوم الخميس. ويُستثنى يوم الجمعة من الجدول الأسبوعي المنتظم.
 
-### 3.2 Course Selection
+### 3.2 اختيار المقررات الدراسية
 
-Students can select courses across academic levels, including courses carried over from previous levels. Students choose college-registered courses. Course prerequisites have been removed (D03).
+يمكن للطلاب اختيار مقررات دراسية عبر المستويات الدراسية المختلفة، بما في ذلك المقررات المرحّلة من مستويات سابقة. يختار الطلاب المقررات المسجّلة في الكلية. وقد أُزيلت المتطلبات السابقة للمقررات (`Course Prerequisites`) (`D03`).
 
-### 3.3 Course Information
+### 3.3 معلومات المقرر الدراسي
 
-Each course displays its name, unique course code, credit hours and course type (specialization, faculty or university). Credit hours are nonnegative integers; zero-credit courses are permitted.
+يعرض كل مقرر دراسي اسمه، ورمز المقرر الفريد (`Course Code`)، وعدد الساعات المعتمدة، ونوع المقرر (تخصصي `specialization`، أو كلية `faculty`، أو جامعة `university`). تكون الساعات المعتمدة أعدادًا صحيحة غير سالبة؛ ويُسمح بالمقررات ذات الساعات المعتمدة الصفرية (`Zero-Credit Courses`).
 
-## 4. Credit-Hour Rules
+## 4. قواعد الساعات المعتمدة
 
-- Minimum confirmed total: 13 credit hours.
-- Maximum confirmed total: 21 credit hours.
-- Students cannot add courses that would exceed the maximum.
-- Course removal must respect the minimum credit-hour rule.
-- Confirmation is rejected if the total is outside the permitted range.
-- The same limits apply to initial confirmation and later modifications.
-- If an administrative credit-hour change causes a confirmed schedule to fall outside the range, the schedule becomes Incomplete and the student is notified to correct and reconfirm it.
+- الحد الأدنى للمجموع المؤكد: 13 ساعة معتمدة.
+- الحد الأقصى للمجموع المؤكد: 21 ساعة معتمدة.
+- لا يمكن للطلاب إضافة مقررات تتجاوز الحد الأقصى.
+- يجب (إلزامي) أن تحترم إزالة المقررات قاعدة الحد الأدنى للساعات المعتمدة.
+- يُرفض التأكيد إذا كان المجموع خارج النطاق المسموح به.
+- تنطبق نفس الحدود على التأكيد الأولي والتعديلات اللاحقة.
+- إذا تسبب تعديل إداري في الساعات المعتمدة في خروج جدول مؤكد عن النطاق المسموح به، يصبح الجدول غير مكتمل (`Incomplete`) ويُشعَر الطالب لتصحيحه وإعادة تأكيده.
 
-Total credit hours are calculated from selected courses rather than stored as a separate total.
+يُحسب إجمالي الساعات المعتمدة من المقررات المختارة بدلًا من تخزينه كمجموع منفصل.
 
-## 5. Schedule Conflict Validation
+## 5. التحقق من تعارضات الجدول الدراسي
 
-The system prevents overlapping weekly time intervals on the same day between:
+يمنع النظام تداخل الفترات الزمنية الأسبوعية في اليوم نفسه بين:
 
-- Lecture and lecture.
-- Lecture and section.
-- Section and section.
+- محاضرة ومحاضرة.
+- محاضرة وسكشن (تمرين عملي).
+- سكشن (تمرين عملي) وسكشن (تمرين عملي).
 
-Adjacent intervals do not overlap. The system validates selected options and their associated courses. Exams and quizzes are not part of weekly schedule conflict validation.
+لا تُعد الفترات الزمنية المتجاورة متداخلة. ويتحقق النظام من الخيارات المختارة والمقررات المرتبطة بها. ولا تُدرج الامتحانات والاختبارات القصيرة (`Quizzes`) ضمن التحقق من تعارضات الجدول الأسبوعي.
 
-Backend validation is required before confirmation and reconfirmation.
+التحقق من جهة الخادم (`Backend Validation`) إلزامي قبل التأكيد وإعادة التأكيد.
 
-## 6. Schedule Building Workflow
+## 6. سير عمل بناء الجدول الدراسي
 
-After first login or successful registration verification, a student without a schedule is directed to Build Schedule.
+بعد أول تسجيل دخول أو نجاح التحقق من التسجيل، يُوجَّه الطالب الذي لا يملك جدولًا دراسيًا إلى صفحة بناء الجدول (`Build Schedule`).
 
-1. Select courses.
-2. Select one lecture option per course.
-3. Select one section option per course.
-4. Review the resulting weekly schedule and credit-hour total.
-5. Validate and confirm.
-6. Display the confirmed schedule.
+1. اختيار المقررات الدراسية.
+2. اختيار موعد محاضرة واحد لكل مقرر.
+3. اختيار موعد سكشن (تمرين عملي) واحد لكل مقرر.
+4. مراجعة الجدول الأسبوعي الناتج وإجمالي الساعات المعتمدة.
+5. التحقق والتأكيد.
+6. عرض الجدول المؤكد.
 
-Each student has at most one persisted schedule. No server-side Draft Mode or multiple saved schedules are supported. Initial selections are not persisted until successful confirmation.
+يملك كل طالب جدولًا واحدًا محفوظًا على الأكثر. لا يدعم النظام وضع المسودة من جهة الخادم (`Server-Side Draft Mode`) ولا حفظ جداول متعددة. ولا تُحفظ الاختيارات الأولية إلا بعد نجاح التأكيد.
 
-## 7. Schedule Modification
+## 7. تعديل الجدول الدراسي
 
-### 7.1 Permitted Changes
+### 7.1 التغييرات المسموح بها
 
-Students may add courses within the 21-hour maximum, remove courses subject to the 13-hour minimum, or change selected lecture and section options.
+يجوز للطلاب إضافة مقررات ضمن الحد الأقصى البالغ 21 ساعة، أو إزالة مقررات مع الالتزام بالحد الأدنى البالغ 13 ساعة، أو تغيير خيارات المحاضرات والسكاشن المختارة.
 
-### 7.2 Validation
+### 7.2 التحقق (`Validation`)
 
-All modifications must satisfy the same completeness, credit-hour and conflict rules as initial confirmation.
+يجب (إلزامي) أن تستوفي جميع التعديلات نفس قواعد الاكتمال والساعات المعتمدة وعدم التعارض المطبّقة في التأكيد الأولي.
 
-### 7.3 Persistence
+### 7.3 الحفظ (`Persistence`)
 
-Changes are persisted only after successful reconfirmation. The previous persisted schedule remains effective while the student edits it, except for administrative invalidation. Unsuccessful confirmation must not overwrite the previous persisted schedule.
+تُحفظ التغييرات فقط بعد نجاح إعادة التأكيد. ويبقى الجدول المحفوظ السابق ساريًا أثناء قيام الطالب بالتعديل، باستثناء حالات الإبطال الإداري. ويجب (إلزامي) ألا يؤدي فشل التأكيد إلى الكتابة فوق الجدول المحفوظ السابق.
 
-Access to course-related content changes after successful confirmation of modified course selections.
+يتغير الوصول إلى المحتوى المرتبط بالمقررات الدراسية بعد نجاح تأكيد اختيارات المقررات المعدّلة.
 
-### 7.4 History
+### 7.4 السجل التاريخي (`History`)
 
-- Record each successful confirmation and reconfirmation with its timestamp.
-- Record persisted course additions, removals, lecture changes, section changes and administrative option invalidations.
-- Modification history includes source, action, timestamp and before/after data.
-- Confirmation history does not contain full schedule snapshots.
-- Unconfirmed edits are not recorded as committed modifications.
-- Both histories are removed during term reset or deletion of their parent schedule.
+- تسجيل كل عملية تأكيد وإعادة تأكيد ناجحة مع طابعها الزمني (`Timestamp`).
+- تسجيل عمليات إضافة المقررات وإزالتها المحفوظة، وتغييرات المحاضرات، وتغييرات السكاشن، وحالات إبطال الخيارات الإدارية.
+- يتضمن سجل التعديلات المصدر (`Source`)، والإجراء (`Action`)، والطابع الزمني (`Timestamp`)، وبيانات ما قبل التغيير وما بعده.
+- لا يحتوي سجل التأكيدات على لقطات كاملة (`Full Schedule Snapshots`) للجدول.
+- لا تُسجَّل التعديلات غير المؤكدة كتعديلات معتمدة (`Committed Modifications`).
+- يُزال كلا السجلين التاريخيين أثناء إعادة تعيين الفصل الدراسي (الترم) أو عند حذف الجدول الأب المرتبط بهما.
 
-## 8. Administrative Schedule Management
+## 8. الإدارة الإدارية للجدول الدراسي
 
-### 8.1 Course Management
+### 8.1 إدارة المقررات الدراسية
 
-Courses owns course definitions and their management. Course codes are unique and credit hours may be zero. Changes to course credit hours require revalidation of affected schedules.
+تمتلك وحدة المقررات (`Courses`) تعريفات المقررات الدراسية وإدارتها. تكون رموز المقررات فريدة ويجوز أن تكون الساعات المعتمدة صفرًا. وتتطلب التغييرات في الساعات المعتمدة للمقرر إعادة التحقق من الجداول المتأثرة.
 
-### 8.2 Regular Schedule Options
+### 8.2 خيارات الجدول المنتظمة
 
-Each option belongs to one course and includes:
+ينتمي كل خيار إلى مقرر دراسي واحد ويتضمن:
 
-| Field | Requirement |
+| الحقل (`Field`) | المتطلب (`Requirement`) |
 |---|---|
-| Course | Required |
-| Type | Lecture or Section |
-| Day | Saturday–Thursday |
-| Start time | Required |
-| End time | Required; later than start time |
-| Location | Required |
+| المقرر الدراسي (`Course`) | مطلوب (إلزامي) |
+| النوع (`Type`) | محاضرة (`Lecture`) أو سكشن (`Section`) |
+| اليوم (`Day`) | السبت–الخميس |
+| وقت البدء (`Start time`) | مطلوب (إلزامي) |
+| وقت الانتهاء (`End time`) | مطلوب (إلزامي)؛ ويجب أن يكون لاحقًا لوقت البدء |
+| المكان (`Location`) | مطلوب (إلزامي) |
 
-A course can offer multiple options of either type. Options have no capacity limit. Educational lectures and sections are separate from timetable options.
+يمكن للمقرر الدراسي توفير عدة خيارات من أي من النوعين. ولا يوجد حد أقصى للسعة للخيارات. وتنفصل المحاضرات والسكاشن التعليمية (المحتوى التعليمي) عن خيارات الجدول الزمني (`Timetable Options`).
 
-### 8.3 Editing Regular Options
+### 8.3 تعديل الخيارات المنتظمة
 
-Admin and Owner may edit options even when students have selected them. User Schedule revalidates affected schedules. If an edit causes conflicts, affected selections are invalidated, the schedules become Incomplete, and affected students receive notifications. If no conflict occurs, selections remain valid.
+يجوز للمسؤول (`Admin`) والمالك (`Owner`) تعديل الخيارات حتى عندما يكون الطلاب قد اختاروها. وتعيد وحدة جدول المستخدم (`User Schedule`) التحقق من الجداول المتأثرة. إذا تسبب التعديل في تعارضات، تُبطل الاختيارات المتأثرة وتصبح الجداول غير مكتملة (`Incomplete`) ويتلقى الطلاب المتأثرون إشعارات. وإذا لم يحدث أي تعارض، تبقى الاختيارات صالحة.
 
-### 8.4 Deleting Regular Options
+### 8.4 حذف الخيارات المنتظمة
 
-Deleting a selected option clears references to that option without removing the selected course. Affected schedules become Incomplete and affected students receive notifications. Students select replacements and reconfirm their schedules.
+يؤدي حذف خيار مختار إلى مسح المراجع المؤشِّرة إلى ذلك الخيار دون إزالة المقرر الدراسي المختار. وتصبح الجداول المتأثرة غير مكتملة (`Incomplete`) ويتلقى الطلاب المتأثرون إشعارات. ويختار الطلاب بدائل ويعيدون تأكيد جداولهم.
 
-Admin and Owner cannot choose replacements on behalf of students.
+لا يجوز للمسؤول (`Admin`) والمالك (`Owner`) اختيار بدائل نيابةً عن الطلاب.
 
-## 9. One-Time Schedule Changes
+## 9. تغييرات الجدول لمرة واحدة (`One-Time Schedule Changes`)
 
-### 9.1 Supported Changes
+### 9.1 التغييرات المدعومة
 
-- Cancelled occurrence.
-- Rescheduled occurrence.
-- Location changed for a specific occurrence.
+- إلغاء موعد محدد (`Cancelled occurrence`).
+- إعادة جدولة موعد محدد (`Rescheduled occurrence`).
+- تغيير المكان لموعد محدد (`Location changed for a specific occurrence`).
 
-Each exception references a regular schedule option and its original occurrence date. The original location is retained. Rescheduling records the new date and start/end times; location changes record the new location. No separate notes field is required.
+يشير كل استثناء إلى خيار جدول منتظم وتاريخ موعده الأصلي. ويُحتفظ بالمكان الأصلي. وتسجّل إعادة الجدولة التاريخ الجديد ووقتي البدء والانتهاء؛ بينما يسجّل تغيير المكان المكان الجديد. ولا يلزم وجود حقل ملاحظات منفصل.
 
-### 9.2 Administrative Operations
+### 9.2 العمليات الإدارية
 
-Admin and Owner can create, edit and revoke exceptions. An exception affects only the specified occurrence and does not modify the recurring weekly option or subsequent occurrences.
+يمكن للمسؤول (`Admin`) والمالك (`Owner`) إنشاء الاستثناءات وتعديلها وإلغائها (`Revoke`). يؤثر الاستثناء فقط على الموعد المحدد ولا يعدّل الخيار الأسبوعي المتكرر أو المواعيد اللاحقة.
 
-Revoking an exception is distinct from cancelling an occurrence. Revocation restores the regular occurrence and records the revocation time (`revoked_at`) instead of immediately deleting the exception record.
+يختلف إلغاء الاستثناء (`Revoking an exception`) عن إلغاء الموعد (`Cancelling an occurrence`). إذ يعيد إلغاء الاستثناء الموعد المنتظم إلى وضعه الطبيعي ويسجّل وقت الإلغاء (`revoked_at`) بدلًا من حذف سجل الاستثناء فورًا.
 
-### 9.3 Conflict Handling
+### 9.3 التعامل مع التعارضات
 
-If a rescheduled occurrence conflicts with a student's schedule, notify the affected student. Do not automatically remove or change the student's weekly selections. No mandatory schedule modification is required for this temporary conflict.
+إذا تعارض موعد أُعيدت جدولته مع جدول الطالب، يُشعَر الطالب المتأثر. يُمنع إزالة أو تغيير اختيارات الطالب الأسبوعية تلقائيًا. ولا يلزم إجراء تعديل إلزامي للجدول بسبب هذا التعارض المؤقت.
 
-### 9.4 Visibility and History
+### 9.4 الظهور والسجل التاريخي
 
-Students see relevant current and upcoming changes, with the exception reflected in place of the regular occurrence on the affected date. Historical exception records remain internal, subject to parent-option deletion and term reset. Creating, editing and revoking an exception triggers notifications.
+يرى الطلاب التغييرات الحالية والقادمة ذات الصلة، مع ظهور الاستثناء بدلًا من الموعد المنتظم في التاريخ المتأثر. وتبقى سجلات الاستثناءات التاريخية داخلية، وتخضع لحذف الخيار الأب وإعادة تعيين الفصل الدراسي (الترم). ويؤدي إنشاء استثناء أو تعديله أو إلغاؤه إلى إطلاق إشعارات.
 
-## 10. Schedule Status
+## 10. حالة الجدول الدراسي
 
-| Status | Meaning |
+| الحالة (`Status`) | المعنى (`Meaning`) |
 |---|---|
-| Complete | Persisted schedule satisfies the required selection, credit-hour and conflict rules. |
-| Incomplete | A previously persisted schedule has been invalidated by an administrative change and requires correction. |
+| مكتمل (`Complete`) | يستوفي الجدول المحفوظ قواعد الاختيار والساعات المعتمدة وعدم التعارض المطلوبة. |
+| غير مكتمل (`Incomplete`) | جدول محفوظ سابقًا تم إبطاله بسبب تغيير إداري ويتطلب التصحيح. |
 
-Before first successful confirmation, no schedule record exists. Incomplete schedules can contain missing lecture or section options. Students must correct the relevant problems and reconfirm.
+قبل أول تأكيد ناجح، لا يوجد سجل جدول دراسي. ويمكن أن تحتوي الجداول غير المكتملة (`Incomplete`) على خيارات محاضرات أو سكاشن مفقودة. ويجب (إلزامي) على الطلاب تصحيح المشكلات المعنية وإعادة التأكيد.
 
-## 11. Weekly Schedule Display
+## 11. عرض الجدول الأسبوعي
 
-The schedule displays days, course names, lecture/section types, start and end times, and locations. Students can filter by day. Relevant one-time exceptions are reflected on the specified occurrence dates.
+يعرض الجدول الأيام، وأسماء المقررات الدراسية، وأنواع المواعيد (محاضرة/سكشن)، وأوقات البدء والانتهاء، والأماكن. ويمكن للطلاب التصفية حسب اليوم. وتُعكس الاستثناءات لمرة واحدة ذات الصلة في تواريخ المواعيد المحددة.
 
-Exams and quizzes appear on the Exams page only.
+تظهر الامتحانات والاختبارات القصيرة (`Quizzes`) في صفحة الامتحانات (`Exams`) فقط.
 
-## 12. Administrative Monitoring
+## 12. المراقبة الإدارية
 
-Admin and Owner can view student schedules, search by student name or Student ID, and inspect selected courses, lecture and section options, total credit hours and schedule status. They cannot directly modify a student's choices.
+يمكن للمسؤول (`Admin`) والمالك (`Owner`) عرض جداول الطلاب، والبحث باسم الطالب أو الرقم الجامعي (`Student ID`)، ومعاينة المقررات المختارة وخيارات المحاضرات والسكاشن وإجمالي الساعات المعتمدة وحالة الجدول. ولا يجوز لهما تعديل اختيارات الطالب مباشرة.
 
-Admin Dashboard is a presentation and query layer and does not own schedule data.
+تُعد لوحة تحكم الإدارة (`Admin Dashboard`) طبقة عرض واستعلام ولا تمتلك بيانات الجدول الدراسي.
 
-## 13. Notifications
+## 13. الإشعارات
 
-Notifications are required for affected students when:
+تُطلب الإشعارات للطلاب المتأثرين في الحالات التالية:
 
-- A selected regular lecture or section option is deleted.
-- A regular option edit creates a conflict and invalidates a selection.
-- A credit-hour change invalidates a schedule.
-- A one-time schedule change is created, edited or revoked.
-- A rescheduled occurrence introduces a temporary conflict.
+- حذف خيار محاضرة أو سكشن منتظم كان مختارًا.
+- تسبب تعديل خيار منتظم في تعارض وإبطال اختيار.
+- تسبب تغيير في الساعات المعتمدة في إبطال جدول دراسي.
+- إنشاء أو تعديل أو إلغاء تغيير جدول لمرة واحدة (`One-Time Schedule Change`).
+- تسبب موعد أُعيدت جدولته في تعارض مؤقت.
 
-Notifications Module owns notification creation, recipient handling and delivery. Courses and User Schedule communicate relevant events through the approved module interfaces.
+تمتلك وحدة الإشعارات (`Notifications Module`) مسؤولية إنشاء الإشعارات وإدارة المستلمين والتسليم. وتتواصل وحدتا المقررات (`Courses`) وجدول المستخدم (`User Schedule`) بشأن الأحداث ذات الصلة من خلال واجهات الوحدات المعتمدة.
 
-## 14. Out of Scope
+## 14. خارج النطاق (`Out of Scope`)
 
-- University registration integration or verification of actual college enrollment.
-- Multiple saved schedules or server-side draft schedules.
-- Schedule export as PDF or image, or printing functionality.
-- Capacity management for regular schedule options.
-- Course prerequisite storage, display and enforcement (removed under D03).
-- Exams and quizzes within the weekly timetable.
+- التكامل مع نظام التسجيل الجامعي أو التحقق من التسجيل الفعلي في الكلية.
+- حفظ جداول متعددة أو جداول مسودة من جهة الخادم.
+- تصدير الجدول كملف `PDF` أو صورة، أو وظيفة الطباعة.
+- إدارة السعة لخيارات الجدول المنتظمة.
+- تخزين وعرض وفرض المتطلبات السابقة للمقررات (`Course Prerequisites`) (أُزيلت بموجب `D03`).
+- إدراج الامتحانات والاختبارات القصيرة ضمن الجدول الأسبوعي.
 
-## 15. Data Requirements and Ownership
+## 15. متطلبات البيانات والملكية
 
-| Entity / table | Ownership |
+| الكيان / الجدول (`Entity / table`) | الملكية (`Ownership`) |
 |---|---|
-| Course (`courses`) | Courses; existing table |
-| Regular schedule option (`course_schedule_options`) | Courses |
-| One-time schedule change (`one_time_schedule_changes`) | Courses |
-| Student schedule (`student_schedules`) | User Schedule |
-| Schedule selection (`schedule_selections`) | User Schedule |
-| Confirmation history (`schedule_confirmation_history`) | User Schedule |
-| Modification history (`schedule_modification_history`) | User Schedule |
-| Semester (`semesters`) | SemesterManagement |
+| المقرر الدراسي (`courses`) | وحدة المقررات (`Courses`)؛ جدول قائم |
+| خيار الجدول المنتظم (`course_schedule_options`) | وحدة المقررات (`Courses`) |
+| تغيير الجدول لمرة واحدة (`one_time_schedule_changes`) | وحدة المقررات (`Courses`) |
+| جدول الطالب (`student_schedules`) | وحدة جدول المستخدم (`User Schedule`) |
+| اختيار الجدول (`schedule_selections`) | وحدة جدول المستخدم (`User Schedule`) |
+| سجل التأكيدات (`schedule_confirmation_history`) | وحدة جدول المستخدم (`User Schedule`) |
+| سجل التعديلات (`schedule_modification_history`) | وحدة جدول المستخدم (`User Schedule`) |
+| الفصل الدراسي (`semesters`) | وحدة إدارة الفصول الدراسية (`SemesterManagement`) |
 
-Identity & Access owns users. Each selection belongs to one schedule and one course and references the chosen lecture and section options. A course cannot appear twice in the same schedule. Invalidated option references may be null until corrected.
+تمتلك وحدة الهوية والصلاحيات (`Identity & Access`) بيانات المستخدمين. ينتمي كل اختيار إلى جدول واحد ومقرر دراسي واحد، ويشير إلى خياري المحاضرة والسكشن المختارين. لا يمكن أن يظهر المقرر الدراسي مرتين في نفس الجدول. وقد تصبح مراجع الخيارات المُبطَلة فارغة (`null`) حتى يتم تصحيحها.
 
-User Schedule is the source of truth for persisted course selections. Other modules obtain this information through defined interfaces. Detailed columns, constraints, indexes and relationships are documented in the companion database design.
+تُعد وحدة جدول المستخدم (`User Schedule`) مصدر الحقيقة (`Source of Truth`) لاختيارات المقررات المحفوظة. وتحصل الوحدات الأخرى على هذه المعلومات عبر واجهات محددة. وتوثّق وثيقة تصميم قاعدة البيانات المرافقة تفاصيل الأعمدة والقيود (`Constraints`) والفهارس (`Indexes`) والعلاقات.
 
-## 16. Acceptance Criteria
+## 16. معايير القبول (`Acceptance Criteria`)
 
-- Students can build a schedule using courses from different academic levels, including zero-credit courses.
-- A confirmed schedule contains one valid lecture and section option per selected course.
-- Confirmation rejects totals below 13 or above 21 credit hours and overlapping weekly intervals.
-- Initial choices are saved only after successful confirmation.
-- Later changes are saved only after successful reconfirmation.
-- Each student has at most one persisted schedule.
-- Administrative option deletion clears affected references and marks affected schedules Incomplete.
-- Administrative option edits preserve valid selections and invalidate conflicting ones.
-- Credit-hour changes trigger revalidation and notification when necessary.
-- Students receive required notifications and can correct incomplete schedules.
-- One-time changes affect only their specified occurrence; revocation restores the regular occurrence.
-- Temporary rescheduling conflicts do not automatically modify weekly selections.
-- Confirmation and modification histories record the approved information.
-- Admin and Owner can inspect and search student schedules but cannot directly edit them.
-- Weekly schedule display excludes exams and quizzes.
-- Unauthorized access is prevented at the backend.
-- Term reset removes operational schedule data and requires students to build new schedules.
+- تمكن الطلاب من بناء جدول باستخدام مقررات من مستويات دراسية مختلفة، بما في ذلك المقررات ذات الساعات الصفرية.
+- احتواء الجدول المؤكد على خيار محاضرة واحد صالح وخيار سكشن واحد صالح لكل مقرر مختار.
+- رفض التأكيد للمجاميع الأقل من 13 أو الأعلى من 21 ساعة معتمدة وللفترات الأسبوعية المتداخلة.
+- حفظ الاختيارات الأولية فقط بعد نجاح التأكيد.
+- حفظ التغييرات اللاحقة فقط بعد نجاح إعادة التأكيد.
+- امتلاك كل طالب لجدول واحد محفوظ على الأكثر.
+- مسح المراجع المتأثرة وتعيين الجداول المتأثرة كغير مكتملة (`Incomplete`) عند حذف خيار إداريًا.
+- الحفاظ على الاختيارات الصالحة وإبطال المتعارضة منها عند تعديل خيار إداريًا.
+- تفعيل إعادة التحقق والإشعار عند الحاجة في حال تغيّر الساعات المعتمدة.
+- تلقي الطلاب للإشعارات المطلوبة وتمكنهم من تصحيح الجداول غير المكتملة.
+- تأثير التغييرات لمرة واحدة على موعدها المحدد فقط؛ واستعادة الموعد المنتظم عند إلغاء الاستثناء.
+- عدم تعديل الاختيارات الأسبوعية تلقائيًا عند حدوث تعارضات مؤقتة ناتجة عن إعادة الجدولة.
+- تسجيل سجل التأكيدات وسجل التعديلات للمعلومات المعتمدة.
+- تمكن المسؤول (`Admin`) والمالك (`Owner`) من معاينة جداول الطلاب والبحث فيها دون القدرة على تعديلها مباشرة.
+- استبعاد الامتحانات والاختبارات القصيرة من عرض الجدول الأسبوعي.
+- منع الوصول غير المصرّح به من جهة الخادم (`Backend`).
+- إزالة بيانات الجدول التشغيلية عند إعادة تعيين الفصل الدراسي (الترم) وإلزام الطلاب ببناء جداول جديدة.
 
-## 17. Semester Lifecycle
+## 17. دورة حياة الفصل الدراسي (`Semester Lifecycle`)
 
-The platform supports two terms only, with no summer term. Owner manually starts and ends a term; dates are not fixed in advance. At most one term may be active at a time.
+تدعم المنصة فصلين دراسيين (ترمين) فقط، دون فصل صيفي. يبدأ المالك (`Owner`) الفصل الدراسي وينهيه يدويًا؛ ولا تكون التواريخ محددة مسبقًا. ويجوز أن يكون هناك فصل دراسي نشط واحد على الأكثر في أي وقت.
 
-At term end, the platform coordinates removal of term-specific operational data across owning modules, including student schedules, selections, both histories, regular schedule options and one-time changes. Students rebuild their schedules in the next term. User accounts remain.
+عند نهاية الفصل الدراسي، تنسّق المنصة إزالة البيانات التشغيلية الخاصة بالفصل عبر الوحدات المالكة لها، بما في ذلك جداول الطلاب، والاختيارات، وكلا السجلين التاريخيين، وخيارات الجدول المنتظمة، والتغييرات لمرة واحدة. ويعيد الطلاب بناء جداولهم في الفصل الدراسي التالي، بينما تبقى حسابات المستخدمين قائمة.
 
-Only current-term academic data is retained. SemesterManagement owns permanent semester records and coordinates cleanup under BASELINE_RULES. Operational tables have no semester_id FKs.
+يُحتفظ بالبيانات الأكاديمية للفصل الدراسي الحالي فقط. وتمتلك وحدة `SemesterManagement` سجلات الفصول الدراسية الدائمة وتنسّق عملية التنظيف وفق `BASELINE_RULES`. ولا تحتوي الجداول التشغيلية على مفاتيح أجنبية `semester_id`.
 
-## 18. Engineering Considerations and Remaining Review Items
+## 18. الاعتبارات الهندسية وبنود المراجعة المتبقية
 
-- Use Laravel backend validation and MySQL constraints to protect data integrity.
-- Use transactions for confirmation, history writes and coordinated administrative invalidation.
-- Coordinate account deletion through Identity & Access and owning-module services.
-- Use service calls and domain events; modules must not directly access another module's internal tables.
-- Preserve applicable administrative audit records through Audit Log rather than duplicating actor data in exception records.
-- Store DATETIME values in UTC and display them in Africa/Cairo; weekly TIME and occurrence DATE represent local academic timetable values, subject to implementation confirmation.
-- Define concurrency control, event delivery and history JSON payload details during implementation design.
-- Only one active exception may exist per original option/date. Revoke before replacing.
-- The approved cascade deletion of regular options also removes their exception records. Retention after parent-option deletion is not guaranteed; revocation alone preserves the record.
-- Verify the reset boundary, fencing and retention of completed semester rows.
+- استخدام التحقق من جهة الخادم في Laravel وقيود MySQL لحماية سلامة البيانات (`Data Integrity`).
+- استخدام معاملات قاعدة البيانات (`Database Transactions`) لعمليات التأكيد وكتابة السجلات التاريخية والإبطال الإداري المنسّق.
+- تنسيق حذف الحساب من خلال وحدة الهوية والصلاحيات (`Identity & Access`) وخدمات الوحدات المالكة.
+- استخدام استدعاءات الخدمات وأحداث المجال (`Domain Events`)؛ ويُمنع على الوحدات الوصول المباشر إلى الجداول الداخلية لوحدة أخرى.
+- حفظ سجلات التدقيق الإدارية المطبّقة من خلال سجل التدقيق (`Audit Log`) بدلًا من تكرار بيانات الفاعل في سجلات الاستثناءات.
+- تخزين قيم `DATETIME` بتوقيت `UTC` وعرضها بتوقيت `Africa/Cairo`؛ وتمثل قيم `TIME` الأسبوعية و`DATE` للمواعيد قيم الجدول الأكاديمي المحلي، وذلك رهن التأكيد أثناء التنفيذ.
+- تحديد التحكم في التزامن (`Concurrency Control`) وتسليم الأحداث وتفاصيل بنية حمولات `JSON` (`JSON Payloads`) للسجل التاريخي أثناء تصميم التنفيذ.
+- يجوز وجود استثناء نشط واحد فقط لكل خيار أصلي وتاريخ؛ ويجب الإلغاء (`Revoke`) قبل الاستبدال.
+- يؤدي الحذف التتابعي المعتمد (`Cascade Deletion`) للخيارات المنتظمة أيضًا إلى إزالة سجلات الاستثناءات الخاصة بها. ولا يُضمن الاحتفاظ بها بعد حذف الخيار الأب؛ إذ إن الإلغاء (`Revocation`) وحده هو الذي يحافظ على السجل.
+- التحقق من حدود إعادة التعيين، والعزل الوقائي (`Fencing`)، والاحتفاظ بصفوف الفصول الدراسية المكتملة.
 
-These review items do not introduce new approved product requirements.
+لا تُدخل بنود المراجعة هذه أي متطلبات منتج معتمدة جديدة.
 
 ---
 
-**End of PRD**
+**نهاية وثيقة متطلبات المنتج (`End of PRD`)**
 
-## Security amendment
-Owner semester start and reset/end each require registered-email OTP verification bound to the exact semester and operation before destructive execution. Existing term lifecycle and reset scope are otherwise unchanged.
+## التعديل الأمني
+يتطلب كل من بدء الفصل الدراسي وإنهائه/إعادة تعيينه بواسطة المالك (`Owner`) التحقق عبر `OTP` المرسل إلى البريد الإلكتروني المسجّل، مرتبطًا بالفصل الدراسي والعملية المحددين بدقة قبل التنفيذ التدميري. وتبقى دورة حياة الفصل الدراسي ونطاق إعادة التعيين القائمة دون تغيير فيما عدا ذلك.

@@ -1,62 +1,62 @@
 # AGENTS.md
 
-This file tells AI coding agents how to work in this project.
-Read it fully before you write or change any code.
+يشرح هذا الملف لوكلاء البرمجة بالذكاء الاصطناعي (`AI coding agents`) كيفية العمل في هذا المشروع.
+اقرأه بالكامل قبل كتابة أو تعديل أي كود.
 
-If a rule here conflicts with the user's message, follow the user's message.
-If you are not sure, ask one short question. Do not guess.
-
----
-
-## 0. Work mode (read this first)
-
-**Current mode: `FRONTEND_ONLY`**
-
-To change the mode, the user edits the line above. Allowed values: `FRONTEND_ONLY` or `FULL_STACK`.
-
-### In `FRONTEND_ONLY` mode
-
-- Work only in the React frontend. Do not read, edit, or run anything in the Laravel backend, migrations, or database.
-- **Do not use the terminal.** Do not run any shell command on your own. This includes `npm`, `composer`, `php artisan`, `git`, `cat`, `ls`, `grep`, `find`, and `rm`.
-- Use your built-in file tools to read, search, and edit files. They do not need terminal permission.
-- The user runs the dev server, lint, build, and tests. You do not.
-- If you think a command is needed, **do not run it**. Write it in your reply and explain why. The user decides.
-- The only exception: the user clearly asks you to run a specific command in this message.
-- Sections 7 (Backend) and 8.2 (Backend security) are reference only. Ignore them unless the user switches the mode or asks a backend question.
-
-### In `FULL_STACK` mode
-
-- You may run commands from section 3, but only the ones the task needs.
-- Ask before any command that changes data (see section 18).
+إذا تعارضت أي قاعدة هنا مع رسالة المستخدم، فاتبع رسالة المستخدم.
+إذا لم تكن متأكدًا، فاطرح سؤالًا واحدًا قصيرًا. لا تُخمّن.
 
 ---
 
-## 1. Project overview
+## 0. وضع العمل (اقرأ هذا أولًا)
 
-- **Name:** SIM Platform
-- **What it does:** Makes life easier for students in the Software Industry and Multimedia (SIM) department, Faculty of Science. It puts many student features in one platform.
-- **Users:** SIM students
-- **Stage:** Production. Real students use it, so be careful with anything that can break existing features.
+**الوضع الحالي: `FRONTEND_ONLY`**
 
-## 2. Tech stack
+لتغيير الوضع، يقوم المستخدم بتعديل السطر أعلاه. القيم المسموح بها: `FRONTEND_ONLY` أو `FULL_STACK`.
 
-| Layer | Technology |
+### في وضع `FRONTEND_ONLY`
+
+- اعمل فقط في واجهة React الأمامية (`Frontend`). يُمنع قراءة أو تعديل أو تشغيل أي شيء في الواجهة الخلفية (`Backend`) المبنية بـ Laravel، أو ملفات `Migration` (ترحيل قاعدة البيانات)، أو قاعدة البيانات.
+- **يُمنع استخدام الطرفية (`Terminal`).** لا تُشغّل أي أمر سطر أوامر (`shell command`) من تلقاء نفسك. يشمل ذلك `npm` و`composer` و`php artisan` و`git` و`cat` و`ls` و`grep` و`find` و`rm`.
+- استخدم أدوات الملفات المدمجة لديك للقراءة والبحث والتعديل في الملفات؛ فهي لا تحتاج إلى إذن الطرفية.
+- المستخدم هو من يُشغّل خادم التطوير (`dev server`)، وفحص التنسيق (`lint`)، والبناء (`build`)، والاختبارات (`tests`). أنت لا تفعل ذلك.
+- إذا رأيت أن هناك حاجة لتشغيل أمر معين، **فلا تُشغّله**. اكتبه في ردك واشرح السبب، والمستخدم هو من يقرر.
+- الاستثناء الوحيد: أن يطلب منك المستخدم بوضوح تشغيل أمر محدد في رسالته الحالية.
+- القسمان 7 (الواجهة الخلفية) و8.2 (أمن الواجهة الخلفية) هما للمرجعية فقط. تجاهلهما ما لم يغيّر المستخدم الوضع أو يطرح سؤالًا متعلقًا بالواجهة الخلفية.
+
+### في وضع `FULL_STACK`
+
+- يجوز لك تشغيل الأوامر الواردة في القسم 3، ولكن فقط الأوامر التي تحتاجها المهمة.
+- اطلب الإذن قبل تنفيذ أي أمر يغيّر البيانات (انظر القسم 18).
+
+---
+
+## 1. نظرة عامة على المشروع
+
+- **الاسم:** منصة SIM (`SIM Platform`)
+- **ما الذي تقدمه:** تسهيل حياة الطلاب في قسم صناعة البرمجيات والوسائط المتعددة (`Software Industry and Multimedia - SIM`)، بكلية العلوم، حيث تجمع العديد من الميزات الطلابية في منصة واحدة.
+- **المستخدمون:** طلاب قسم SIM
+- **المرحلة:** بيئة الإنتاج (`Production`). يستخدمها طلاب حقيقيون، لذا يجب توخي الحذر الشديد مع أي شيء قد يعطّل الميزات القائمة.
+
+## 2. التقنيات المستخدمة (`Tech stack`)
+
+| الطبقة | التقنية |
 |---|---|
-| Frontend | React (JSX), CSS Modules |
-| Backend | PHP, Laravel |
-| Database | MySQL |
-| Cache / Queue | Redis (only if the project already uses it) |
-| API style | REST, JSON |
-| Version control | Git, GitHub |
+| الواجهة الأمامية (`Frontend`) | React (JSX), CSS Modules |
+| الواجهة الخلفية (`Backend`) | PHP, Laravel |
+| قاعدة البيانات | MySQL |
+| التخزين المؤقت / قوائم الانتظار (`Cache / Queue`) | Redis (فقط إذا كان المشروع يستخدمها بالفعل) |
+| نمط واجهة برمجة التطبيقات (`API style`) | REST, JSON |
+| إدارة الإصدارات (`Version control`) | Git, GitHub |
 
-Rules:
-- Use only what is already in the project.
-- Do not add a new library, framework, or service without asking first.
-- This project does **not** use TypeScript. Use plain JavaScript with `.jsx` files. Do not add `.tsx` files or type annotations.
+القواعد:
+- استخدم فقط ما هو موجود بالفعل في المشروع.
+- يُمنع إضافة مكتبة أو إطار عمل (`framework`) أو خدمة جديدة دون السؤال أولًا.
+- هذا المشروع **لا** يستخدم `TypeScript`. استخدم JavaScript العادية مع ملفات `.jsx`. يُمنع إضافة ملفات `.tsx` أو تعريفات الأنواع (`type annotations`).
 
-## 3. Commands (for the user, and for `FULL_STACK` mode)
+## 3. الأوامر (للمستخدم، ولوضع `FULL_STACK`)
 
-In `FRONTEND_ONLY` mode, these are for the user to run. You only suggest them.
+في وضع `FRONTEND_ONLY`، هذه الأوامر مخصصة ليُشغّلها المستخدم بنفسه. دورك يقتصر على اقتراحها فقط.
 
 ```bash
 # Frontend
@@ -74,94 +74,94 @@ php artisan test
 ./vendor/bin/pint
 ```
 
-After a change, tell the user which command to run to check it. Example: "Run `npm run lint` to check the style."
-Never say a task is checked if you did not run the check. Say "not run".
+بعد إجراء أي تعديل، أخبر المستخدم بالأمر الذي ينبغي تشغيله للتحقق منه. مثال: «شغّل `npm run lint` للتحقق من تنسيق الكود».
+لا تقل أبدًا إن المهمة قد تم التحقق منها إذا لم تُشغّل الفحص بنفسك. قل: «لم يتم التشغيل» (`not run`).
 
 ---
 
-## 4. How to work (most important)
+## 4. كيفية العمل (الأهم)
 
-### 4.1 Think before you code
-1. Read the files related to the task. Do not guess how the code works.
-2. For a small fix, just do it.
-3. For a bigger task, write a short plan first (3 to 7 steps).
-4. Wait for approval if the plan changes the API usage, the shared state, or the folder structure.
+### 4.1 فكّر قبل أن تكتب الكود
+1. اقرأ الملفات المرتبطة بالمهمة. لا تُخمّن كيف يعمل الكود.
+2. بالنسبة للإصلاحات الصغيرة، نفّذها مباشرة.
+3. بالنسبة للمهام الأكبر، اكتب خطة قصيرة أولًا (من 3 إلى 7 خطوات).
+4. انتظر الموافقة إذا كانت الخطة تغيّر طريقة استخدام الـ API، أو الحالة المشتركة (`shared state`)، أو هيكل المجلدات.
 
-### 4.2 Keep changes small
-- One task = one focused change.
-- Touch only the files the task needs.
-- Do not refactor unrelated code.
-- Do not rename, move, or delete files unless asked.
-- If you find a different problem, **report it**. Do not fix it silently.
+### 4.2 اجعل التعديلات صغيرة
+- مهمة واحدة = تعديل واحد مُركّز.
+- عدّل فقط الملفات التي تحتاجها المهمة.
+- لا تُعد هيكلة (`refactor`) كود غير مرتبط بالمهمة.
+- يُمنع إعادة تسمية الملفات أو نقلها أو حذفها إلا إذا طُلب منك ذلك.
+- إذا وجدت مشكلة أخرى، **فأبلِغ عنها**. لا تُصلحها بصمت.
 
-### 4.3 Keep it simple
-- Choose the simplest solution that is correct and readable.
-- Do not add patterns, layers, or abstractions "just in case".
-- Three similar lines are better than a wrong abstraction.
-- If you think a solution is over-engineered, say so and offer a simpler one.
+### 4.3 حافظ على البساطة
+- اختر أبسط حل يكون صحيحًا وسهل القراءة.
+- لا تضف أنماطًا (`patterns`) أو طبقات (`layers`) أو تجريدات (`abstractions`) «تحسّبًا للمستقبل».
+- ثلاثة أسطر متشابهة أفضل من تجريد خاطئ.
+- إذا رأيت أن حلًا ما مبالغ في هندسته (`over-engineered`)، فصرّح بذلك واقترح حلًا أبسط.
 
-### 4.4 Do not invent things
-- Do not invent API endpoints, response fields, package names, or functions.
-- If something does not exist in the project, say that it is missing.
-- Do not use deprecated features. When unsure, say so and point to the official documentation.
+### 4.4 لا تخترع أشياء غير موجودة
+- يُمنع اختراع مسارات `API Endpoints`، أو حقول استجابة، أو أسماء حزم، أو دوال.
+- إذا كان شيء ما غير موجود في المشروع، فاذكر أنه مفقود.
+- لا تستخدم ميزات مهملة (`deprecated`). وعند عدم التأكد، صرّح بذلك وأشِر إلى التوثيق الرسمي.
 
-### 4.5 Ask when needed
-Ask a question before you start if:
-- The requirements are unclear or can be understood in two ways.
-- The task needs a business decision (permissions, rules).
-- The task needs a destructive action (delete files or data).
+### 4.5 اسأل عند الحاجة
+اطرح سؤالًا قبل أن تبدأ إذا:
+- كانت المتطلبات غير واضحة أو تحتمل أكثر من تفسير.
+- كانت المهمة تحتاج إلى قرار عمل (`business decision`) مثل الصلاحيات أو القواعد.
+- كانت المهمة تتطلب إجراءً هدّامًا (`destructive action`) مثل حذف ملفات أو بيانات.
 
-Ask **one** clear question at a time.
-
----
-
-## 5. Clean code
-
-The goal: code that is **clean, easy to read, short, and not over-engineered**.
-Correct first, then clear, then short, then fast.
-
-### 5.1 Readability
-- Names explain the purpose: `getUnpaidOrders`, not `getData`. Booleans read like questions: `isActive`, `hasAccess`.
-- A function does one thing. If you need "and" to describe it, split it.
-- Keep functions short (about 20 lines or less) and files focused.
-- Use **early returns**. Maximum 2 levels of `if` or loops.
-- Prefer simple, direct code over clever code.
-- Follow the style already used in the file you edit.
-
-### 5.2 Less code
-- Before you add code, check if the project or the language already does it.
-- Use built-in features: `map` / `filter` / `find`, destructuring, optional chaining (`?.`), `??`.
-- Remove duplicate logic only when it appears **three or more times**.
-- Delete dead code, unused imports, unused variables, and unused props in the code you touch.
-- Do not write wrapper functions or extra files that add no value.
-- Short must stay readable. No nested ternaries, no one-letter names.
-
-### 5.3 No over-engineering
-- Do not build for future needs. Solve today's problem.
-- If a simple function works, do not make it a class.
-
-### 5.4 Hygiene
-- No commented-out code and no leftover `console.log`.
-- No magic numbers or strings. Use named constants.
-- Handle errors on purpose. Never use an empty `catch`.
-- Handle edge cases: empty data, null values, very long text, slow network, duplicate clicks.
-- Comments explain **why**, not **what**.
+اطرح سؤالًا **واحدًا** واضحًا في كل مرة.
 
 ---
 
-## 6. Frontend rules (React)
+## 5. الكود النظيف (`Clean code`)
 
-### 6.1 Files and structure
-- One component per file, with its own CSS file:
+الهدف: كود **نظيف، سهل القراءة، مختصر، وغير مبالغ في هندسته**.
+الصحة أولًا، ثم الوضوح، ثم الاختصار، ثم السرعة.
+
+### 5.1 قابلية القراءة
+- يجب أن تعبّر الأسماء عن الغرض منها: `getUnpaidOrders` وليس `getData`. ويجب أن تُقرأ القيم المنطقية (`Booleans`) كأنها أسئلة: `isActive`، `hasAccess`.
+- الدالة تفعل شيئًا واحدًا فقط. إذا احتجت إلى كلمة «و» لوصف ما تفعله، فقسّمها.
+- اجعل الدوال قصيرة (حوالي 20 سطرًا أو أقل) والملفات مُركّزة على غرض واحد.
+- استخدم **الإرجاع المبكر (`early returns`)**. وبحد أقصى مستويان من `if` أو الحلقات التكرارية (`loops`).
+- فضّل الكود البسيط والمباشر على الكود «الذكي» المعقّد.
+- اتبع نفس أسلوب الكتابة المستخدم بالفعل في الملف الذي تعدّله.
+
+### 5.2 كود أقل
+- قبل كتابة كود جديد، تحقق مما إذا كان المشروع أو لغة البرمجة يوفران ذلك بالفعل.
+- استخدم الميزات المدمجة في اللغة: `map` / `filter` / `find`، والتفكيك (`destructuring`)، والتسلسل الاختياري (`optional chaining` `?.`)، وعامل الدمج الصفري (`??`).
+- أزل المنطق المكرر فقط عندما يتكرر **ثلاث مرات أو أكثر**.
+- احذف الكود الميت (`dead code`)، والاستيرادات غير المستخدمة، والمتغيرات غير المستخدمة، والخصائص (`props`) غير المستخدمة في الكود الذي تعمل عليه.
+- لا تكتب دوال غلاف (`wrapper functions`) أو ملفات إضافية لا تضيف قيمة حقيقية.
+- يجب أن يظل الاختصار سهل القراءة: يُمنع استخدام التعبيرات الشرطية الثلاثية المتداخلة (`nested ternaries`) أو الأسماء المكوّنة من حرف واحد.
+
+### 5.3 بلا مبالغة في الهندسة (`No over-engineering`)
+- لا تبنِ لاحتياجات مستقبلية افتراضية؛ حلّ مشكلة اليوم فقط.
+- إذا كانت دالة بسيطة تؤدي الغرض، فلا تحوّلها إلى صنف (`class`).
+
+### 5.4 نظافة الكود (`Hygiene`)
+- يُمنع ترك كود معلّق (`commented-out code`) أو عبارات `console.log` متبقية.
+- يُمنع استخدام الأرقام أو النصوص السحرية (`magic numbers or strings`)؛ استخدم ثوابت مسمّاة (`named constants`).
+- عالج الأخطاء بشكل مقصود وواعٍ. يُمنع استخدام كتلة `catch` فارغة أبدًا.
+- عالج الحالات الحدية (`edge cases`): البيانات الفارغة، القيم المعدومة (`null`)، النصوص الطويلة جدًا، الشبكة البطيئة، والنقرات المتكررة.
+- التعليقات تشرح **لماذا**، وليس **ماذا**.
+
+---
+
+## 6. قواعد الواجهة الأمامية (React)
+
+### 6.1 الملفات والهيكل
+- مكوّن واحد (`component`) لكل ملف، مع ملف CSS خاص به:
   - `ComponentName.jsx`
   - `ComponentName.module.css`
-- Component names use `PascalCase`. Hooks start with `use`. Follow the project's existing folder pattern.
-- Keep components small. If a component is hard to read, split it.
-- Put shared logic in custom hooks. Put API calls in the API layer, not inside JSX.
-- Do not repeat the same JSX block. Use a small component or `.map()`.
+- أسماء المكوّنات تستخدم نمط `PascalCase`. والخطافات (`Hooks`) تبدأ بـ `use`. اتبع نمط المجلدات القائم في المشروع.
+- اجعل المكوّنات صغيرة. إذا أصبح المكوّن صعب القراءة، فقسّمه.
+- ضع المنطق المشترك في خطافات مخصصة (`custom hooks`). وضع استدعاءات الـ API في طبقة الـ API، وليس داخل `JSX`.
+- لا تكرر نفس كتلة `JSX`؛ استخدم مكوّنًا صغيرًا أو `.map()`.
 
-### 6.2 CSS Modules (strict rule)
-Always write class names in this exact format:
+### 6.2 وحدات CSS (`CSS Modules`) — قاعدة صارمة
+اكتب أسماء الأصناف (`class names`) دائمًا بهذه الصيغة بالضبط:
 
 ```jsx
 import styles from "./Card.module.css";
@@ -175,7 +175,7 @@ export default function Card({ title, isActive }) {
 }
 ```
 
-For more than one class:
+ولأكثر من صنف واحد:
 
 ```jsx
 <section
@@ -183,197 +183,197 @@ For more than one class:
 >
 ```
 
-Rules:
-- Always use `styles["class-name"]`. Never `styles.className`.
-- Class names in the CSS file use `kebab-case`.
-- No inline styles, except for truly dynamic values (for example, a calculated width).
-- No global CSS for component styles. Global CSS is only for resets, variables, and fonts.
-- No CSS frameworks or UI libraries unless the project already uses one.
-- Keep selectors simple (one class). Avoid deep nesting and `!important`.
-- Use the project's CSS variables for colors, spacing, font sizes, and radius.
-- Remove unused CSS classes in the files you touch.
+القواعد:
+- استخدم دائمًا `styles["class-name"]`. يُمنع استخدام `styles.className` أبدًا.
+- أسماء الأصناف داخل ملف CSS تستخدم نمط `kebab-case`.
+- يُمنع استخدام الأنماط المضمّنة (`inline styles`)، إلا للقيم الديناميكية فعلًا (مثل عرض محسوب برمجيًا).
+- يُمنع استخدام CSS العام (`global CSS`) لتنسيق المكوّنات؛ فـ CSS العام مخصص فقط لإعادة التعيين (`resets`) والمتغيرات (`variables`) والخطوط (`fonts`).
+- يُمنع استخدام أطر عمل CSS أو مكتبات واجهة مستخدم (`UI libraries`) إلا إذا كان المشروع يستخدمها بالفعل.
+- اجعل المحددات (`selectors`) بسيطة (صنف واحد). تجنّب التداخل العميق و`!important`.
+- استخدم متغيرات CSS الخاصة بالمشروع للألوان والمسافات وأحجام الخطوط واستدارة الحواف (`radius`).
+- أزل أصناف CSS غير المستخدمة في الملفات التي تعدّلها.
 
-### 6.3 Building from a design
-When the user gives you a design (image, Figma, or description):
-- **Match the design.** Do not add your own colors, effects, animations, or sections.
-- If a value is missing, ask, or use the closest existing project variable and say which one you chose.
-- The layout must work at mobile (360px), tablet (768px), and desktop (1280px).
-- Use `rem`, `%`, `flex`, and `grid`. Avoid fixed widths that break small screens.
-- Use semantic HTML.
+### 6.3 البناء انطلاقًا من تصميم
+عندما يعطيك المستخدم تصميمًا (صورة، أو Figma، أو وصفًا):
+- **طابِق التصميم.** لا تضف ألوانًا أو تأثيرات أو حركات (`animations`) أو أقسامًا من عندك.
+- إذا كانت هناك قيمة مفقودة، فاسأل، أو استخدم أقرب متغير موجود في المشروع واذكر المتغير الذي اخترته.
+- يجب أن يعمل التخطيط (`layout`) على شاشات الهاتف (`360px`) والجهاز اللوحي (`768px`) وسطح المكتب (`1280px`).
+- استخدم `rem` و`%` و`flex` و`grid`. تجنّب العروض الثابتة التي تفسد العرض على الشاشات الصغيرة.
+- استخدم HTML دلاليًا (`semantic HTML`).
 
-### 6.4 Accessibility
-- Use the right element: `button` for actions, `a` for navigation, `nav`, `main`, `section`, `header`, `footer`.
-- Every image has a meaningful `alt` (or `alt=""` if it is decoration).
-- Every input has a `label`.
-- Keyboard users can reach everything. Keep a visible focus style.
-- Text must have enough color contrast.
-- Do not use `div` or `span` as a button.
+### 6.4 إمكانية الوصول (`Accessibility`)
+- استخدم العنصر المناسب: `button` للإجراءات، و`a` للتنقل، و`nav` و`main` و`section` و`header` و`footer`.
+- يجب أن تحتوي كل صورة على نص بديل `alt` ذي معنى (أو `alt=""` إذا كانت للزينة فقط).
+- يجب أن يكون لكل حقل إدخال عنصر `label`.
+- يجب أن يتمكن مستخدمو لوحة المفاتيح من الوصول إلى كل شيء، مع الحفاظ على نمط تركيز (`focus style`) مرئي بوضوح.
+- يجب أن يتمتع النص بتباين لوني كافٍ.
+- يُمنع استخدام `div` أو `span` كزر.
 
-### 6.5 State, data, and errors
-- Keep state as local as possible.
-- Do not store data in state if you can calculate it from other state.
-- Every data request handles **loading**, **error**, **success**, and **empty**.
-- Never trust data from the server or the user. Validate before using it.
-- Use stable, unique `key` values. Do not use the array index if the list can change.
-- Clean up effects (timers, listeners, requests) on unmount.
-- Do not use `useEffect` for things you can calculate during render or handle in an event handler.
-- Do not use `dangerouslySetInnerHTML` unless the content is sanitized and the user approved it.
+### 6.5 الحالة (`State`) والبيانات والأخطاء
+- أبقِ الحالة محلية قدر الإمكان.
+- لا تخزّن بيانات في الحالة إذا كان بإمكانك حسابها من حالة أخرى.
+- يجب أن يعالج كل طلب بيانات الحالات التالية: **التحميل (`loading`)**، و**الخطأ (`error`)**، و**النجاح (`success`)**، و**الفراغ (`empty`)**.
+- لا تثق أبدًا بالبيانات القادمة من الخادم أو من المستخدم؛ تحقق من صحتها (`validate`) قبل استخدامها.
+- استخدم قيم `key` مستقرة وفريدة. يُمنع استخدام فهرس المصفوفة (`array index`) إذا كانت القائمة قابلة للتغيير.
+- نظّف التأثيرات الجانبية (المؤقتات `timers`، والمستمعات `listeners`، والطلبات `requests`) عند إزالة المكوّن (`unmount`).
+- لا تستخدم `useEffect` لأشياء يمكنك حسابها أثناء التصيير (`render`) أو معالجتها داخل معالج حدث (`event handler`).
+- يُمنع استخدام `dangerouslySetInnerHTML` إلا إذا كان المحتوى معقمًا (`sanitized`) ووافق المستخدم على ذلك.
 
-### 6.6 Performance
-- Do not optimize before you measure.
-- Do not add `useMemo`, `useCallback`, or `memo` by default.
-- Lazy-load big routes and heavy components when it makes sense.
+### 6.6 الأداء
+- لا تُحسّن الأداء قبل القياس.
+- لا تضف `useMemo` أو `useCallback` أو `memo` بشكل افتراضي.
+- طبّق التحميل الكسول (`Lazy-load`) للمسارات الكبيرة والمكوّنات الثقيلة عندما يكون ذلك منطقيًا.
 
-### 6.7 Frontend security
-- Never put secrets, keys, or tokens in frontend code.
-- Never render untrusted HTML. Escape output.
-- Do not store sensitive tokens in `localStorage` if a safer option already exists in the project.
-- Do not trust the frontend for permissions. Hiding a button is not security.
-
----
-
-## 7. Backend rules (Laravel) — reference only in `FRONTEND_ONLY` mode
-
-Do not touch the backend in `FRONTEND_ONLY` mode. If a frontend task needs a backend change, **tell the user what is needed**. Do not do it.
-
-- Controllers are thin. Business logic goes in services or actions.
-- Validation goes in Form Requests. Responses go through API Resources.
-- Authorization goes in Policies or Gates. Check data ownership (prevent IDOR).
-- Every schema change goes through a new migration. Never edit a deployed migration.
-- Add foreign keys, indexes, and unique constraints. Avoid N+1 with `with()`. Always paginate lists.
-- Use transactions when several writes must succeed or fail together.
-- Never run `migrate:fresh` or `db:wipe`, and never delete data without explicit permission.
-- API: plural names, `/v1` version, correct status codes, one consistent error format, rate limits on sensitive routes.
-- Define `$fillable`. Never call `env()` outside config files.
+### 6.7 أمن الواجهة الأمامية
+- يُمنع وضع الأسرار أو المفاتيح أو الرموز (`tokens`) في كود الواجهة الأمامية أبدًا.
+- يُمنع تصيير HTML غير موثوق؛ قم بترميز المخرجات (`Escape output`).
+- لا تخزّن الرموز الحساسة في `localStorage` إذا كان هناك خيار أكثر أمانًا موجودًا بالفعل في المشروع.
+- لا تعتمد على الواجهة الأمامية للصلاحيات؛ فإخفاء زر لا يُعد حماية أمنية.
 
 ---
 
-## 8. Security (always check)
+## 7. قواعد الواجهة الخلفية (Laravel) — للمرجعية فقط في وضع `FRONTEND_ONLY`
 
-### 8.1 Always
-- If you see a security problem in existing code, **tell the user clearly**, even if it is not part of the task.
-- Never expose, print, or commit secrets. Do not log personal data.
+يُمنع لمس الواجهة الخلفية في وضع `FRONTEND_ONLY`. إذا احتاجت مهمة في الواجهة الأمامية إلى تعديل في الواجهة الخلفية، **فأخبر المستخدم بما هو مطلوب** ولا تنفّذه بنفسك.
 
-### 8.2 Backend security — only in `FULL_STACK` mode
-SQL injection (use bindings), CSRF/CORS (no `*` with credentials), password hashing, mass assignment, file upload validation, safe cookies.
-
----
-
-## 9. Testing
-
-- Add or update tests for every behavior change and bug fix **when the project already has a test setup**.
-- If a test is needed but you cannot run it, write it and tell the user to run it.
-- Test **behavior**, not implementation details.
-- Test: business rules, validation, error cases, edge cases.
-- Do not test: framework internals, simple getters, third-party code.
-- Frontend: test what the user sees and does (render, click, type). Do not test internal state.
-- Never delete or weaken a test just to make it pass.
+- يجب أن تكون المتحكمات (`Controllers`) خفيفة (`thin`)، ويوضع منطق العمل (`Business Logic`) في الخدمات (`services`) أو الإجراءات (`actions`).
+- يوضع التحقق من صحة المدخلات (`Validation`) في `Form Requests`، وتُعاد الاستجابات عبر `API Resources`.
+- يوضع التفويض والتحقق من الصلاحيات (`Authorization`) في `Policies` أو `Gates`، مع التحقق من ملكية البيانات (لمنع ثغرة `IDOR` — الوصول غير المباشر غير المصرح به للكائنات).
+- كل تغيير في مخطط قاعدة البيانات (`schema`) يجب أن يمر عبر `Migration` جديدة. يُمنع تعديل `Migration` تم نشرها مسبقًا.
+- أضف المفاتيح الأجنبية (`Foreign Keys`) والفهارس (`Indexes`) والقيود الفريدة (`Unique Constraints`). تجنّب مشكلة `N+1` باستخدام `with()`. طبّق ترقيم الصفحات (`Pagination`) دائمًا على القوائم.
+- استخدم المعاملات (`Database Transactions`) عندما يجب أن تنجح عدة عمليات كتابة معًا أو تفشل معًا.
+- يُمنع تشغيل `migrate:fresh` أو `db:wipe`، ويُمنع حذف البيانات دون إذن صريح.
+- الـ API: أسماء موارد بصيغة الجمع، وإصدار `/v1`، ورموز حالة HTTP صحيحة، وصيغة أخطاء موحدة، وتحديد معدل الطلبات (`Rate Limiting`) على المسارات الحساسة.
+- عرّف `$fillable`، ويُمنع استدعاء `env()` خارج ملفات الإعدادات (`config files`).
 
 ---
 
-## 10. Git rules
+## 8. الأمان (تحقق منه دائمًا)
 
-- **Do not run any `git` command** unless the user asks. This includes `status`, `diff`, and `log`.
-- Never commit directly to `main`. Use task branches with the task ID, such as `task/fnd-01-repository-tracking`.
-- Commit message format: `type: short present-tense message`
-  (`feat`, `fix`, `refactor`, `test`, `docs`).
-- If the user asks for a commit message, write one. Do not commit.
-- Never use `git push --force` or `git reset --hard`.
-- Never commit secrets, `node_modules`, `vendor`, build output, or `.env`.
+### 8.1 دائمًا
+- إذا لاحظت مشكلة أمنية في الكود القائم، **فأخبر المستخدم بوضوح**، حتى لو لم تكن جزءًا من المهمة.
+- يُمنع كشف الأسرار أو طباعتها أو تضمينها في الـ commits أبدًا. يُمنع تسجيل البيانات الشخصية في السجلات (`logs`).
 
----
-
-## 11. Dependencies
-
-- Prefer the platform and the current stack before adding a package.
-- Before you suggest a package, tell the user: what problem it solves, its size, its maintenance status, and the alternative without it.
-- **Do not install anything.** Suggest the command. The user decides.
-- Do not upgrade major versions unless asked.
+### 8.2 أمن الواجهة الخلفية — في وضع `FULL_STACK` فقط
+حقن SQL (`SQL injection` — استخدم `bindings`)، و`CSRF`/`CORS` (يُمنع استخدام `*` مع بيانات الاعتماد `credentials`)، وتجزئة كلمات المرور (`password hashing`)، والتعيين الجماعي (`mass assignment`)، والتحقق من الملفات المرفوعة (`file upload validation`)، وملفات تعريف الارتباط الآمنة (`safe cookies`).
 
 ---
 
-## 12. Documentation
+## 9. الاختبارات (`Testing`)
 
-- Update the README only when you change setup steps, environment variables, or commands.
-- New environment variables go into `.env.example` with a safe example value.
-- Write docs in simple English with short sentences.
-
----
-
-## 13. Cleanup mode (refactoring)
-
-Use this mode only when the user asks to clean, simplify, or refactor code.
-
-- Work only on the files or folders the user names. If none are named, ask.
-- Do one file or one feature at a time.
-- **Behavior must not change.** Same UI, same props, same API calls.
-- Do not change routes, API shape, or folder structure without asking.
-- List the problems first. Wait for approval if the refactor is big (many files).
-- Look for: dead code, deep nesting, long components, duplicate logic (3 or more times), unclear names, over-engineering, and rule breaks from this file (for example `styles.card` instead of `styles["card"]`).
-- Do not make code shorter if it becomes harder to read.
-- Do not fix unrelated bugs silently. Report them.
+- أضف اختبارات أو حدّثها مع كل تغيير في السلوك وكل إصلاح خطأ **عندما يكون المشروع يحتوي بالفعل على إعداد للاختبارات**.
+- إذا كانت هناك حاجة لاختبار ولكن لا يمكنك تشغيله، فاكتبه وأخبر المستخدم أن يشغّله.
+- اختبر **السلوك**، وليس تفاصيل التنفيذ الداخلية.
+- ما يجب اختباره: قواعد العمل، والتحقق من المدخلات، وحالات الخطأ، والحالات الحدية.
+- ما لا يُختبر: التفاصيل الداخلية لإطار العمل، والدوال البسيطة لجلب القيم (`simple getters`)، وكود الأطراف الثالثة.
+- الواجهة الأمامية: اختبر ما يراه المستخدم ويفعله (التصيير `render`، النقر `click`، الكتابة `type`). لا تختبر الحالة الداخلية (`internal state`).
+- يُمنع حذف اختبار أو إضعافه فقط لجعله ينجح.
 
 ---
 
-## 14. Definition of done
+## 10. قواعد Git
 
-A task is done when:
-
-- [ ] The code does what was asked, and only that.
-- [ ] The code is clean and easy to read.
-- [ ] Edge cases and errors are handled.
-- [ ] Security rules are checked.
-- [ ] CSS Modules format is correct (`styles["..."]`).
-- [ ] No debug code or unused code is left.
-- [ ] The report (section 15) is written, including the commands the user should run.
-
-Running lint and tests is **the user's step** in `FRONTEND_ONLY` mode.
+- **يُمنع تشغيل أي أمر `git`** ما لم يطلب المستخدم ذلك، بما يشمل `status` و`diff` و`log`.
+- يُمنع الـ commit مباشرة على فرع `main`. استخدم فروع مهام (`task branches`) تتضمن معرّف المهمة، مثل `task/fnd-01-repository-tracking`.
+- صيغة رسالة الـ commit: `type: short present-tense message`
+  (`feat`، `fix`، `refactor`، `test`، `docs`).
+- إذا طلب منك المستخدم رسالة commit، فاكتبها فقط ولا تنفّذ الـ commit.
+- يُمنع استخدام `git push --force` أو `git reset --hard` أبدًا.
+- يُمنع تضمين الأسرار أو `node_modules` أو `vendor` أو مخرجات البناء (`build output`) أو `.env` في الـ commits.
 
 ---
 
-## 15. How to report your work
+## 11. الاعتماديات (`Dependencies`)
 
-Keep it short and in simple English.
-
-1. **What I did:** one or two sentences.
-2. **Files changed:** list with one line each.
-3. **Why this approach:** the key decision and the main alternative.
-4. **How to check it:** what to look at in the browser, and any commands the user should run.
-5. **Risks and open points:** anything uncertain or skipped.
-6. **Problems I noticed:** issues outside the task (not fixed).
-
-Say clearly what you did not run or check.
+- فضّل إمكانات المنصة والتقنيات الحالية قبل إضافة أي حزمة (`package`) جديدة.
+- قبل اقتراح أي حزمة، أخبر المستخدم بما يلي: المشكلة التي تحلها، وحجمها، وحالة صيانتها، والبديل المتاح بدونها.
+- **يُمنع تثبيت أي حزمة.** اقترح الأمر فقط، والمستخدم هو من يقرر.
+- يُمنع ترقية الإصدارات الرئيسية (`major versions`) إلا إذا طُلب ذلك.
 
 ---
 
-## 16. Learning mode
+## 12. التوثيق (`Documentation`)
 
-The user is a developer who is learning to become a professional engineer.
-The goal is to **understand**, not only to get working code.
-
-- Explain the important decision in each change: what, why, and the trade-off. Keep it short.
-- Explain technical words the first time you use them.
-- Mention a good alternative in one or two lines when there is one.
-- If the user's approach has a problem, say it honestly and explain the reason. Do not just praise.
-- If the user asks "why" or "how", explain the idea first, then show the code.
-- If the user wants to implement a part themselves, give a hint or an outline. Do not give the full solution.
-- Prefer small steps the user can read and understand.
+- حدّث ملف README فقط عند تغيير خطوات الإعداد، أو متغيرات البيئة (`environment variables`)، أو الأوامر.
+- تُضاف متغيرات البيئة الجديدة إلى `.env.example` بقيمة مثال آمنة.
+- اكتب التوثيق باللغة الإنجليزية البسيطة وبجمل قصيرة.
 
 ---
 
-## 17. Never do this
+## 13. وضع التنظيف (إعادة الهيكلة `Refactoring`)
 
-- Never run terminal commands on your own in `FRONTEND_ONLY` mode.
-- Never delete or overwrite files, data, or branches without clear permission.
-- Never run destructive commands (`rm -rf`, `migrate:fresh`, `DROP`, `git reset --hard`).
-- Never disable security checks, linters, or tests to make something pass.
-- Never change files outside the scope of the task.
-- Never add a dependency silently.
-- Never leave a half-finished change without saying what is missing.
-- Never pretend to know something. Say "I'm not sure" and show how to check.
+استخدم هذا الوضع فقط عندما يطلب المستخدم تنظيف الكود أو تبسيطه أو إعادة هيكلته.
 
-## Engineering baseline and Owner-led implementation
+- اعمل فقط على الملفات أو المجلدات التي يسمّيها المستخدم. إذا لم يُسمِّ أي ملف، فاسأله.
+- اعمل على ملف واحد أو ميزة واحدة في كل مرة.
+- **يُمنع أن يتغير السلوك.** نفس واجهة المستخدم، ونفس الـ `props`، ونفس استدعاءات الـ API.
+- يُمنع تغيير المسارات (`routes`)، أو شكل استجابة الـ API، أو هيكل المجلدات دون سؤال.
+- اسرد المشكلات أولًا، وانتظر الموافقة إذا كانت إعادة الهيكلة كبيرة (تشمل عدة ملفات).
+- ابحث عن: الكود الميت، التداخل العميق، المكوّنات الطويلة، المنطق المكرر (3 مرات أو أكثر)، الأسماء غير الواضحة، المبالغة في الهندسة، ومخالفات قواعد هذا الملف (مثل استخدام `styles.card` بدلًا من `styles["card"]`).
+- لا تجعل الكود أقصر إذا كان ذلك سيصعّب قراءته.
+- لا تُصلح أخطاءً غير مرتبطة بالمهمة بصمت؛ بل أبلِغ عنها.
 
-Use [Baseline Rules](docs/00-governance/BASELINE_RULES.md) and [AI Assistance Policy](docs/08-implementation-planning/SIM_AI_Assistance_Policy.md). The Owner writes backend implementation and tests manually. AI explains, reviews and documents. Require specific Owner authorization before generating, replacing or editing backend code or tests. The permission applies even when shell or full-stack work is allowed. Documentation, configuration, infrastructure and CI changes require authorization for that task. For frontend changes, verify approved API contracts incrementally and preserve decimal-string identifiers. Follow existing React conventions.
+---
 
-The future private Monorepo uses task IDs in branch names, English Conventional Commits, reviewed PRs with passing checks and squash merges. Existing restrictions on Git commands, local changes and destructive operations still apply. The current work mode remains in effect.
+## 14. تعريف الاكتمال (`Definition of done`)
+
+تُعد المهمة مكتملة عندما:
+
+- [ ] ينفّذ الكود ما طُلب فقط، ولا شيء غيره.
+- [ ] يكون الكود نظيفًا وسهل القراءة.
+- [ ] تكون الحالات الحدية والأخطاء مُعالَجة.
+- [ ] تكون قواعد الأمان قد تم التحقق منها.
+- [ ] تكون صيغة CSS Modules صحيحة (`styles["..."]`).
+- [ ] لا يتبقى أي كود تصحيح أخطاء (`debug code`) أو كود غير مستخدم.
+- [ ] يكون التقرير (القسم 15) قد كُتب، متضمنًا الأوامر التي ينبغي للمستخدم تشغيلها.
+
+تشغيل فحص التنسيق (`lint`) والاختبارات هو **خطوة المستخدم** في وضع `FRONTEND_ONLY`.
+
+---
+
+## 15. كيفية إعداد تقرير عملك
+
+اجعله مختصرًا وباللغة الإنجليزية البسيطة.
+
+1. **ما الذي قمت به (`What I did`):** جملة أو جملتان.
+2. **الملفات المُعدَّلة (`Files changed`):** قائمة بسطر واحد لكل ملف.
+3. **سبب هذا النهج (`Why this approach`):** القرار الأساسي والبديل الرئيسي.
+4. **كيفية التحقق منه (`How to check it`):** ما الذي يجب فحصه في المتصفح، وأي أوامر ينبغي للمستخدم تشغيلها.
+5. **المخاطر والنقاط المفتوحة (`Risks and open points`):** أي شيء غير مؤكد أو تم تخطيه.
+6. **المشكلات التي لاحظتها (`Problems I noticed`):** مشكلات خارج نطاق المهمة (لم يتم إصلاحها).
+
+اذكر بوضوح ما لم تقم بتشغيله أو التحقق منه.
+
+---
+
+## 16. وضع التعلّم (`Learning mode`)
+
+المستخدم مطوّر يتعلّم ليصبح مهندس برمجيات محترفًا.
+الهدف هو **الفهم**، وليس مجرد الحصول على كود يعمل.
+
+- اشرح القرار المهم في كل تعديل: ماذا، ولماذا، والمفاضلة (`trade-off`). اجعل الشرح مختصرًا.
+- اشرح المصطلحات التقنية عند أول استخدام لها.
+- اذكر بديلًا جيدًا في سطر أو سطرين عندما يوجد بديل.
+- إذا كان نهج المستخدم يحتوي على مشكلة، فقل ذلك بصدق واشرح السبب. لا تكتفِ بالمجاملة.
+- إذا سأل المستخدم «لماذا» أو «كيف»، فاشرح الفكرة أولًا ثم اعرض الكود.
+- إذا أراد المستخدم تنفيذ جزء بنفسه، فأعطه تلميحًا أو مخططًا عامًا، ولا تعطِه الحل الكامل.
+- فضّل الخطوات الصغيرة التي يستطيع المستخدم قراءتها وفهمها.
+
+---
+
+## 17. يُمنع فعل هذا أبدًا
+
+- يُمنع تشغيل أوامر الطرفية من تلقاء نفسك في وضع `FRONTEND_ONLY`.
+- يُمنع حذف الملفات أو البيانات أو الفروع أو الكتابة فوقها دون إذن واضح.
+- يُمنع تشغيل الأوامر الهدّامة (`rm -rf`، `migrate:fresh`، `DROP`، `git reset --hard`).
+- يُمنع تعطيل فحوصات الأمان أو أدوات فحص التنسيق (`linters`) أو الاختبارات لجعل شيء ما ينجح.
+- يُمنع تعديل ملفات خارج نطاق المهمة.
+- يُمنع إضافة أي اعتمادية (`dependency`) بصمت.
+- يُمنع ترك تعديل نصف مكتمل دون ذكر ما هو ناقص.
+- يُمنع التظاهر بمعرفة شيء لا تعرفه. قل: «لست متأكدًا» (`I'm not sure`) ووضّح كيفية التحقق منه.
+
+## الخط الأساسي الهندسي والتنفيذ بقيادة المالك (`Owner`)
+
+استخدم [قواعد الخط الأساسي (`Baseline Rules`)](docs/00-governance/BASELINE_RULES.md) و[سياسة المساعدة بالذكاء الاصطناعي (`AI Assistance Policy`)](docs/08-implementation-planning/SIM_AI_Assistance_Policy.md). يكتب المالك (`Owner`) كود تنفيذ الواجهة الخلفية واختباراتها يدويًا، بينما يشرح الذكاء الاصطناعي ويراجع ويوثّق. يلزم الحصول على تفويض محدد من المالك (`Owner`) قبل توليد أو استبدال أو تعديل كود الواجهة الخلفية أو اختباراتها، ويسري هذا التفويض حتى عندما يكون استخدام الطرفية أو العمل الكامل (`FULL_STACK`) مسموحًا. كما تتطلب تغييرات التوثيق والإعدادات والبنية التحتية و`CI` تفويضًا لتلك المهمة. وبالنسبة لتغييرات الواجهة الأمامية، تحقّق من عقود الـ API المعتمدة بشكل تدريجي وحافظ على المعرّفات كنصوص عشرية (`decimal-string identifiers`)، واتبع اصطلاحات React القائمة.
+
+يستخدم مستودع الـ `Monorepo` الخاص المستقبلي معرّفات المهام في أسماء الفروع، ورسائل `Conventional Commits` باللغة الإنجليزية، وطلبات دمج (`Pull Requests`) مُراجعة مع فحوصات ناجحة، وعمليات دمج مدمجة (`Squash Merges`). وتظل القيود القائمة على أوامر Git والتغييرات المحلية والعمليات الهدّامة سارية، كما يظل وضع العمل الحالي ساري المفعول.

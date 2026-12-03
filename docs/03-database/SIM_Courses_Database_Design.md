@@ -1,47 +1,55 @@
-# SIM Platform – Courses Database Design
+# منصة SIM — تصميم قاعدة بيانات المقررات الدراسية (`Courses`)
 
-Status: Revision 0.2 — AI lifecycle amendment for review
+الحالة: المراجعة 0.2 — تعديل دورة حياة الذكاء الاصطناعي للمراجعة
 
-## Table Definitions
-All IDs BIGINT UNSIGNED; primary IDs AUTO_INCREMENT. Timestamps DATETIME UTC, NOT NULL unless stated. All FKs ON UPDATE RESTRICT.
+## تعريفات الجداول
 
-| Table | Columns | Constraints and indexes |
+جميع المعرّفات من نوع `BIGINT UNSIGNED`؛ والمعرّفات الأساسية `AUTO_INCREMENT`. الطوابع الزمنية من نوع `DATETIME` بتوقيت `UTC` وبقيد `NOT NULL` ما لم يُذكر خلاف ذلك. جميع المفاتيح الأجنبية بقيد `ON UPDATE RESTRICT`.
+
+| الجدول | الأعمدة | القيود والفهارس |
 |---|---|---|
-| courses | id, name VARCHAR(255), course_code VARCHAR(50), credit_hours TINYINT UNSIGNED, course_type ENUM('specialization','faculty','university'), created_at, updated_at | PK id; UNIQUE course_code; zero hours allowed |
-| lectures | id, course_id, number SMALLINT UNSIGNED, topic VARCHAR(255), created_at, updated_at | UNIQUE(course_id, number); CHECK number > 0; course FK DELETE RESTRICT |
-| sections | id, course_id, number SMALLINT UNSIGNED, topic VARCHAR(255), created_at, updated_at | UNIQUE(course_id, number); CHECK number > 0; course FK DELETE RESTRICT |
-| educational_files | id, lecture_id NULL, section_id NULL, file_path VARCHAR(1024), file_size BIGINT UNSIGNED, version BIGINT UNSIGNED DEFAULT 1, created_at, updated_at | UNIQUE each parent FK; XOR parent; CHECK file_size > 0; parent DELETE CASCADE |
-| ai_summaries | id, lecture_id NULL, section_id NULL, file_path VARCHAR(1024) NULL, lifecycle fields below, created_at, updated_at | UNIQUE each parent FK; XOR parent; parent DELETE CASCADE |
-| content_views | id, lecture_id NULL, section_id NULL, user_id, created_at | XOR parent; content DELETE CASCADE; user DELETE RESTRICT; INDEX(lecture_id,user_id,created_at), INDEX(section_id,user_id,created_at), INDEX(user_id) |
+| courses | id, name VARCHAR(255), course_code VARCHAR(50), credit_hours TINYINT UNSIGNED, course_type ENUM('specialization','faculty','university'), created_at, updated_at | `PK id`; `UNIQUE course_code`; يُسمح بساعات معتمدة تساوي صفرًا |
+| lectures | id, course_id, number SMALLINT UNSIGNED, topic VARCHAR(255), created_at, updated_at | `UNIQUE(course_id, number)`; `CHECK number > 0`; المفتاح الأجنبي للمقرر `DELETE RESTRICT` |
+| sections | id, course_id, number SMALLINT UNSIGNED, topic VARCHAR(255), created_at, updated_at | `UNIQUE(course_id, number)`; `CHECK number > 0`; المفتاح الأجنبي للمقرر `DELETE RESTRICT` |
+| educational_files | id, lecture_id NULL, section_id NULL, file_path VARCHAR(1024), file_size BIGINT UNSIGNED, version BIGINT UNSIGNED DEFAULT 1, created_at, updated_at | `UNIQUE` لكل مفتاح أجنبي أب؛ قيد `XOR` للأب (محاضرة أو سكشن فقط لا كلاهما)؛ `CHECK file_size > 0`; المفتاح الأجنبي للأب `DELETE CASCADE` |
+| ai_summaries | id, lecture_id NULL, section_id NULL, file_path VARCHAR(1024) NULL, حقول دورة الحياة أدناه, created_at, updated_at | `UNIQUE` لكل مفتاح أجنبي أب؛ قيد `XOR` للأب؛ المفتاح الأجنبي للأب `DELETE CASCADE` |
+| content_views | id, lecture_id NULL, section_id NULL, user_id, created_at | قيد `XOR` للأب؛ حذف المحتوى `DELETE CASCADE`؛ حذف المستخدم `DELETE RESTRICT`؛ `INDEX(lecture_id,user_id,created_at)`, `INDEX(section_id,user_id,created_at)`, `INDEX(user_id)` |
 
-All unspecified columns NOT NULL. course_type is required, with no default; existing rows, if any, require explicit classification before enforcing NOT NULL. The UI All filter is not a stored value. Every table has PK(id). Lecture and section parent IDs reference their corresponding tables; user_id references users.id.
+جميع الأعمدة غير المحدد فيها خلاف ذلك تكون `NOT NULL`. العمود `course_type` إلزامي دون قيمة افتراضية؛ وأي صفوف موجودة مسبقًا — إن وُجدت — تتطلب تصنيفًا صريحًا قبل فرض `NOT NULL`. فلتر «الكل» (`All`) في واجهة المستخدم ليس قيمة مُخزّنة في قاعدة البيانات. لكل جدول مفتاح أساسي `PK(id)`. وتشير معرّفات المحاضرات والسكاشن الأب إلى جداولها المقابلة؛ ويشير `user_id` إلى `users.id`.
 
-## Relationships
-Courses 1:M lectures and sections. Each lecture/section 1:0..1 educational file and AI summary, 1:M content views. Users 1:M content views.
+## العلاقات
 
-## Content and Analytics
-Store final PDF files and Gemini JSON summaries in File Storage; DB stores paths and metadata. Generate summary on upload and regenerate on replacement. Record successful display reports as immutable view events. Deduplicate student events within 30 minutes per student and content. Preserve approved Admin and Owner view accounting. Failed loads and direct downloads do not count. No updated_at on views. Total Views COUNT(*), Unique Viewers COUNT(DISTINCT user_id), Views Per User grouped by user_id, Last Viewed At MAX(created_at). Course-level unique viewers deduplicate across lectures and sections.
+المقررات (`courses`) بعلاقة `1:M` مع المحاضرات (`lectures`) والسكاشن (`sections`). لكل محاضرة أو سكشن علاقة `1:0..1` مع ملف تعليمي (`educational_files`) وملخص ذكاء اصطناعي (`ai_summaries`)، وعلاقة `1:M` مع مشاهدات المحتوى (`content_views`). وللمستخدمين (`users`) علاقة `1:M` مع مشاهدات المحتوى (`content_views`).
 
-## Deletion
-Course deletion/deactivation prohibited. Lecture/section hard deletion cascades metadata, summaries and views. Independent file deletion removes summary metadata and file metadata in one transaction; physical files cleaned after commit. Physical storage cleanup is performed by application after commit. Identity & Access calls Courses to remove user views within coordinated account-deletion transaction before deleting user. Term reset retains course definitions and removes term content and analytics.
+## المحتوى والتحليلات
 
-## Integration
-User Schedule owns enrollments. Courses accesses selections through service interfaces. Audit Log owns administrative records; Courses emits events. File Storage owns physical operations. Weekly schedule options and one-time changes are owned by Courses but documented separately in Schedule Builder design.
+تُخزّن ملفات PDF النهائية وملخصات Gemini بصيغة JSON في مخزن الملفات (`File Storage`)، بينما تخزّن قاعدة البيانات المسارات والبيانات الوصفية (`Metadata`). يُولَّد الملخص عند رفع الملف ويُعاد توليده عند الاستبدال. تُسجَّل تقارير العرض الناجح كأحداث مشاهدة غير قابلة للتعديل (`Immutable View Events`). يتم منع تكرار أحداث مشاهدة الطالب خلال 30 دقيقة لكل طالب ولكل محتوى، مع الحفاظ على احتساب مشاهدات المسؤول (`Admin`) والمالك (`Owner`) المعتمدة. ولا تُحتسب محاولات التحميل الفاشلة أو التنزيلات المباشرة. لا يوجد عمود `updated_at` في جدول المشاهدات. إجمالي المشاهدات هو `COUNT(*)`، والمشاهدون الفريدون `COUNT(DISTINCT user_id)`، والمشاهدات لكل مستخدم مجمّعة حسب `user_id`، وآخر وقت مشاهدة `MAX(created_at)`. كما يمنع حساب المشاهدين الفريدين على مستوى المقرر التكرار عبر المحاضرات والسكاشن معًا.
 
-## Future Feature
-The approved shared AI summary uses ai_summaries. No separate student-summaries table is authorized.
+## الحذف
 
-## Standards
-MySQL InnoDB, utf8mb4_unicode_ci, snake_case, Laravel migrations, UTC timestamps, transactions, NOT NULL by default, no redundant indexes, ON UPDATE RESTRICT.
+يُمنع حذف المقررات الدراسية أو تعطيلها. يؤدي الحذف النهائي (`Hard Deletion`) للمحاضرة أو السكشن إلى الحذف المتتابع (`CASCADE`) للبيانات الوصفية والملخصات والمشاهدات. ويؤدي الحذف المستقل للملف إلى إزالة البيانات الوصفية للملخص والبيانات الوصفية للملف في معاملة واحدة (`Transaction`)، على أن تُنظّف الملفات الفعلية بعد اعتماد المعاملة (`After Commit`). يتولى التطبيق تنظيف التخزين الفعلي بعد اعتماد المعاملة. وتستدعي وحدة الهوية والوصول (`Identity & Access`) وحدة `Courses` لإزالة مشاهدات المستخدم ضمن معاملة حذف الحساب المنسّقة قبل حذف المستخدم. وتحتفظ إعادة ضبط الفصل الدراسي (`Term Reset`) بتعريفات المقررات وتزيل محتوى الفصل وتحليلاته.
+
+## التكامل
+
+تمتلك وحدة جدول المستخدم (`User Schedule`) التسجيلات (`Enrollments`)، وتصل وحدة `Courses` إلى الاختيارات عبر واجهات الخدمات (`Service Interfaces`). وتمتلك وحدة سجل التدقيق (`Audit Log`) السجلات الإدارية بينما تُطلق وحدة `Courses` الأحداث. وتمتلك وحدة تخزين الملفات (`File Storage`) العمليات الفعلية على الملفات. أما خيارات الجدول الأسبوعي والتغييرات لمرة واحدة فتمتلكها وحدة `Courses` لكنها موثّقة بشكل منفصل في تصميم وحدة بناء الجدول (`Schedule Builder`).
+
+## ميزة مستقبلية
+
+يستخدم ملخص الذكاء الاصطناعي المشترك المعتمد جدول `ai_summaries`. ولا يُصرّح بإنشاء جدول منفصل لملخصات الطلاب.
+
+## المعايير
+
+MySQL InnoDB، `utf8mb4_unicode_ci`، `snake_case`، Laravel Migrations، طوابع زمنية بتوقيت `UTC`، المعاملات (`Transactions`)، `NOT NULL` افتراضيًا، عدم وجود فهارس مكررة، و`ON UPDATE RESTRICT`.
 
 
-## AI lifecycle columns (ai_summaries)
-| Column | Type / nullability |
+## أعمدة دورة حياة الذكاء الاصطناعي (`ai_summaries`)
+
+| العمود | النوع / قابلية القيمة الفارغة |
 |---|---|
 | status | ENUM('pending','processing','ready','deferred','failed') NOT NULL DEFAULT 'pending' |
-| source_file_id | BIGINT UNSIGNED NOT NULL (identity snapshot, no FK; parent and identity verified transactionally) |
+| source_file_id | BIGINT UNSIGNED NOT NULL (لقطة هوية `Identity Snapshot`، دون `FK`؛ يُتحقّق من الأب والهوية داخل المعاملة) |
 | source_version | BIGINT UNSIGNED NOT NULL |
-| generation_token | CHAR(36) NOT NULL (new UUID per processing claim; invalidate on withdrawal/recovery) |
+| generation_token | CHAR(36) NOT NULL (معرّف `UUID` جديد لكل حجز معالجة؛ يُبطَل عند السحب أو الاسترداد) |
 | model_name | VARCHAR(128) NOT NULL |
 | schema_version | VARCHAR(32) NOT NULL |
 | prompt_version | VARCHAR(32) NOT NULL |
@@ -52,8 +60,8 @@ MySQL InnoDB, utf8mb4_unicode_ci, snake_case, Laravel migrations, UTC timestamps
 | last_error_code | VARCHAR(64) NULL |
 | last_manual_retry_at | DATETIME NULL |
 
-CHECK version > 0 and source_version > 0; CHECK attempt_count <= 3; CHECK ready iff file_path and generated_at are non-NULL (clear both on invalidation); CHECK deferred implies next_attempt_at non-NULL; processing requires processing_started_at. INDEX(status,next_attempt_at), INDEX(status,processing_started_at). Keep existing XOR parent and unique parent keys. Source identity is not an additional FK; source ID/version, parent, term and generation token are checked under the same lock protocol for claims and publication. New upload starts version 1 with new auto-increment ID. No new table or relationship. Manual retry changes token, resets attempt_count, updates last_manual_retry_at atomically; compare Pacific local day under row lock. Reserve attempt before outbound send, never refund ambiguous failure. Quota reservations are atomic Redis state with fail-closed recovery. Persist pending row with PDF metadata; reconcile lost jobs. For preexisting summaries, do not fabricate provenance: migrate by withdrawing/recreating eligible summaries, or validate and explicitly backfill trusted metadata before enforcing constraints. No migrations executed.
+القيود والفهارس: `CHECK version > 0` و`source_version > 0`؛ و`CHECK attempt_count <= 3`؛ و`CHECK` بحيث تكون الحالة `'ready'` إذا وفقط إذا كان كلٌّ من `file_path` و`generated_at` غير فارغ (`IS NOT NULL`) مع مسح كليهما عند الإبطال؛ و`CHECK` بحيث تستلزم الحالة `'deferred'` أن يكون `next_attempt_at` غير فارغ؛ وتتطلب الحالة `'processing'` وجود قيمة في `processing_started_at`. الفهارس: `INDEX(status,next_attempt_at)` و`INDEX(status,processing_started_at)`. يُحتفظ بقيد `XOR` للأب ومفاتيح التفرد للأب القائمة. لا تُعدّ هوية المصدر مفتاحًا أجنبيًا إضافيًا؛ بل يُتحقّق من معرّف المصدر وإصداره والأب والفصل الدراسي ورمز التوليد (`generation_token`) ضمن بروتوكول القفل نفسه لعمليات الحجز والنشر. يبدأ الرفع الجديد بالإصدار 1 وبمعرّف `AUTO_INCREMENT` جديد. لا توجد جداول أو علاقات جديدة. تُغيّر إعادة المحاولة اليدوية رمز التوليد، وتُصفّر `attempt_count`، وتُحدّث `last_manual_retry_at` بشكل ذرّي (`Atomically`)، مع مقارنة اليوم المحلي بتوقيت المحيط الهادئ (`Pacific Local Day`) تحت قفل الصف (`Row Lock`). تُحجز المحاولة قبل الإرسال الخارجي، ويُمنع استردادها عند الفشل الغامض. وتُدار حجوزات الحصة (`Quota Reservations`) كحالة Redis ذرّية مع استرداد آمن بالرفض (`Fail-Closed Recovery`؛ أي إيقاف العملية بدلًا من التجاوز عند تعذّر التحقق). يُحفظ صف `'pending'` مع البيانات الوصفية لملف PDF، مع مطابقة وتسوية المهام المفقودة (`Reconcile Lost Jobs`). وبالنسبة للملخصات الموجودة مسبقًا، يُمنع اختلاق بيانات المصدر (`Provenance`): يجب ترحيلها إما بسحب وإعادة إنشاء الملخصات المؤهلة، أو بالتحقق من البيانات الوصفية الموثوقة وتعبئتها بأثر رجعي صراحةً قبل فرض القيود. لم يتم تنفيذ أي ترحيلات (`Migrations`) بعد.
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-D03 removes course prerequisites entirely. D11 allows one active exception per original option/date and requires revocation before replacement. Temporary conflicts notify without changing selections or completeness. D13 records successful PDF display reported by the frontend and suppresses duplicate student/content events within 30 minutes. D15 publishes only after successful validation, conversion, compression and storage. AI pending or failure does not gate PDF delivery. Apply D05 and D22 to manual summary actions and verify D17/D18/D20 before activation.
+يزيل القرار `D03` المتطلبات السابقة للمقررات (`Course Prerequisites`) بالكامل. يسمح القرار `D11` باستثناء نشط واحد فقط لكل خيار أصلي/تاريخ ويتطلب الإلغاء (`Revocation`) قبل الاستبدال. تُرسل التعارضات المؤقتة إشعارًا دون تغيير اختيارات الطالب أو اكتمال جدوله. يسجّل القرار `D13` العرض الناجح لملف PDF المُبلَّغ عنه من الواجهة الأمامية (`Frontend`) ويمنع تكرار أحداث الطالب/المحتوى خلال 30 دقيقة. لا ينشر القرار `D15` الملف إلا بعد نجاح التحقق والتحويل والضغط والتخزين، ولا يوقف تعليق أو فشل الذكاء الاصطناعي تسليم ملف PDF. يجب تطبيق القرارين `D05` و`D22` على إجراءات الملخص اليدوية، والتحقق من القرارات `D17`/`D18`/`D20` قبل التفعيل.

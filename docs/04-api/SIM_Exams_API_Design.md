@@ -1,49 +1,49 @@
-# SIM Platform — Exams API Design
+# منصة SIM — تصميم واجهة برمجة التطبيقات للامتحانات (Exams API Design)
 
-Status: proposed contracts under Owner delegation; implementation and integration verification pending.
+الحالة: عقود (Contracts) مقترحة بموجب تفويض المالك (`Owner`)؛ بانتظار التنفيذ والتحقق من التكامل.
 
-## 1. Sources and scope
+## 1. المصادر والنطاق
 
-SIM_Exams_PRD.md; SIM_Exams_Database_Design.md; SIM_Database_Review.md; SIM_User_Schedule_API_Design.md. No grades or exam administration.
+SIM_Exams_PRD.md؛ SIM_Exams_Database_Design.md؛ SIM_Database_Review.md؛ SIM_User_Schedule_API_Design.md. لا يشمل هذا النطاق الدرجات أو إدارة إجراء الامتحانات.
 
-## 2. Common contract
+## 2. العقد المشترك (Common Contract)
 
-All paths are relative to `/api/v1`. Every route requires an authenticated active account. S = Student; M = Admin or Owner. Student identity is derived from the session. Apply Sanctum stateful authentication, CSRF protection for mutations, policies, Form Requests and API Resources. Authorize every target and nested relationship; never trust a client-supplied actor. GET has no body; query parameters are identified explicitly. IDs are positive integers; page is a positive integer; proposed page size 20 unless an approved module rule overrides it. Unknown mutable fields are rejected. JSON keys are snake_case. Success resources use `{ "data": ... }`; paginated collections also have `links` and `meta`; 204 has no body. Common failures for every route: 400 malformed request, 401 unauthenticated, 403 forbidden/banned, 404 missing or concealed target, 422 invalid input, 429 throttled, 500 unexpected error; 409 for state conflicts. Error body `{ "message": "...", "code": "STABLE_CODE" }`, with `errors` for validation. UTC timestamps use ISO 8601; academic local dates/times use Africa/Cairo. Read operations have no side effects except explicit read-status mutations. Use module services, transactions, constraints, and after-commit external delivery. Route names, proposed page sizes, resource projections and error codes are engineering choices, not new functional requirements. No PRD or schema edits.
+جميع المسارات نسبية إلى `/api/v1`. يتطلب كل مسار حساباً مصادَقاً عليه ونشطاً. يشير الرمز `S` إلى الطالب (`Student`)؛ ويشير الرمز `M` إلى المسؤول (`Admin`) أو المالك (`Owner`). تُشتق هوية الطالب من الجلسة (Session). يجب تطبيق مصادقة Sanctum المعتمدة على الحالة (Stateful Authentication)، وحماية CSRF لعمليات التعديل (Mutations)، والسياسات (`Policies`)، وطلبات التحقق (`Form Requests`)، وموارد الواجهة (`API Resources`). يجب التحقق من الصلاحية (Authorization) لكل هدف ولكل علاقة متداخلة؛ ولا يجوز أبداً الوثوق بهوية الفاعل المُرسَلة من جهة العميل (Client). لا تحتوي طلبات `GET` على جسم طلب (Body)؛ وتُحدَّد معاملات الاستعلام (Query Parameters) صراحةً. المعرّفات (`IDs`) أعداد صحيحة موجبة؛ والمعامل `page` عدد صحيح موجب؛ وحجم الصفحة المقترح هو 20 ما لم تلغِه قاعدة معتمدة للوحدة. تُرفَض أي حقول قابلة للتعديل غير معروفة. مفاتيح JSON بصيغة `snake_case`. تستخدم موارد النجاح الصيغة `{ "data": ... }`؛ كما تتضمن المجموعات المُرقَّمة (Paginated Collections) الحقلين `links` و`meta`؛ ولا تحتوي الاستجابة `204` على جسم استجابة. الأخطاء المشتركة لجميع المسارات: `400` طلب غير سليم الصياغة، `401` غير مصادَق عليه، `403` ممنوع الصلاحية أو حساب محظور، `404` هدف مفقود أو مخفي، `422` مدخلات غير صالحة، `429` تجاوز حد الطلبات (Rate Limiting)، `500` خطأ غير متوقع؛ و`409` لتعارضات الحالة. جسم الخطأ هو `{ "message": "...", "code": "STABLE_CODE" }`، مع حقل `errors` لأخطاء التحقق من المدخلات. تستخدم الطوابع الزمنية بتوقيت UTC صيغة ISO 8601؛ وتستخدم التواريخ والأوقات الأكاديمية المحلية المنطقة الزمنية `Africa/Cairo`. لا تُحدِث عمليات القراءة أي آثار جانبية باستثناء تعديلات حالة القراءة الصريحة. يجب استخدام خدمات الوحدات (Module Services)، والمعاملات البرمجية لقاعدة البيانات (`Database Transactions`)، والقيود (`Constraints`)، والإرسال الخارجي بعد الاعتماد (`After-Commit External Delivery`). تُعد أسماء المسارات، وأحجام الصفحات المقترحة، وإسقاطات الموارد (Resource Projections)، وأكواد الأخطاء خيارات هندسية وليست متطلبات وظيفية جديدة. لا توجد تعديلات على مستند المتطلبات (PRD) أو مخطط قاعدة البيانات (Schema).
 
-## 3. Response resources
+## 3. موارد الاستجابة (Response Resources)
 
-Exam: id, course_id, type, date, start_time, end_time, location, topics (string[]), created_at, updated_at. No separate description, publication date or grades.
+`Exam`: الحقول `id`، `course_id`، `type`، `date`، `start_time`، `end_time`، `location`، `topics` (`string[]`)، `created_at`، `updated_at`. لا يوجد وصف منفصل أو تاريخ نشر أو درجات.
 
-## 4. Endpoint contracts (7 routes)
+## 4. عقود نقاط النهاية (7 مسارات)
 
-| Method and path | Access | Request / validation | Success response | Specific errors (in addition to common errors) |
+| الطريقة والمسار (Method and path) | الصلاحية | الطلب / التحقق (Request / validation) | استجابة النجاح | أخطاء محددة (بالإضافة إلى الأخطاء المشتركة) |
 |---|---|---|---|---|
-| GET `/exams` | S | query type? (quiz/midterm/final/practical_or_oral), direction? (asc/desc) | 200 Exam[] | 422 invalid filter |
-| GET `/exams/{exam}` | S | none | 200 Exam | 403 unselected course; 404 expired exam |
-| GET `/admin/exams` | M | query type?, direction?, page? | 200 paginated Exam[] | 422 invalid filters |
-| GET `/admin/exams/{exam}` | M | none | 200 Exam | common |
-| POST `/admin/exams` | M | course_id,type,date,start_time,end_time,location,topics; validate below | 201 Exam | 409 EXAM_CONFLICT; 422 invalid input |
-| PATCH `/admin/exams/{exam}` | M | nonempty subset of create fields; validate merged data | 200 Exam | 409 EXAM_CONFLICT; 422 invalid input |
-| DELETE `/admin/exams/{exam}` | M | none | 204 | 409 concurrent conflict |
+| GET `/exams` | S | معاملات استعلام: `type`? (`quiz`/`midterm`/`final`/`practical_or_oral`)، `direction`? (`asc`/`desc`) | 200 Exam[] | 422 مرشِّح (Filter) غير صالح |
+| GET `/exams/{exam}` | S | لا يوجد | 200 Exam | 403 مقرر دراسي غير مُختار؛ 404 امتحان منتهي الصلاحية |
+| GET `/admin/exams` | M | معاملات استعلام: `type`?، `direction`?، `page`? | 200 paginated Exam[] | 422 مرشِّحات غير صالحة |
+| GET `/admin/exams/{exam}` | M | لا يوجد | 200 Exam | الأخطاء المشتركة |
+| POST `/admin/exams` | M | `course_id`,`type`,`date`,`start_time`,`end_time`,`location`,`topics`؛ وفق قواعد التحقق أدناه | 201 Exam | 409 EXAM_CONFLICT؛ 422 مدخلات غير صالحة |
+| PATCH `/admin/exams/{exam}` | M | مجموعة فرعية غير فارغة من حقول الإنشاء؛ يتم التحقق من البيانات المدمجة | 200 Exam | 409 EXAM_CONFLICT؛ 422 مدخلات غير صالحة |
+| DELETE `/admin/exams/{exam}` | M | لا يوجد | 204 | 409 تعارض متزامن |
 
-## 5. Business rules and integration
+## 5. قواعد العمل والتكامل
 
-Course exists; type allowlist as above; date valid YYYY-MM-DD; time HH:mm:ss, end strictly later on same date; location nonblank max 255; topics nonempty JSON list of nonblank strings. No separate title. Example: `{"course_id":"5","type":"quiz","date":"2026-12-10","start_time":"10:00:00","end_time":"11:00:00","location":"Lab 2","topics":["ERD"]}`. Response `{"data":{"id":"12","course_id":"5","type":"quiz","date":"2026-12-10","start_time":"10:00:00","end_time":"11:00:00","location":"Lab 2","topics":["ERD"],"created_at":"2026-11-26T08:00:00Z","updated_at":"2026-11-26T08:00:00Z"}}`.
+يجب أن يكون المقرر الدراسي موجوداً؛ وأن يكون الحقل `type` ضمن القائمة المسموح بها (Allowlist) أعلاه؛ وأن يكون الحقل `date` تاريخاً صالحاً بصيغة `YYYY-MM-DD`؛ والوقت بصيغة `HH:mm:ss`، بحيث يكون وقت النهاية لاحقاً لوقت البداية صراحةً في التاريخ نفسه؛ والحقل `location` غير فارغ بحد أقصى 255 حرفاً؛ والحقل `topics` قائمة JSON غير فارغة من سلاسل نصية غير فارغة. لا يوجد عنوان منفصل للامتحان. مثال على الطلب: `{"course_id":"5","type":"quiz","date":"2026-12-10","start_time":"10:00:00","end_time":"11:00:00","location":"Lab 2","topics":["ERD"]}`. مثال على الاستجابة: `{"data":{"id":"12","course_id":"5","type":"quiz","date":"2026-12-10","start_time":"10:00:00","end_time":"11:00:00","location":"Lab 2","topics":["ERD"],"created_at":"2026-11-26T08:00:00Z","updated_at":"2026-11-26T08:00:00Z"}}`.
 
-Student access uses persisted course selections. Proposed chronological ascending default; expiry is at the Cairo end time; admins see expired records. Overlap same date iff A.start < B.end and B.start < A.end, same course or at least one shared enrolled student across courses. Exclude current exam on edit. Do not check weekly schedule or add exam validation to schedule confirmation. Serialize competing exam writes with stable locking target even when no exam exists, coordinate enrollment changes, recheck under lock. Error example `{"message":"Exam conflicts with an existing exam.","code":"EXAM_CONFLICT"}`; do not expose unrelated student identities. Audit writes same transaction; notifications after commit, capture recipients before deletion. On course change use the old-only/new/overlap audience rules of D09. Exact lock protocol and expiry boundary require implementation validation.
+يعتمد وصول الطالب على اختيارات المقررات المحفوظة (Persisted Course Selections). الترتيب الافتراضي المقترح تصاعدي زمنياً؛ وتنتهي صلاحية الامتحان عند وقت الانتهاء بتوقيت القاهرة (`Africa/Cairo`)؛ بينما يرى المسؤولون (`Admin`/`Owner`) السجلات المنتهية. يتحقق التعارض (Overlap) في التاريخ نفسه إذا وفقط إذا كان `A.start < B.end` و`B.start < A.end`، وذلك لنفس المقرر الدراسي أو عند وجود طالب مسجَّل مشترك واحد على الأقل بين المقررين. يجب استبعاد الامتحان الحالي عند التعديل. لا يجوز التحقق من الجدول الأسبوعي أو إضافة تحقق من الامتحانات إلى عملية تأكيد الجدول الدراسي. يجب تسلسل عمليات الكتابة المتنافسة على الامتحانات باستخدام هدف قفل مستقر (Stable Locking Target) حتى في حال عدم وجود امتحان مسبق، مع التنسيق مع تغييرات التسجيل في المقررات، وإعادة التحقق تحت القفل (Row Lock). مثال على خطأ التعارض: `{"message":"Exam conflicts with an existing exam.","code":"EXAM_CONFLICT"}`؛ ولا يجوز كشف هويات طلاب غير معنيين. تُكتَب سجلات سجل التدقيق (`Audit Log`) ضمن المعاملة نفسها (Same Transaction)؛ وتُرسَل الإشعارات بعد اعتماد المعاملة (After Commit)، مع التقاط قائمة المستلمين قبل الحذف. عند تغيير المقرر الدراسي للامتحان، تُطبَّق قواعد الجمهور (المقرر القديم فقط / الجديد / المشترك) الواردة في `D09`. يتطلب بروتوكول القفل الدقيق وحدّ انتهاء الصلاحية تحققاً عملياً أثناء التنفيذ.
 
-## 6. Verification checklist
+## 6. قائمة التحقق (Verification Checklist)
 
-Test same-course/shared-student overlap, adjacency, unrelated courses, concurrent inserts, past exam visibility, type filters, timezone/DST, rollback, notification recipients and authorization.
+اختبار التعارض ضمن نفس المقرر وبين الطلاب المشتركين، والأوقات المتجاورة (Adjacency)، والمقررات غير المرتبطة، وعمليات الإدراج المتزامنة (Concurrent Inserts)، وظهور الامتحانات السابقة، ومرشِّحات النوع (`type`)، والمنطقة الزمنية والتوقيت الصيفي (Timezone/DST)، والتراجع عن المعاملة (Rollback)، ومستلمي الإشعارات، والتحقق من الصلاحيات (Authorization).
 
-## 7. Implementation
+## 7. التنفيذ (Implementation)
 
-Register module routes centrally in routes/api.php under v1. Use owning module controllers, services, policies, requests and resources; no repository or DTO required by default. No runtime tests performed.
+يجب تسجيل مسارات الوحدة مركزياً في `routes/api.php` تحت البادئة `v1`. يجب استخدام المتحكمات (Controllers) والخدمات (Services) والسياسات (Policies) وطلبات التحقق (Form Requests) والموارد (Resources) التابعة للوحدة المالكة؛ ولا يُشترط استخدام طبقة Repository أو DTO افتراضياً. لم تُجرَ أي اختبارات وقت التشغيل (Runtime Tests).
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-An exam expires exactly at its end time. Hide expired exams from student listings and detail responses while retaining admin access until reset. On a course change, notify previous-only students of the change using a projection that excludes unauthorized details, notify the new course and send a single appropriate notification to students in both audiences. Recheck authorization at delivery (D09).
+تنتهي صلاحية الامتحان بالضبط عند وقت انتهائه. يجب إخفاء الامتحانات المنتهية من قوائم الطلاب واستجابات التفاصيل مع الإبقاء على وصول المسؤولين (`Admin`/`Owner`) إليها حتى إعادة ضبط الفصل الدراسي (Reset). عند تغيير المقرر الدراسي للامتحان، يجب إشعار طلاب المقرر السابق فقط بالتغيير باستخدام إسقاط بيانات (Projection) يستبعد التفاصيل غير المصرَّح لهم بها، وإشعار طلاب المقرر الجديد، وإرسال إشعار واحد مناسب للطلاب الموجودين في كلا الجمهورين. يجب إعادة التحقق من الصلاحية عند التسليم (`D09`).
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-D14 applies to all JSON response resources, nested projections and DB identifiers in allowlisted snapshots. Serialize them as decimal strings. Counts, grades, status values, OTP/proof tokens and academic Student IDs retain their contract types. Validate numeric path identifiers for unsigned BIGINT format and range without JavaScript number coercion. Confirm request-side compatibility and precision above 2^53−1 under FND-08 and FE-01. No route additions.
+ينطبق القرار `D14` على جميع موارد استجابة JSON، والإسقاطات المتداخلة، ومعرّفات قاعدة البيانات في اللقطات المسموح بها (Allowlisted Snapshots). يجب تسلسلها (Serialize) كسلاسل نصية عشرية (Decimal Strings). تحتفظ العدادات، والدرجات، وقيم الحالات، ورموز التحقق (OTP/Proof Tokens)، والأرقام الجامعية الأكاديمية (`Student IDs`) بأنواعها التعاقدية الأصلية. يجب التحقق من معرّفات المسار الرقمية للتأكد من مطابقتها لصيغة ونطاق `BIGINT` غير الموقّع (Unsigned) دون تحويل عددي قسري من JavaScript (JavaScript Number Coercion). يجب تأكيد التوافق من جهة الطلب والدقة للأعداد الأكبر من `2^53−1` ضمن `FND-08` و`FE-01`. لا توجد إضافات على المسارات.

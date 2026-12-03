@@ -1,14 +1,14 @@
-# SIM implementation progress
+# تقدّم تنفيذ منصة SIM
 
-**Snapshot 2026-12-02.** Documentation planning is prepared for M00. There are 87 active Backlog tasks and one cancelled task, CR-05. No implementation completion, pull request or test evidence has been recorded. The backlog is the initial engineering snapshot. Future GitHub Issues and Projects hold live status once authorized.
+**لقطة الحالة `2026-12-02`.** تم إعداد التخطيط التوثيقي للمرحلة `M00`. توجد 87 مهمة نشطة في قائمة المهام (`Backlog`) ومهمة واحدة ملغاة هي `CR-05`. ولم يُسجَّل بعد أي اكتمال تنفيذ أو طلب دمج (`Pull Request`) أو دليل اختبار. وتمثّل قائمة المهام (`Backlog`) اللقطة الهندسية الأولية (`Snapshot`)، بينما ستتولى `GitHub Issues` و`GitHub Projects` حفظ الحالة الحية مستقبلًا فور الحصول على التفويض.
 
-| Area | Evidence | Next check |
+| المجال | الأدلة الحالية | الفحص التالي |
 |---|---|---|
-| Planning | Approved D01–D22 recorded, dependency graph and FK order checked, design routes traced | FND-01 |
-| Local installation | Audit verified Windows runtimes and WSL2 Docker/base images | FND-03, FND-05 |
-| Repository setup | Root index tracks both applications directly. Owner approved discarding independent frontend history | FND-01, FND-02 |
-| Development/test configuration | No service configuration, database provisioning or application integration evidence | FND-05, FND-09 |
-| Design and runtime | MySQL, API, security, UI, performance, recovery and UAT evidence pending | VER-01–05 |
-| Production and AI | Separate release and activation gates remain open | DEP-01–04 and AI-02/03/07 |
+| التخطيط | تسجيل الاعتمادات `D01`–`D22`، وفحص مخطط التبعيات وترتيب المفاتيح الأجنبية (`FK`)، وتتبع مسارات التصميم | FND-01 |
+| التثبيت المحلي | تحقّق التدقيق من بيئات التشغيل على Windows ومن Docker والصور الأساسية على WSL2 | FND-03, FND-05 |
+| إعداد المستودع | فهرس الجذر (`Root Index`) يتتبع كلا التطبيقين مباشرةً. وافق المالك (`Owner`) على التخلّي عن السجل التاريخي المستقل للواجهة الأمامية | FND-01, FND-02 |
+| تهيئة التطوير والاختبار | لا توجد بعد أدلة لتهيئة الخدمات أو تجهيز قاعدة البيانات أو تكامل التطبيق | FND-05, FND-09 |
+| التصميم ووقت التشغيل | أدلة MySQL، وAPI، والأمن، وواجهة المستخدم، والأداء، والتعافي، واختبار قبول المستخدم (`UAT`) معلّقة لحين التنفيذ | VER-01–05 |
+| الإنتاج والذكاء الاصطناعي | بوابات الإطلاق والتفعيل المنفصلة لا تزال مفتوحة | DEP-01–04 وAI-02/03/07 |
 
-See the [readiness review](../00-governance/READINESS_REVIEW.md) for the documentation review and the [open decisions register](../00-governance/OPEN_DECISIONS.md) for blockers. M00 repository verification is in progress. Verify a fresh clone after the authorized commit.
+راجع [مراجعة الجاهزية](../00-governance/READINESS_REVIEW.md) للاطلاع على مراجعة التوثيق، و[سجل القرارات المفتوحة](../00-governance/OPEN_DECISIONS.md) للاطلاع على المعوّقات (Blockers). التحقق من المستودع ضمن المرحلة `M00` قيد التنفيذ. تحقّق من نسخة جديدة نظيفة (`fresh clone`) بعد إجراء الـ Commit المصرح به.
