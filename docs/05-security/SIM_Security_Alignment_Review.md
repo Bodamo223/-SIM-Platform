@@ -1,12 +1,12 @@
-# SIM — Security alignment review
+# منصة SIM — مراجعة المواءمة الأمنية (Security Alignment Review)
 
-> Historical review. For current decisions and blockers, use [Baseline Rules](../00-governance/BASELINE_RULES.md), [ADR Register](../00-governance/ADR_REGISTER.md) and [Open Decisions](../00-governance/OPEN_DECISIONS.md).
+> مراجعة تاريخية. للاطلاع على القرارات الحالية والعوائق (Blockers)، يُرجى الرجوع إلى [القواعد الأساسية (Baseline Rules)](../00-governance/BASELINE_RULES.md)، و[سجل قرارات المعمارية (ADR Register)](../00-governance/ADR_REGISTER.md)، و[القرارات المفتوحة (Open Decisions)](../00-governance/OPEN_DECISIONS.md).
 
-Status: updated design documents; static verification only.
+الحالة: مستندات تصميم محدّثة؛ تحقق ساكن (Static Verification) فقط.
 
-- 129 route table entries, 129 unique normalized method/path templates; 0 duplicates.
-- Added one users column and two OTP purpose values, no new tables or routes.
-- Approved decisions applied to Security v1.3, Identity PRD/API/database, schedule PRD/API, architecture, Mermaid ERD and API integration review. Other API files copied unchanged for context.
-- Engineering choices not explicitly specified: purpose `sensitive_operation`, action/target proof, sequential email stages with shared quota, 5-minute challenges/proofs, background activity exclusion. Validate during implementation.
-- Outstanding: direct administrative student email edits (legacy exemption), exact Admin/Owner self-profile permissions, email-change session revocation, privileged semester start step-up, legacy document conflicts, ASVS evidence/exception register, deployment and performance sizing. Email OTP and long privileged sessions leave residual risk.
-- No code, migrations, integration tests or runtime verification; SVG not regenerated; source files preserved.
+- 129 مدخلًا في جدول المسارات (Route Table)، و129 قالبًا فريدًا وموحّدًا لطريقة HTTP والمسار (Method/Path Templates)؛ دون أي تكرار (0 duplicates).
+- تمت إضافة عمود واحد إلى جدول `users` وقيمتين جديدتين لغرض رمز التحقق (`OTP` purpose)، دون إضافة جداول أو مسارات جديدة.
+- تم تطبيق القرارات المعتمدة على مستند التصميم الأمني v1.3، ومستندات PRD وAPI وقاعدة البيانات لوحدة الهوية (`Identity`)، ومستندَي PRD وAPI لوحدة الجدول الدراسي (`Schedule`)، ومستند المعمارية (Architecture)، ومخطط الكيانات والعلاقات `Mermaid` `ERD`، ومراجعة تكامل الـ `API`. أما ملفات الـ `API` الأخرى فقد نُسخت دون تعديل لتوفير السياق.
+- خيارات هندسية لم تُحدَّد صراحةً في المتطلبات: قيمة الغرض `sensitive_operation`، وإثبات الإجراء/الهدف (Action/Target Proof)، ومراحل التحقق المتتالية للبريد الإلكتروني بحصة مشتركة (Shared Quota)، ومدة 5 دقائق للتحديات والإثباتات (Challenges/Proofs)، واستثناء النشاط الخلفي (Background Activity) من تجديد مهلة الخمول. يجب التحقق من هذه الخيارات واعتمادها أثناء التنفيذ.
+- نقاط معلقة لحين الاعتماد: التعديلات الإدارية المباشرة لبريد الطالب الإلكتروني (استثناء قديم / Legacy Exemption)، والصلاحيات الدقيقة لتعديل الملف الشخصي الذاتي للمسؤول (`Admin`) والمالك (`Owner`)، وإلغاء الجلسات (Session Revocation) عند تغيير البريد الإلكتروني، والتحقق الإضافي (Step-Up Verification) لبدء الفصل الدراسي من الحسابات المتميزة، وتعارضات المستندات القديمة، وسجل أدلة واستثناءات معيار `ASVS`، وتقدير سعة النشر والأداء (Deployment and Performance Sizing). كما يُبقي استخدام بريد `OTP` وطول مدة الجلسات المتميزة على مخاطر متبقية (Residual Risk).
+- لم يتم تنفيذ أي شيفرة برمجية (Code)، أو ترحيلات قاعدة بيانات (`Migrations`)، أو اختبارات تكامل (Integration Tests)، أو تحقق وقت التشغيل (Runtime Verification)؛ ولم يُعَد توليد ملفات `SVG`؛ وتم الحفاظ على الملفات المصدرية كما هي.

@@ -1,35 +1,35 @@
-# Pre-implementation readiness review
+# مراجعة الجاهزية قبل التنفيذ
 
-> The 30 November review below is historical. The 2 December planning review at the end is current.
-Date: 2026-11-30. Result: conditional pass to Implementation Planning; no unconditional coding or production sign-off.
+> مراجعة 30 نوفمبر أدناه تاريخية. أما مراجعة التخطيط بتاريخ 2 ديسمبر في نهاية المستند فهي المراجعة الحالية.
+التاريخ: `2026-11-30`. النتيجة: اجتياز مشروط للانتقال إلى مرحلة تخطيط التنفيذ (`Implementation Planning`)؛ ولا يوجد اعتماد غير مشروط للبرمجة أو الإطلاق الإنتاجي.
 
-## Evidence and precedence
-Inspected the mounted AI-aligned 0.2, Security Final Review v1.3, module PRDs/database/API files, architecture and historical database/API review. The aligned ZIP contains the authoritative example. Selected newer aligned copies where available, then security-reviewed copies, then original module documents. See SOURCE_MANIFEST.csv. Older reviews remain historical evidence and may list superseded gates.
+## الأدلة وأولوية المرجعية
+جرى فحص الحزمة الموائَمة للذكاء الاصطناعي `0.2`، والمراجعة النهائية للأمان `v1.3`، وملفات متطلبات الوحدات (`PRD`) وقواعد البيانات و`API`، والمعمارية، والمراجعة التاريخية لقواعد البيانات و`API`. ويحتوي ملف `ZIP` الموائَم على المثال المرجعي المعتمد. واختيرت النسخ الأحدث الموائَمة حيثما توفرت، تليها النسخ المراجَعة أمنياً، ثم مستندات الوحدات الأصلية. راجع `SOURCE_MANIFEST.csv`. وتبقى المراجعات الأقدم أدلةً تاريخية قد تتضمن بوابات جرى استبدالها.
 
-## Findings
-- Resolved precedence for login, sessions, credit hours, course deletion, dashboard deadlines, audit retention, no saved drafts, AI state and reset scope in BASELINE_RULES. Applied limited editorial updates to older architecture and PRD text; not a full line-by-line rewrite. Conflicts not established by approved decisions are explicit gates in OPEN_DECISIONS.
-- No new DB tables or relationships authorized; latest ERD is extracted as Mermaid. Old SVG excluded to avoid stale schema. The database review is historical; current AI columns and auth_version come from latest module DB designs.
-- API integration review reports 131 templates. Count is not proof of implemented routes. No backend, migration, live route, provider, load or security tests run.
-- RTM is a capability-level seed for implementation planning, not exhaustive atomic requirements coverage. Expand into exact per-endpoint and per-rule tests during planning.
-- Curriculum named-course coverage completed; elective names and syllabi unavailable. Draft provider schema is large and may exceed Gemini constraints. Provider eligibility and authorized source use remain gates.
-- Project root layout and ADR grouping are organizational decisions, not a change to existing repositories or module requirements.
+## النتائج
+- حُسمت أولوية المرجعية لتسجيل الدخول، والجلسات، والساعات المعتمدة، وحذف المقررات، ومواعيد لوحة التحكم، ومدة الاحتفاظ بسجل التدقيق، وعدم حفظ المسودات، وحالة الذكاء الاصطناعي، ونطاق إعادة التعيين في `BASELINE_RULES`. وطُبّقت تحديثات تحريرية محدودة على نصوص المعمارية ووثائق المتطلبات الأقدم دون إعادة كتابة كاملة سطراً بسطر. أما التعارضات التي لم تُحسم بقرارات معتمدة فتُعد بوابات صريحة في `OPEN_DECISIONS`.
+- لا يُصرَّح بأي جداول قاعدة بيانات أو علاقات جديدة؛ وقد استُخرج أحدث مخطط `ERD` بصيغة `Mermaid`. واستُبعد ملف `SVG` القديم لتفادي مخطط متقادم. وتُعد مراجعة قاعدة البيانات تاريخية؛ إذ تأتي أعمدة الذكاء الاصطناعي الحالية وحقل `auth_version` من أحدث تصاميم قواعد بيانات الوحدات.
+- تُشير مراجعة تكامل `API` إلى 131 قالباً. ولا يُعد هذا العدد دليلاً على مسارات مُنفَّذة بالفعل. ولم تُشغَّل أي اختبارات للخلفية أو الترحيلات (`Migrations`) أو المسارات الحية أو المزوّد أو التحميل أو الأمان.
+- تُعد مصفوفة تتبع المتطلبات (`RTM`) بذرة على مستوى القدرات لمرحلة تخطيط التنفيذ، وليست تغطية شاملة لكل متطلب ذري؛ ويجب توسيعها إلى اختبارات دقيقة لكل نقطة نهاية ولكل قاعدة خلال التخطيط.
+- اكتملت تغطية المقررات المسمّاة في المنهج الدراسي؛ بينما أسماء المقررات الاختيارية وتوصيفات المناهج غير متوفرة. وتُعد مسودة مخطط المزوّد كبيرة وقد تتجاوز قيود Gemini. وتبقى أهلية المزوّد والاستخدام المصرح به للمصادر بوابات مفتوحة.
+- يُعد تخطيط جذر المشروع وتجميع قرارات `ADR` قرارات تنظيمية، لا تغييراً في المستودعات القائمة أو متطلبات الوحدات.
 
-## Exit criteria
-Proceed to Implementation Planning to resolve D01–D16/D22 as applicable, define implementation order, exact acceptance tests and ownership. Do not treat conditional items as approved. Provider, deployment and runtime gates belong to their designated phases. No action on local laptop performed by this review.
+## معايير الخروج
+الانتقال إلى مرحلة تخطيط التنفيذ (`Implementation Planning`) لحسم `D01`–`D16`/`D22` وفق ما ينطبق، وتحديد ترتيب التنفيذ، واختبارات القبول الدقيقة، والمسؤوليات. يُمنع التعامل مع البنود المشروطة على أنها معتمدة. وتنتمي بوابات المزوّد والنشر ووقت التشغيل إلى مراحلها المخصصة. ولم يُنفَّذ أي إجراء على الحاسوب المحلي ضمن هذه المراجعة.
 
-## Implementation planning review — 2026-12-02
+## مراجعة تخطيط التنفيذ — 2026-12-02
 
-**Readiness:** M00 Project Foundation can begin with FND-01 after accepting the planning baseline. Feature and production gates are still open. No Foundation activity or runtime verification was executed in this documentation task.
+**الجاهزية:** يمكن البدء بالمعلم `M00` (تأسيس المشروع — Project Foundation) انطلاقاً من المهمة `FND-01` بعد قبول الخط المرجعي للتخطيط. ولا تزال بوابات الميزات والإنتاج مفتوحة. ولم يُنفَّذ أي نشاط تأسيسي أو تحقق في وقت التشغيل ضمن مهمة التوثيق هذه.
 
-Reviewed the active governance, requirements, architecture, database, API, security, performance, AI and reference materials, project organization notes, root and both scoped AGENTS.md files, README and the environment audit. At the planning checkpoint the frontend used a nested repository. The current root index tracks frontend files directly. The Owner approved excluding the independent frontend history.
+جرى استعراض مواد الحوكمة النشطة والمتطلبات والمعمارية وقاعدة البيانات و`API` والأمان والأداء والذكاء الاصطناعي والمراجع، وملاحظات تنظيم المشروع، وملف `AGENTS.md` الجذري وملفَي `AGENTS.md` ذوي النطاق المحدّد، وملف `README`، وتدقيق البيئة. عند نقطة تحقق التخطيط كانت الواجهة الأمامية تستخدم مستودعاً متداخلاً (`nested repository`). أما الفهرس الجذري الحالي فيتتبع ملفات الواجهة الأمامية مباشرةً. وقد اعتمد المالك (`Owner`) استبعاد السجل التاريخي المستقل للواجهة الأمامية.
 
-- D01–D22 are recorded in the ADR Register. The Open Decisions Register identifies open implementation details, verification gates and impacted tasks.
-- Nine business modules, 31 business tables and a read-only Admin Dashboard. All 44 declared FKs have parents earlier in the proposed migration order. MySQL verification remains D21.
-- 131 unique documented API templates are linked individually to backlog tasks and planned verification. Existing semester start and OTP contracts reflect the new Owner step-up requirement. D14 integer precision is a runtime and frontend gate.
-- 88 backlog rows across M00–M16, with CR-05 retained as cancelled. 224 valid dependency edges and no cycle. RTM has 1045 entries spanning capability, decision, PRD clause, exact API template, engineering, security, performance, AI acceptance and FK records. Reviewed both pages of the study plan for catalog planning.
-- Environment installation evidence comes from the previous audit. Persistent services, application setup, clean workstation reproduction, provider, curriculum, AI quality and deployment gates await their assigned stages.
-- Existing application code, repository tracking and runtime configuration were outside the documentation write set. Historical archives and backups were preserved.
+- القرارات `D01`–`D22` مسجَّلة في سجل قرارات المعمارية (`ADR Register`). ويُحدِّد سجل القرارات المفتوحة (`Open Decisions Register`) تفاصيل التنفيذ المفتوحة وبوابات التحقق والمهام المتأثرة.
+- تسع وحدات أعمال، و31 جدول أعمال، ولوحة تحكم مسؤول (`Admin Dashboard`) للقراءة فقط. وجميع المفاتيح الأجنبية (`FKs`) المصرَّح عنها والبالغ عددها 44 مفتاحاً تسبق جداولها الأبوية في ترتيب الترحيلات (`Migrations`) المقترح. ويظل التحقق على MySQL هو البوابة `D21`.
+- جرى ربط 131 قالب `API` موثّق وفريد بشكل فردي بمهام قائمة الأعمال (`backlog`) وبالتحقق المخطط له. وتعكس عقود بدء الفصل الدراسي و`OTP` الحالية متطلب التحقق المعزّز (`step-up`) الجديد للمالك (`Owner`). وتُعد دقة الأعداد الصحيحة (`D14`) بوابة لوقت التشغيل والواجهة الأمامية.
+- يوجد 88 صفاً في قائمة الأعمال عبر المعالم `M00`–`M16`، مع الإبقاء على `CR-05` بحالة ملغى (`cancelled`). ويوجد 224 رابط اعتمادية صحيحاً دون أي دورات (`no cycle`). وتحتوي مصفوفة `RTM` على 1045 إدخالاً تغطي القدرات والقرارات وبنود وثائق المتطلبات (`PRD`) وقوالب `API` الدقيقة والهندسة والأمان والأداء ومعايير قبول الذكاء الاصطناعي وسجلات المفاتيح الأجنبية (`FK`). وجرت مراجعة صفحتَي الخطة الدراسية لتخطيط الفهرس.
+- تستند أدلة تثبيت البيئة إلى التدقيق السابق. وتنتظر الخدمات الدائمة، وإعداد التطبيق، وإعادة الإنتاج على جهاز نظيف، وبوابات المزوّد والمنهج وجودة الذكاء الاصطناعي والنشر مراحلها المخصصة.
+- كانت الشيفرة الحالية للتطبيق وتتبع المستودع وإعدادات وقت التشغيل خارج نطاق الكتابة لمهمة التوثيق، وجرى الحفاظ على الأرشيفات والنسخ الاحتياطية التاريخية.
 
-Deliverables and counts by milestone are in the [implementation plan](../08-implementation-planning/SIM_Implementation_Plan.md). For all planning updates and file hashes see [source manifest](SOURCE_MANIFEST.csv). Next task is **FND-01 — Baseline repository roots and tracking**.
+ترد المخرجات والأعداد حسب كل معلم في [خطة التنفيذ](../08-implementation-planning/SIM_Implementation_Plan.md). وللاطلاع على جميع تحديثات التخطيط وبصمات الملفات راجع [بيان المصدر](SOURCE_MANIFEST.csv). والمهمة التالية هي **`FND-01` — تأسيس جذور المستودع والتتبع (`Baseline repository roots and tracking`)**.
 
-One contract mismatch remains explicitly blocked: SemesterManagement now owns start/end, while the Audit Log module enum only has the legacy schedule_builder token (OD-09). No enum or filter change was assumed.
+لا يزال هناك عدم تطابق واحد في العقود محجوباً صراحةً: إذ تمتلك وحدة `SemesterManagement` الآن عمليات البدء والإنهاء، بينما لا يحتوي تعداد وحدات سجل التدقيق (`Audit Log module enum`) إلا على الرمز القديم `schedule_builder` (`OD-09`). ولم يُفترَض أي تغيير في التعداد أو المرشّحات.

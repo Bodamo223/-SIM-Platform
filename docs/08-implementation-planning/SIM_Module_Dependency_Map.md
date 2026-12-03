@@ -1,33 +1,33 @@
-# SIM module dependency map
+# خريطة تبعيات الوحدات (Module Dependency Map) في منصة SIM
 
-The nine business modules appear below. Admin Dashboard queries authorized data through their read services and owns no business table. AI Summary is a Courses capability.
+تظهر وحدات الأعمال التسع أدناه. تستعلم لوحة تحكم المسؤول (`Admin Dashboard`) عن البيانات المصرح بها عبر خدمات القراءة الخاصة بهذه الوحدات ولا تمتلك أي جدول أعمال. وتُعد خدمة الملخصات بالذكاء الاصطناعي (`AI Summary`) قدرةً تابعةً لوحدة `Courses`.
 
-| Owner | Depends on or provides |
+| الوحدة المالكة | التبعيات والخدمات المقدَّمة |
 |---|---|
-| IdentityAccess | Provides actor/session/OTP and academic lookups. Account creation uses notification preferences. Logout uses push cleanup. Deletion calls owning-module services. |
-| SemesterManagement | Uses Owner identity/proof and audit. Exposes active semester and term fence. Coordinates cleanup through module services. |
-| Courses | Supplies catalog/options, files, analytics and AI. Uses persisted selection projections for protected reads and schedule invalidation service for administrative changes. |
-| UserSchedule | Uses Courses catalog/options and semester fence. Supplies confirmed access and invalidation. Calls project membership cleanup on course removals and coordinates assignment-history contract. |
-| Assignments | Uses course access, active term, Audit Log and notification recipient services. Owns status and its statistics. |
-| Exams | Uses active term, persisted selections, Audit Log and notifications. Owns conflict and expiry policy. |
-| ProjectsTeams | Uses persisted selections, term fence, Audit Log and notifications. Owns memberships, pending requests and lifecycle cleanup. |
-| Notifications | Provides recipient persistence and event delivery primitives before producer features. Integrates with IdentityAccess through explicit ownership and account checks. |
-| AuditLog | Uses actor snapshots from authorized mutations. Provides atomic writer before administrative features. |
-| AdminDashboard | Consumes authorized module query projections. No mutation access. |
+| IdentityAccess | توفّر بيانات الفاعل (Actor) والجلسات ورموز التحقق `OTP` والبيانات المرجعية الأكاديمية. يستخدم إنشاء الحساب تفضيلات الإشعارات، ويستخدم تسجيل الخروج تنظيف اشتراكات الدفع (`Push Cleanup`)، ويستدعي حذف الحساب خدمات الوحدات المالكة. |
+| SemesterManagement | تستخدم هوية وإثبات المالك (`Owner`) وسجل التدقيق (`Audit Log`). وتوفّر الفصل الدراسي النشط وحاجز الفصل الدراسي (`Term Fence`)، كما تنسّق عمليات التنظيف عبر خدمات الوحدات. |
+| Courses | توفّر دليل المقررات وخيارات الجدول، والملفات، والتحليلات، والذكاء الاصطناعي. وتستخدم إسقاطات اختيارات الجدول المحفوظة لعمليات القراءة المحمية، وخدمة إبطال الجدول (`Schedule Invalidation Service`) للتعديلات الإدارية. |
+| UserSchedule | تستخدم دليل المقررات وخياراتها من `Courses` وحاجز الفصل الدراسي (`Semester Fence`). وتوفّر التحقق من الوصول المؤكَّد وإبطال الجدول، كما تستدعي تنظيف عضويات المشاريع عند إزالة المقررات وتنسّق عقد سجل التكليفات. |
+| Assignments | تستخدم التحقق من الوصول للمقررات، والفصل الدراسي النشط، وسجل التدقيق (`Audit Log`)، وخدمات مستلمي الإشعارات. وتمتلك حالات التسليم وإحصائياتها. |
+| Exams | تستخدم الفصل الدراسي النشط، واختيارات الجدول المحفوظة، وسجل التدقيق (`Audit Log`)، والإشعارات. وتمتلك سياسة التعارضات وانتهاء الصلاحية. |
+| ProjectsTeams | تستخدم اختيارات الجدول المحفوظة، وحاجز الفصل الدراسي (`Term Fence`)، وسجل التدقيق (`Audit Log`)، والإشعارات. وتمتلك العضويات والطلبات المعلّقة وتنظيف دورة الحياة. |
+| Notifications | توفّر اللبنات الأساسية لحفظ المستلمين وتسليم الأحداث قبل بناء الميزات المُنتِجة للإشعارات. وتتكامل مع `IdentityAccess` عبر فحوصات صريحة للملكية والحساب. |
+| AuditLog | تستخدم لقطات الفاعل (`Actor Snapshots`) الناتجة عن عمليات التعديل المصرح بها. وتوفّر آلية الكتابة الذرية (Atomic Writer) قبل بناء الميزات الإدارية. |
+| AdminDashboard | تستهلك إسقاطات الاستعلام المصرح بها من الوحدات، ولا تمتلك أي صلاحية تعديل (`No Mutation Access`). |
 
-## Cross-module sequencing
+## التسلسل العابر للوحدات (Cross-Module Sequencing)
 
-- IA-01 → AUD-01 → NOT-01 → NOT-02/04. The preferences foundation precedes IA-03. Shared push ownership service precedes login/logout endpoints in IA-04.
-- IA-02 provides OTP before student registration or privileged login. SEM-02 provides the term fence before enabling term-scoped writes.
-- CR-03 delivers options before SS-01/02. SS-02 supplies selected-course access independently of SS-03 endpoint enablement. SS-04 supplies invalidation before CR-06/07. This separates read and mutation dependencies between Courses and UserSchedule.
-- CR-08 → AI-01 → CR-09. File publication can use disabled AI lifecycle hooks before generation and provider work. AI-02 is the authorization prerequisite for live AI-07 tests.
-- LIFE-01 defines cross-module protocols before destructive operations. PRJ-06 and ASG-04 precede the schedule confirmation path. LIFE-02 integrates cleanup before LIFE-03 and LIFE-04.
-- FE-01 runs early. Each integration task checks its API contracts with precision fixtures. VER-02 checks the base release with AI disabled. DEP-04 separately depends on the authorized quality gate.
+- `IA-01` → `AUD-01` → `NOT-01` → `NOT-02/04`. يسبق تأسيس تفضيلات الإشعارات المهمة `IA-03`، وتسبق الخدمة المشتركة لملكية اشتراكات الدفع (`Push Ownership Service`) نقاط نهاية تسجيل الدخول والخروج في `IA-04`.
+- توفّر `IA-02` آلية `OTP` قبل تسجيل الطلاب أو دخول الحسابات ذات الصلاحيات. وتوفّر `SEM-02` حاجز الفصل الدراسي (`Term Fence`) قبل تفعيل عمليات الكتابة المرتبطة بالفصل الدراسي.
+- توفّر `CR-03` خيارات الجدول قبل `SS-01/02`. وتوفّر `SS-02` التحقق من الوصول للمقررات المختارة بشكل مستقل عن تفعيل نقاط نهاية `SS-03`. وتوفّر `SS-04` آلية الإبطال قبل `CR-06/07`. ويفصل ذلك تبعيات القراءة عن تبعيات التعديل بين وحدتَي `Courses` و`UserSchedule`.
+- `CR-08` → `AI-01` → `CR-09`. يمكن لنشر الملفات استخدام نقاط ربط دورة حياة الذكاء الاصطناعي (`AI Lifecycle Hooks`) وهي معطَّلة قبل العمل على التوليد والمزوّد. وتُعد `AI-02` شرطًا مسبقًا للتفويض قبل اختبارات `AI-07` الحية.
+- تحدّد `LIFE-01` البروتوكولات العابرة للوحدات قبل تنفيذ العمليات التدميرية. وتسبق `PRJ-06` و`ASG-04` مسار تأكيد الجدول. وتدمج `LIFE-02` عمليات التنظيف قبل `LIFE-03` و`LIFE-04`.
+- تُنفَّذ `FE-01` مبكرًا. وتفحص كل مهمة تكامل عقود الـ `API` الخاصة بها باستخدام بيانات اختبارية لدقة المعرّفات (`Precision Fixtures`). وتفحص `VER-02` الإطلاق الأساسي مع تعطيل الذكاء الاصطناعي. وتعتمد `DEP-04` بشكل منفصل على بوابة الجودة المعتمدة.
 
-## Task graph check
+## فحص مخطط المهام (Task Graph Check)
 
-The CSV lists prerequisites for every active successor. Static topological sorting visited 88 of 88 rows across 224 dependency edges, including the disconnected cancelled CR-05 record. No active task depends on CR-05. Independent tasks can be ordered within the constraints and the WIP limit. Edges may cross milestone boundaries.
+يسرد ملف الـ CSV المتطلبات المسبقة لكل مهمة لاحقة نشطة. وقد زار الفرز الطوبولوجي الساكن (Static Topological Sorting) جميع الصفوف الـ 88 من أصل 88 عبر 224 رابط تبعية، بما في ذلك سجل المهمة الملغاة والمنفصلة `CR-05`. ولا تعتمد أي مهمة نشطة على `CR-05`. ويمكن ترتيب المهام المستقلة ضمن القيود وحدّ العمل الجاري (`WIP Limit`). وقد تعبر روابط التبعية حدود المراحل (`Milestones`).
 
-One valid task order:
+أحد الترتيبات الصالحة للمهام:
 
 FND-01 → FND-02 → FND-03 → AI-03 → FND-04 → AI-02 → FND-05 → FND-06 → FND-08 → FND-07 → FND-09 → FE-01 → IA-01 → DEP-01 → IA-02 → AUD-01 → NOT-01 → IA-03 → NOT-02 → NOT-04 → IA-04 → SEM-01 → IA-05 → IA-06 → IA-07 → IA-08 → SEM-02 → CR-01 → NOT-03 → NOT-05 → AUD-02 → SEM-03 → CR-02 → CR-03 → LIFE-01 → SS-01 → SS-02 → CR-08 → CR-04 → SS-04 → AI-01 → CR-06 → CR-09 → CR-13 → CR-07 → CR-10 → ASG-01 → AI-04 → CR-11 → ASG-02 → ASG-04 → AI-05 → EXM-03 → CR-12 → ASG-03 → EXM-01 → PRJ-01 → AI-06 → EXM-02 → PRJ-04 → PRJ-06 → FE-06 → SS-03 → PRJ-02 → PRJ-03 → LIFE-02 → AI-07 → SS-05 → PRJ-05 → LIFE-03 → LIFE-04 → DASH-01 → FE-02 → FE-03 → FE-04 → VER-01 → FE-05 → VER-02 → VER-03 → VER-04 → VER-05 → DEP-02 → DEP-03 → DEP-04 → OPS-01 → OPS-02 → OPS-03.

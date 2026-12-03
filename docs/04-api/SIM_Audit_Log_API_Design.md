@@ -1,46 +1,46 @@
-# SIM Platform — Administrative Audit Log API Design
+# منصة SIM — تصميم واجهات برمجة التطبيقات لسجل التدقيق الإداري (Administrative Audit Log API Design)
 
-Status: proposed contracts under Owner delegation; implementation and integration verification pending.
+الحالة: عقود مقترحة بتفويض من المالك (`Owner`)؛ التنفيذ والتحقق من التكامل قيد الانتظار.
 
-## 1. Sources and scope
+## 1. المصادر والنطاق
 
-SIM_Audit_Log_PRD.md; SIM_Audit_Log_Database_Design.md; SIM_Database_Review.md; Projects & Teams PRD (conflicting audit coverage).
+المصادر: `SIM_Audit_Log_PRD.md`؛ `SIM_Audit_Log_Database_Design.md`؛ `SIM_Database_Review.md`؛ مستند `Projects & Teams PRD` (يحتوي على تعارض في نطاق تغطية التدقيق).
 
-## 2. Common contract
+## 2. العقد المشترك
 
-All paths are relative to `/api/v1`. Every route requires an authenticated active account. S = Student; M = Admin or Owner. Student identity is derived from the session. Apply Sanctum stateful authentication, CSRF protection for mutations, policies, Form Requests and API Resources. Authorize every target and nested relationship; never trust a client-supplied actor. GET has no body; query parameters are identified explicitly. IDs are positive integers; page is a positive integer; proposed page size 20 unless an approved module rule overrides it. Unknown mutable fields are rejected. JSON keys are snake_case. Success resources use `{ "data": ... }`; paginated collections also have `links` and `meta`; 204 has no body. Common failures for every route: 400 malformed request, 401 unauthenticated, 403 forbidden/banned, 404 missing or concealed target, 422 invalid input, 429 throttled, 500 unexpected error; 409 for state conflicts. Error body `{ "message": "...", "code": "STABLE_CODE" }`, with `errors` for validation. UTC timestamps use ISO 8601; academic local dates/times use Africa/Cairo. Read operations have no side effects except explicit read-status mutations. Use module services, transactions, constraints, and after-commit external delivery. Route names, proposed page sizes, resource projections and error codes are engineering choices, not new functional requirements. No PRD or schema edits.
+جميع المسارات نسبية إلى `/api/v1`. يتطلب كل مسار حساباً نشطاً ومُصادَقاً عليه (Authenticated Active Account). يرمز `S` إلى الطالب (`Student`)؛ ويرمز `M` إلى المسؤول (`Admin`) أو المالك (`Owner`). تُستمد هوية الطالب من الجلسة (Session). يجب تطبيق المصادقة المعتمدة على الحالة في Sanctum (Stateful Authentication)، وحماية CSRF لعمليات التعديل (Mutations)، والسياسات (Policies)، وطلبات التحقق (Form Requests)، وموارد API (`API Resources`). يجب تفويض (Authorize) كل هدف وكل علاقة متداخلة؛ ويُمنع الوثوق بمُعرّف الفاعل (Actor) المُرسَل من العميل. لا تحتوي طلبات `GET` على جسم طلب (Request Body)؛ وتُحدَّد معاملات الاستعلام (Query Parameters) صراحةً. تكون المعرّفات أعداداً صحيحة موجبة؛ ومعامل `page` عدداً صحيحاً موجباً؛ وحجم الصفحة المقترح هو 20 ما لم يتجاوزه نص معتمد خاص بوحدة معينة. تُرفض الحقول القابلة للتعديل غير المعروفة. تستخدم مفاتيح JSON صيغة `snake_case`. تستخدم استجابات النجاح للموارد `{ "data": ... }`؛ كما تتضمن المجموعات المُرقَّمة (Paginated Collections) مفتاحَي `links` و`meta`؛ ولا يحتوي الرمز `204` على جسم استجابة. الإخفاقات المشتركة لكل مسار: `400` طلب غير صالح الصياغة، `401` غير مُصادَق عليه، `403` محظور أو ممنوع الصلاحية، `404` هدف غير موجود أو مُخفى، `422` مدخلات غير صالحة، `429` تجاوز حد المعدّل (Rate Limiting)، `500` خطأ غير متوقع؛ و`409` لتعارضات الحالة. يكون جسم الخطأ بصيغة `{ "message": "...", "code": "STABLE_CODE" }`، مع إضافة `errors` لأخطاء التحقق من الصحة (Validation). تستخدم الطوابع الزمنية بتوقيت UTC معيار ISO 8601؛ وتستخدم التواريخ والأوقات الأكاديمية المحلية توقيت `Africa/Cairo`. ليس لعمليات القراءة أي آثار جانبية باستثناء تعديلات حالة القراءة الصريحة. يجب استخدام خدمات الوحدات (Module Services)، والمعاملات (Database Transactions)، والقيود (Constraints)، والتسليم الخارجي بعد إتمام المعاملة (After-Commit External Delivery). تُعد أسماء المسارات، وأحجام الصفحات المقترحة، وإسقاطات الموارد (Resource Projections)، وأكواد الأخطاء خيارات هندسية وليست متطلبات وظيفية جديدة. لا توجد تعديلات على مستندات PRD أو مخطط قاعدة البيانات (Schema).
 
-## 3. Response resources
+## 3. موارد الاستجابة (Response Resources)
 
-AuditRecord: id, actor_id (nullable), actor_name, actor_student_id (string), actor_role, module, action, entity_type, entity_id, entity_name (nullable), old_values (object/null), new_values (object/null), created_at. All fields historical snapshots except nullable reference. No secrets.
+- `AuditRecord`: تحتوي على `id`, `actor_id` (يقبل `null`), `actor_name`, `actor_student_id` (نص), `actor_role`, `module`, `action`, `entity_type`, `entity_id`, `entity_name` (يقبل `null`), `old_values` (كائن/`null`), `new_values` (كائن/`null`), `created_at`. جميع الحقول لقطات تاريخية (`Snapshots`) باستثناء المرجع القابل لـ `null`. يُمنع تضمين أي أسرار (Secrets).
 
-## 4. Endpoint contracts (2 routes)
+## 4. عقود نقاط النهاية (مساران)
 
-| Method and path | Access | Request / validation | Success response | Specific errors (in addition to common errors) |
+| الطريقة والمسار (Method and path) | صلاحية الوصول | الطلب / التحقق (Request / validation) | استجابة النجاح | أخطاء محددة (إضافةً إلى الأخطاء المشتركة) |
 |---|---|---|---|---|
-| GET `/admin/audit-logs` | M | query actor_id?, module?, action?, date_from?, date_to?, page? | 200 paginated AuditRecord[] | 422 invalid filter/range |
-| GET `/admin/audit-logs/{audit}` | M | none | 200 AuditRecord | 404 missing/expired record |
+| `GET /admin/audit-logs` | M | معاملات الاستعلام `actor_id`؟، `module`؟، `action`؟، `date_from`؟، `date_to`؟، `page`؟ | `200` قائمة مُرقَّمة `AuditRecord[]` | `422` مرشّح أو نطاق غير صالح |
+| `GET /admin/audit-logs/{audit}` | M | لا يوجد | `200` مورد `AuditRecord` | `404` سجل مفقود أو منتهي الصلاحية |
 
-## 5. Business rules and integration
+## 5. قواعد الأعمال والتكامل
 
-Actor_id positive integer, filter does not require current user existence. Module allowlist identity_access,courses,schedule_builder,assignments,exams,projects_teams,notifications; action allowlist create,update,delete,ban,unban,promote,demote,send,start,end,revoke. Dates valid YYYY-MM-DD in Cairo; inclusive dates converted to UTC half-open interval, date_from <= date_to. Sort created_at DESC,id DESC. Example `GET /api/v1/admin/audit-logs?module=assignments&action=update&page=1`. Example response `{"data":{"id":"1","actor_id":"4","actor_name":"Admin","actor_student_id":"<STUDENT_ID>","actor_role":"admin","module":"assignments","action":"update","entity_type":"assignment","entity_id":"7","entity_name":"ERD","old_values":{"max_marks":10},"new_values":{"max_marks":20},"created_at":"2026-11-26T08:00:00Z"}}`. No write/delete/export endpoints. Internal AuditLogService saves required record in same transaction; explicit snapshot allowlists exclude credentials, OTP, sessions, push secrets. Retention 365 days; preserve history after actor/entity deletion and term reset. Admin Dashboard reads filtered projection, not separate log. Project audit scope remains unresolved between PRDs. Actor filtering by historical name/ID for deleted actors is not specified; no additional filter assumed.
+معامل `actor_id` عدد صحيح موجب، ولا يشترط المرشّح وجود المستخدم حالياً. القائمة المسموح بها للوحدات (Module Allowlist): `identity_access`, `courses`, `schedule_builder`, `assignments`, `exams`, `projects_teams`, `notifications`؛ والقائمة المسموح بها للإجراءات (Action Allowlist): `create`, `update`, `delete`, `ban`, `unban`, `promote`, `demote`, `send`, `start`, `end`, `revoke`. يجب أن تكون التواريخ صالحة بصيغة `YYYY-MM-DD` بتوقيت القاهرة؛ وتُحوَّل التواريخ الشاملة إلى فترة نصف مفتوحة (Half-Open Interval) بتوقيت UTC، مع اشتراط `date_from <= date_to`. الترتيب حسب `created_at DESC, id DESC`. مثال على طلب: `GET /api/v1/admin/audit-logs?module=assignments&action=update&page=1`. مثال على الاستجابة: `{"data":{"id":"1","actor_id":"4","actor_name":"Admin","actor_student_id":"<STUDENT_ID>","actor_role":"admin","module":"assignments","action":"update","entity_type":"assignment","entity_id":"7","entity_name":"ERD","old_values":{"max_marks":10},"new_values":{"max_marks":20},"created_at":"2026-11-26T08:00:00Z"}}`. لا توجد نقاط نهاية للكتابة أو الحذف أو التصدير. تحفظ خدمة `AuditLogService` الداخلية السجل المطلوب في نفس المعاملة (Transaction)؛ وتستبعد القوائم المسموح بها الصريحة للقطات (Snapshot Allowlists) بيانات الاعتماد (Credentials)، ورموز OTP، والجلسات، وأسرار إشعارات الدفع (Push Secrets). مدة الاحتفاظ (Retention) 365 يوماً؛ مع الحفاظ على السجل التاريخي بعد حذف الفاعل أو الكيان وبعد إعادة ضبط الفصل الدراسي (Term Reset). تقرأ لوحة تحكم المسؤول إسقاطاً مُصفّى من هذا السجل وليس سجلاً منفصلاً. يبقى نطاق تدقيق المشاريع غير محسوم بين مستندات PRD. التصفية حسب الاسم التاريخي أو الرقم الجامعي التاريخي للفاعلين المحذوفين غير محددة في المتطلبات؛ ولا يُفترض إضافة مرشّح إضافي.
 
-## 6. Verification checklist
+## 6. قائمة التحقق والاختبار
 
-Test admin/owner only, filters, snapshot correctness, null actor reference, rollback, retention, reset preservation and secret exclusion.
+اختبار قصر الوصول على المسؤول والمالك (`Admin`/`Owner`) فقط، والمرشّحات، وصحة اللقطات (`Snapshots`)، والمرجع الفارغ (`null`) للفاعل، والتراجع عند فشل المعاملة (Rollback)، ومدة الاحتفاظ (Retention)، والحفاظ على السجلات عند إعادة ضبط الفصل الدراسي، واستبعاد الأسرار.
 
-## 7. Implementation
+## 7. التنفيذ
 
-Register module routes centrally in routes/api.php under v1. Use owning module controllers, services, policies, requests and resources; no repository or DTO required by default. No runtime tests performed.
+يجب تسجيل مسارات الوحدة مركزياً في `routes/api.php` تحت الإصدار `v1`. استخدم المتحكمات (Controllers) والخدمات (Services) والسياسات (Policies) وطلبات التحقق (Requests) والموارد (Resources) التابعة للوحدة المالكة؛ ولا يلزم وجود Repository أو DTO بشكل افتراضي. لم تُجرَ أي اختبارات وقت التشغيل.
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-D04 records only successful administrative project create, update, delete and leader changes. D05 uses update on ai_summary with safe before/after status and actor information for manual retry and withdrawal. Exclude automated AI and student team activity. Apply explicit allowlists and atomic audit writes. Preserve 365-day audit retention. D16 proposes 14 days for separate operational logs.
+يسجّل القرار `D04` فقط العمليات الإدارية الناجحة على المشاريع: الإنشاء، والتحديث، والحذف، وتغيير قائد الفريق. ويستخدم القرار `D05` الإجراء `update` على `ai_summary` مع حالة آمنة قبل/بعد ومعلومات الفاعل لعمليات إعادة المحاولة اليدوية والسحب اليدوي. يجب استبعاد أنشطة الذكاء الاصطناعي التلقائية وأنشطة فرق الطلاب. يجب تطبيق القوائم المسموح بها الصريحة (Explicit Allowlists) وكتابات التدقيق الذرية (Atomic Audit Writes)، والحفاظ على مدة الاحتفاظ بسجل التدقيق البالغة 365 يوماً. يقترح القرار `D16` مدة 14 يوماً لسجلات التشغيل المنفصلة (Operational Logs).
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-D14 applies to all JSON response resources, nested projections and DB identifiers in allowlisted snapshots. Serialize them as decimal strings. Counts, grades, status values, OTP/proof tokens and academic Student IDs retain their contract types. Validate numeric path identifiers for unsigned BIGINT format and range without JavaScript number coercion. Confirm request-side compatibility and precision above 2^53−1 under FND-08 and FE-01. No route additions.
+ينطبق القرار `D14` على جميع موارد استجابة JSON، والإسقاطات المتداخلة، ومعرّفات قاعدة البيانات داخل اللقطات المُدرجة في القائمة المسموح بها (Allowlisted Snapshots)، بحيث تُسلسَل (Serialize) كسلاسل نصية عشرية (Decimal Strings). تحتفظ الأعداد (Counts)، والدرجات، وقيم الحالات، ورموز OTP/الإثبات، والأرقام الجامعية الأكاديمية (`Student ID`) بأنواعها الأصلية في العقد. يجب التحقق من صحة المعرّفات الرقمية في المسار لصيغة ونطاق `BIGINT` غير الموقّع (Unsigned BIGINT) دون تحويلها القسري لأرقام JavaScript. يجب تأكيد التوافق على جانب الطلب والدقة فوق `2^53−1` ضمن `FND-08` و`FE-01`. لا توجد إضافات مسارات جديدة.
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-The existing audit_logs.module enum includes schedule_builder and has no SemesterManagement value. D01 changes ownership, and D04/D05 do not change that enum. Before enabling lifecycle audit producers, agree whether existing start/end records use the legacy serialized token with a SemesterManagement UI label or whether to approve an enum/API change. Preserve historical filters and snapshots. See OD-09.
+يتضمن حقل `audit_logs.module` من نوع `ENUM` حالياً القيمة `schedule_builder` ولا يحتوي على قيمة `SemesterManagement`. يُغيّر القرار `D01` الملكية، ولا يُغيّر القراران `D04`/`D05` هذا الـ `ENUM`. قبل تفعيل مُنتجي تدقيق دورة الحياة (Lifecycle Audit Producers)، يجب الاتفاق حول ما إذا كانت سجلات `start`/`end` القائمة ستستخدم الرمز المُسلسَل القديم مع تسمية `SemesterManagement` في الواجهة، أم سيتم اعتماد تغيير في `ENUM`/API. يجب الحفاظ على المرشّحات واللقطات التاريخية. راجع `OD-09`.

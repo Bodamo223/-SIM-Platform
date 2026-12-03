@@ -1,26 +1,26 @@
-# SIM Platform – Identity & Access Database Design
+# منصة SIM – تصميم قاعدة بيانات Identity & Access
 
-Module: Identity & Access
-PRD ID: 84271
-Design Status: Reviewed – Based on Approved Architectural Decisions
+الموديول (Module): Identity & Access
+معرّف PRD (PRD ID): 84271
+حالة التصميم: تمت المراجعة – استنادًا إلى القرارات المعمارية المعتمدة
 
-## 1. Overview
+## 1. نظرة عامة
 
 يتولى Identity & Access إدارة:
 
-* User Accounts
-* Registration and Authentication
-* Account Roles and Status
-* OTP Verification
-* Profile Management
-* Academic Levels and Groups
-* Account Ban and Unban History
-* Online Presence
-* Account Deletion Coordination
+* حسابات المستخدمين (`User Accounts`)
+* التسجيل والمصادقة (`Registration and Authentication`)
+* أدوار الحساب وحالته (`Account Roles and Status`)
+* التحقق عبر `OTP` (`OTP Verification`)
+* إدارة الملف الشخصي (`Profile Management`)
+* المستويات الأكاديمية والمجموعات (`Academic Levels and Groups`)
+* سجل حظر وفك حظر الحسابات (`Account Ban and Unban History`)
+* حالة الاتصال المباشر (`Online Presence`)
+* تنسيق حذف الحساب (`Account Deletion Coordination`)
 
 يمتلك الموديول بياناته وجداوله، ولا تسمح المعمارية للموديولات الأخرى بالتعامل المباشر مع هذه الجداول.
 
-## 2. Database Tables
+## 2. جداول قاعدة البيانات
 
 الجداول الأساسية:
 
@@ -36,11 +36,11 @@ Design Status: Reviewed – Based on Approved Architectural Decisions
 
 ⸻
 
-## 3. Table Definitions
+## 3. تعريفات الجداول
 
 ### 3.1 users
 
-Column	Data Type	Constraints
+العمود	نوع البيانات	القيود
 id	BIGINT UNSIGNED	PK, AUTO_INCREMENT
 name	VARCHAR(255)	NOT NULL
 student_id	VARCHAR(11)	NOT NULL, UNIQUE
@@ -57,7 +57,7 @@ last_seen_at	DATETIME	NULL
 created_at	DATETIME	NOT NULL
 updated_at	DATETIME	NOT NULL
 
-Constraints and Rules
+القيود والقواعد
 
 * Student ID فريد بين الحسابات، ويتكون من أرقام فقط، وبحد أقصى 11 رقمًا.
 * Email إلزامي وفريد.
@@ -69,7 +69,7 @@ Constraints and Rules
 * Academic Level وGroup قابلان لـ NULL للحسابات التي لا تحتاج بيانات الطالب.
 * Account Status مستقل عن Online Status.
 
-Indexes
+الفهارس (Indexes)
 
 * PRIMARY KEY (id)
 * UNIQUE (student_id)
@@ -81,7 +81,7 @@ Indexes
 * INDEX (is_online)
 * INDEX (created_at)
 
-Search
+البحث
 
 حقل البحث الإداري الواحد يبحث باستخدام Contains في:
 
@@ -93,10 +93,10 @@ Email غير داخل البحث.
 
 الفلاتر:
 
-* Academic Level
-* Group
-* Account Status
-* Online Status
+* المستوى الأكاديمي (`Academic Level`)
+* المجموعة (`Group`)
+* حالة الحساب (`Account Status`)
+* حالة الاتصال (`Online Status`)
 
 الترتيب: created_at DESC, id DESC.
 
@@ -108,7 +108,7 @@ Email غير داخل البحث.
 
 ### 3.2 otp_verifications
 
-Column	Data Type	Constraints
+العمود	نوع البيانات	القيود
 id	BIGINT UNSIGNED	PK, AUTO_INCREMENT
 user_id	BIGINT UNSIGNED	FK, NULL
 email	VARCHAR(255)	NOT NULL
@@ -120,7 +120,7 @@ verified_at	DATETIME	NULL
 created_at	DATETIME	NOT NULL
 updated_at	DATETIME	NOT NULL
 
-Rules
+القواعد
 
 * OTP يتكون من 6 أرقام.
 * مدة الصلاحية 5 دقائق.
@@ -133,34 +133,34 @@ Rules
 * user_id يسمح بـ NULL لدعم التسجيل الأولي قبل إنشاء الحساب.
 * code_hash يحتفظ بالـ Hash وليس OTP الأصلي.
 
-Indexes
+الفهارس (Indexes)
 
 * PRIMARY KEY (id)
 * INDEX (email, purpose)
 * INDEX (expires_at)
 * INDEX (user_id)
 
-Foreign Key
+المفتاح الأجنبي (Foreign Key)
 
-user_id references users.id
+user_id يشير إلى users.id
 
 * ON DELETE CASCADE
 * ON UPDATE RESTRICT
 
 ### 3.3 academic_levels
 
-Column	Data Type	Constraints
+العمود	نوع البيانات	القيود
 id	BIGINT UNSIGNED	PK, AUTO_INCREMENT
 name	VARCHAR(255)	NOT NULL, UNIQUE
 created_at	DATETIME	NOT NULL
 updated_at	DATETIME	NOT NULL
 
-Indexes
+الفهارس (Indexes)
 
 * PRIMARY KEY (id)
 * UNIQUE (name)
 
-Rules
+القواعد
 
 * Admin وOwner يستطيعان إنشاء وتعديل وإدارة Academic Levels.
 * تعديل الاسم مسموح حتى مع وجود حسابات مرتبطة.
@@ -168,18 +168,18 @@ Rules
 
 ### 3.4 groups
 
-Column	Data Type	Constraints
+العمود	نوع البيانات	القيود
 id	BIGINT UNSIGNED	PK, AUTO_INCREMENT
 name	VARCHAR(255)	NOT NULL, UNIQUE
 created_at	DATETIME	NOT NULL
 updated_at	DATETIME	NOT NULL
 
-Indexes
+الفهارس (Indexes)
 
 * PRIMARY KEY (id)
 * UNIQUE (name)
 
-Rules
+القواعد
 
 * Admin وOwner يستطيعان إنشاء وتعديل وإدارة Groups.
 * تعديل الاسم مسموح حتى مع وجود حسابات مرتبطة.
@@ -190,7 +190,7 @@ Rules
 
 كل سجل يمثل دورة Ban وUnban واحدة.
 
-Column	Data Type	Constraints
+العمود	نوع البيانات	القيود
 id	BIGINT UNSIGNED	PK, AUTO_INCREMENT
 user_id	BIGINT UNSIGNED	FK, NULL
 student_name	VARCHAR(255)	NOT NULL
@@ -206,20 +206,20 @@ unbanned_at	DATETIME	NULL
 created_at	DATETIME	NOT NULL
 updated_at	DATETIME	NOT NULL
 
-Historical Snapshots
+اللقطات التاريخية (Historical Snapshots)
 
 يحتفظ الجدول بنسخ تاريخية من:
 
-* Student Name
-* Student ID
-* Banning Admin Name
-* Banning Admin Student ID
-* Unbanning Admin Name
-* Unbanning Admin Student ID
+* اسم الطالب (`Student Name`)
+* الرقم الجامعي (`Student ID`)
+* اسم المسؤول الذي نفّذ الحظر (`Banning Admin Name`)
+* الرقم الجامعي للمسؤول الذي نفّذ الحظر (`Banning Admin Student ID`)
+* اسم المسؤول الذي فكّ الحظر (`Unbanning Admin Name`)
+* الرقم الجامعي للمسؤول الذي فكّ الحظر (`Unbanning Admin Student ID`)
 
 لا يتم الاحتفاظ بنسخ من Email أو Phone Number داخل Ban History.
 
-Rules
+القواعد
 
 * كل Ban/Unban cycle له سجل مستقل.
 * لا يتم حذف السجلات التاريخية عند تنفيذ Ban أو Unban جديد.
@@ -229,7 +229,7 @@ Rules
 * البحث في Ban History يكون باستخدام Student Name وStudent ID.
 * لا يسمح بحذف حساب محظور قبل فك الحظر.
 
-Indexes
+الفهارس (Indexes)
 
 * PRIMARY KEY (id)
 * INDEX (user_id)
@@ -238,28 +238,28 @@ Indexes
 * INDEX (banned_by)
 * INDEX (unbanned_by)
 
-Foreign Keys
+المفاتيح الأجنبية (Foreign Keys)
 
-user_id references users.id
-
-* ON DELETE SET NULL
-* ON UPDATE RESTRICT
-
-banned_by references users.id
+user_id يشير إلى users.id
 
 * ON DELETE SET NULL
 * ON UPDATE RESTRICT
 
-unbanned_by references users.id
+banned_by يشير إلى users.id
+
+* ON DELETE SET NULL
+* ON UPDATE RESTRICT
+
+unbanned_by يشير إلى users.id
 
 * ON DELETE SET NULL
 * ON UPDATE RESTRICT
 
 ⸻
 
-## 4. Relationships
+## 4. العلاقات (Relationships)
 
-Parent	Child	Relationship
+الجدول الأب (Parent)	الجدول الابن (Child)	العلاقة
 academic_levels	users	One-to-Many
 groups	users	One-to-Many
 users	otp_verifications	One-to-Many
@@ -267,9 +267,9 @@ users	ban_records	One-to-Many
 users	ban_records.banned_by	One-to-Many
 users	ban_records.unbanned_by	One-to-Many
 
-## 5. Referential Integrity
+## 5. السلامة المرجعية (Referential Integrity)
 
-Relationship	ON DELETE	ON UPDATE
+العلاقة	ON DELETE	ON UPDATE
 users → academic_levels	RESTRICT	RESTRICT
 users → groups	RESTRICT	RESTRICT
 otp_verifications → users	CASCADE	RESTRICT
@@ -279,9 +279,9 @@ ban_records → unbanned_by	SET NULL	RESTRICT
 
 ⸻
 
-## 6. Authentication and Session Management
+## 6. المصادقة وإدارة الجلسات (Authentication and Session Management)
 
-* Laravel Redis Session Driver.
+* الاعتماد على `Laravel Redis Session Driver` لإدارة الجلسات.
 * لا يوجد MySQL Sessions Table.
 * Session Management Service داخل Identity & Access.
 * جميع عمليات إبطال الجلسات تمر عبر هذه الخدمة.
@@ -290,9 +290,9 @@ ban_records → unbanned_by	SET NULL	RESTRICT
 * تغيير Password لا يبطل الجلسات الأخرى تلقائيًا.
 * Cookie وSession Expiration Policies تُحدد في إعدادات المعمارية.
 
-## 7. Account Deletion
+## 7. حذف الحساب (Account Deletion)
 
-Deletion Strategy
+استراتيجية الحذف (Deletion Strategy)
 
 يتم تنفيذ عمليات تنظيف بيانات الحساب في Database Transaction واحدة.
 
@@ -304,7 +304,7 @@ Deletion Strategy
 
 حذف الملفات الفعلية من File Storage يتم بعد نجاح Commit، لأن عمليات Storage لا تدخل ضمن Database Transaction.
 
-Deletion Rules
+قواعد الحذف (Deletion Rules)
 
 * Hard Delete وليس Soft Delete.
 * لا يسمح بحذف الحساب المحظور قبل فك الحظر.
@@ -314,19 +314,19 @@ Deletion Rules
 * لا يتم تسجيل Student-Initiated Deletion في Administrative Audit Log.
 * الحذف الإداري يُسجل في Audit Log.
 
-Data Ownership During Deletion
+ملكية البيانات أثناء الحذف (Data Ownership During Deletion)
 
-Module	Data to Delete
-User Schedule	Schedule selections and related records
-Assignments	Student submission status records
-Projects & Teams	Memberships, invitations, join requests
-Notifications	Personal notifications, read statuses, push subscriptions
-Courses	Content viewing history
-Identity & Access	Account and owned identity data
+الموديول (Module)	البيانات المطلوب حذفها
+User Schedule	اختيارات الجدول الدراسي والسجلات المرتبطة بها
+Assignments	سجلات حالة تسليم التكليفات الخاصة بالطالب
+Projects & Teams	العضويات، والدعوات، وطلبات الانضمام
+Notifications	الإشعارات الشخصية، وحالات القراءة، واشتراكات الإشعارات الفورية (`Push Subscriptions`)
+Courses	سجل عرض المحتوى التعليمي
+Identity & Access	الحساب وبيانات الهوية المملوكة للموديول
 
 Projects & Teams مسؤول عن تعيين قائد جديد عند حذف قائد فريق لديه أعضاء آخرون، ونقل الدعوات والطلبات إليه. إذا لم يتبق أعضاء، يحذف الفريق والبيانات المرتبطة به.
 
-## 8. Ban and Unban
+## 8. الحظر وفك الحظر (Ban and Unban)
 
 * Admin وOwner يستطيعان Ban وUnban الطلاب.
 * الحظر يستمر حتى إزالته يدويًا.
@@ -338,7 +338,7 @@ Projects & Teams مسؤول عن تعيين قائد جديد عند حذف قا
 * لا يسمح بحذف الحساب المحظور قبل Unban.
 * Ban History تحتفظ بالـ Snapshots حتى بعد حذف الحساب لاحقًا.
 
-## 9. Online Presence
+## 9. حالة الاتصال المباشر (Online Presence)
 
 * is_online يمثل حالة الاتصال الحالية.
 * last_seen_at يمثل آخر وقت نشاط أو اتصال مسجل.
@@ -347,23 +347,23 @@ Projects & Teams مسؤول عن تعيين قائد جديد عند حذف قا
 * Online Status مرئي فقط لـ Admin وOwner.
 * تحديد الاتصال والانقطاع وتحديث Last Seen يتم عبر آلية Presence المعتمدة في المعمارية.
 
-## 10. Administrative Audit Log Integration
+## 10. التكامل مع سجل التدقيق الإداري (Administrative Audit Log Integration)
 
 لا ينشئ Identity & Access جدول Audit Log.
 
 يرسل الموديول الأحداث المطلوبة إلى Audit Log، ومنها:
 
-* Student Account Creation
-* Student Profile Updates
-* Student Account Deletion
-* Ban
-* Unban
-* Role Promotion
-* Role Demotion
+* إنشاء حساب طالب (`Student Account Creation`)
+* تحديث الملف الشخصي للطالب (`Student Profile Updates`)
+* حذف حساب طالب (`Student Account Deletion`)
+* الحظر (`Ban`)
+* فك الحظر (`Unban`)
+* ترقية الدور (`Role Promotion`)
+* تخفيض الدور (`Role Demotion`)
 
 Audit Log يحتفظ بهوية المسؤول واسم المسؤول وStudent ID كما كانت وقت العملية.
 
-## 11. Database Standards
+## 11. معايير قاعدة البيانات (Database Standards)
 
 يلتزم الموديول بمعايير قاعدة البيانات الموحدة لمنصة SIM:
 
@@ -382,7 +382,7 @@ Audit Log يحتفظ بهوية المسؤول واسم المسؤول وStudent
 * Laravel Validation بجانب Database Constraints.
 * Redis لإدارة Sessions.
 
-## 12. PRD Alignment Updates
+## 12. تحديثات المواءمة مع وثيقة المتطلبات (PRD Alignment Updates)
 
 توجد اختلافات بين بعض نصوص أحدث نسخة PRD والقرارات المعمارية اللاحقة التي يجب عكسها في نسخة PRD النهائية:
 
@@ -391,20 +391,20 @@ Audit Log يحتفظ بهوية المسؤول واسم المسؤول وStudent
 3. إضافة البحث في Ban History باستخدام Student Name وStudent ID.
 4. توحيد قواعد الحذف الإداري مع قرار منع حذف الحساب المحظور.
 
-Final Design Status: Reconstructed from previously approved database decisions. The PRD alignment updates above must be reflected in the final PRD.
+حالة التصميم النهائية: أُعيد بناؤه استنادًا إلى قرارات قاعدة البيانات المعتمدة سابقًا. يجب عكس تحديثات المواءمة مع `PRD` المذكورة أعلاه في النسخة النهائية من `PRD`.
 
-## Approved security amendments (2026-11-28)
+## التعديلات الأمنية المعتمدة (2026-11-28)
 
-- Sign in with `student_id` (1–11 digits, string, leading zeros preserved) and password. Student receives a full session after successful authentication; Admin/Owner must first complete registered-email OTP. Self-registration email verification and manual student creation exemption remain unchanged. Email OTP is two-step verification, not phishing-resistant MFA.
-- Idle timeout 7 days; absolute lifetime 30 days for every role; no remember-me. Only eligible authenticated user activity extends idle expiry; background polling, push and WebSocket heartbeats must not extend it. Both limits enforced server-side. Long privileged sessions increase residual takeover risk.
-- Global logout, password reset/change, ban and role transition increment `users.auth_version` atomically with the authoritative account mutation, then delete indexed Redis sessions and invalidate pending authentication/proofs; retry failed cleanup. Compare session version to current authoritative user on every protected request and sensitive mutation; fail closed on store errors. Unban never resurrects sessions. Account deletion rejects missing identities. No extra query when current user already fetched. Disconnect revoked WebSockets and reauthorize subscriptions; in-flight responses cannot be retroactively withdrawn.
-- Owner must verify registered-email OTP before semester reset/end, promotion or demotion. Self-account deletion remains current-password verified for Students. Self-email change requires OTP to both old and new addresses before commit; existing role permissions otherwise remain unchanged. No expansion of Admin/Owner profile-edit rights is implied; exact scope must be confirmed against the PRD. Administrative editing of student email without OTP remains a distinct legacy workflow and takeover risk requiring explicit review; do not silently disable it.
-- Engineering contract: reuse unified OTP routes. Add `login_verification` and `sensitive_operation` purposes; the latter binds proof to exact action and target. Email change uses the existing `email_change` purpose with server-side stage `old` then `new`, shared issuance quota; new address is the validated target, never arbitrary recipient. All proof/challenge states bind actor, purpose, target, auth_version and initiating browser context; 5-minute single-use proof, 5-minute login challenge, atomic consume and fail closed. No extra SQL OTP table. Resend does not restart password verification indefinitely. Require a new password login when pending login expires; recheck role, ban and epoch before issuing full session. No privileged session before OTP success.
-- Password policy: Password: 8–128 Unicode characters, uppercase, lowercase, digit and non-whitespace punctuation/symbol required; reject all whitespace and common/breached passwords; Argon2id salted hash only; no plaintext or reversible password storage.
-- Password recovery uses registered email and existing proof flow, with all-device revocation after success; no automatic login. Email-only recovery and email OTP are not independent phishing-resistant factors; stronger authenticator remains a future recommendation, not approved requirement. No new Owner recovery bypass.
+- يتم تسجيل الدخول باستخدام `student_id` (من 1 إلى 11 رقمًا، كنص مع الحفاظ على الأصفار البادئة) وكلمة المرور. يحصل الطالب (`Student`) على جلسة كاملة بعد نجاح المصادقة، بينما يجب على المسؤول (`Admin`) والمالك (`Owner`) إكمال التحقق عبر `OTP` المُرسل إلى البريد الإلكتروني المسجّل أولًا. وتبقى قواعد التحقق من البريد الإلكتروني عند التسجيل الذاتي وإعفاء إنشاء حسابات الطلاب يدويًا دون تغيير. ويُعد `OTP` عبر البريد الإلكتروني تحققًا بخطوتين (`Two-Step Verification`) وليس مصادقة متعددة العوامل مقاومة للتصيّد (`Phishing-Resistant MFA`).
+- مهلة الخمول (`Idle Timeout`) هي 7 أيام، والمدة القصوى المطلقة للجلسة (`Absolute Lifetime`) هي 30 يومًا لجميع الأدوار، دون خيار "تذكرني" (`Remember-Me`). ولا يمدّد مهلة الخمول إلا نشاط المستخدم المصادَق عليه المؤهّل؛ ويُمنع أن تمدّدها عمليات الاستطلاع في الخلفية (`Background Polling`) أو الإشعارات الفورية (`Push`) أو نبضات الحفاظ على الاتصال (`WebSocket Heartbeats`). ويُفرض كلا الحدين على جانب الخادم (`Server-Side`). وتزيد الجلسات طويلة الأمد للحسابات ذات الصلاحيات العالية من خطر الاستيلاء المتبقي على الحساب.
+- تؤدي عمليات تسجيل الخروج الشامل (`Global Logout`)، وإعادة تعيين أو تغيير كلمة المرور، والحظر (`Ban`)، وتغيير الدور (`Role Transition`) إلى زيادة قيمة `users.auth_version` بصورة ذرية (Atomically) مع التعديل المرجعي للحساب، ثم حذف جلسات `Redis` المفهرسة وإبطال محاولات المصادقة والإثباتات المعلّقة، مع إعادة محاولة التنظيف عند الفشل. يجب مقارنة رقم إصدار الجلسة (`Session Version`) بالإصدار المرجعي الحالي للمستخدم عند كل طلب محمي وكل عملية تعديل حساسة، مع تطبيق مبدأ الإغلاق الآمن عند الفشل (`Fail-Closed`) عند حدوث أخطاء في مخزن الجلسات. لا يؤدي فك الحظر (`Unban`) أبدًا إلى إحياء الجلسات السابقة. وترفض عملية حذف الحساب الهويات غير الموجودة. ولا توجد حاجة لاستعلام إضافي إذا كان المستخدم الحالي قد جُلب بالفعل. يجب قطع اتصالات `WebSockets` الملغاة وإعادة التحقق من تفويض الاشتراكات؛ ولا يمكن سحب الاستجابات التي تكون قيد الإرسال بأثر رجعي.
+- يجب على المالك (`Owner`) التحقق عبر `OTP` المُرسل إلى بريده الإلكتروني المسجّل قبل إنهاء أو إعادة ضبط الفصل الدراسي، أو الترقية (`Promotion`)، أو التخفيض (`Demotion`). ويبقى حذف الطالب لحسابه بنفسه معتمدًا على التحقق بكلمة المرور الحالية. ويتطلب تغيير البريد الإلكتروني الذاتي التحقق عبر `OTP` لكل من العنوانين القديم والجديد قبل تنفيذ `Commit`؛ وتبقى صلاحيات الأدوار القائمة دون تغيير فيما عدا ذلك. ولا يُستفاد من ذلك أي توسيع لصلاحيات المسؤول (`Admin`) أو المالك (`Owner`) في تعديل الملف الشخصي، ويجب تأكيد النطاق الدقيق مقابل وثيقة المتطلبات (`PRD`). ويظل التعديل الإداري لبريد الطالب الإلكتروني دون `OTP` سير عمل قديمًا مستقلًا وخطر استيلاء على الحساب يتطلب مراجعة صريحة، ويجب عدم تعطيله بصمت.
+- العقد الهندسي: إعادة استخدام مسارات `OTP` الموحدة، مع إضافة الغرضين `login_verification` و`sensitive_operation`؛ بحيث يربط الأخير الإثبات بالإجراء والهدف المحددين بدقة. ويستخدم تغيير البريد الإلكتروني الغرض القائم `email_change` مع مرحلة على جانب الخادم تبدأ بـ `old` ثم `new` وبحصة إصدار مشتركة، بحيث يكون العنوان الجديد هو الهدف المتحقق منه وليس مستلمًا عشوائيًا. يجب أن تربط جميع حالات الإثبات والتحدي (`Proof/Challenge States`) الفاعل، والغرض، والهدف، و`auth_version`، وسياق المتصفح البادئ للعملية؛ مع إثبات صالح لمدة 5 دقائق للاستخدام مرة واحدة، وتحدي تسجيل دخول صالح لمدة 5 دقائق، واستهلاك ذري (`Atomic Consume`) ومبدأ الإغلاق الآمن عند الفشل (`Fail-Closed`). ولا يُنشأ أي جدول `SQL` إضافي لـ `OTP`. ولا تعيد عملية إعادة الإرسال (`Resend`) تشغيل مهلة التحقق من كلمة المرور إلى ما لا نهاية؛ إذ يجب طلب تسجيل دخول جديد بكلمة المرور عند انتهاء مهلة تسجيل الدخول المعلّق، مع إعادة التحقق من الدور وحالة الحظر وحقبة الجلسة (`Session Epoch`) قبل إصدار الجلسة الكاملة. ويُمنع إصدار أي جلسة ذات صلاحيات عالية قبل نجاح التحقق بـ `OTP`.
+- سياسة كلمة المرور: يجب أن تتكون كلمة المرور من 8 إلى 128 محرفًا من محارف `Unicode`، مع اشتراط وجود حرف كبير، وحرف صغير، ورقم، وعلامة ترقيم أو رمز غير مسافة بيضاء؛ ويجب رفض جميع المسافات البيضاء وكلمات المرور الشائعة أو المسرّبة؛ ويُقتصر التخزين على التجزئة المملّحة بخوارزمية `Argon2id` فقط، ويُمنع تخزين كلمة المرور كنص صريح أو بصيغة قابلة للعكس.
+- تستخدم استعادة كلمة المرور البريد الإلكتروني المسجّل وتدفق الإثبات القائم، مع إبطال الجلسات على جميع الأجهزة بعد النجاح، ودون تسجيل دخول تلقائي. ولا تُعد الاستعادة عبر البريد الإلكتروني وحده و`OTP` عبر البريد الإلكتروني عاملَين مستقلَين مقاومَين للتصيّد؛ ويبقى اعتماد تطبيق مصادقة أقوى توصية مستقبلية وليس متطلبًا معتمدًا. ولا يُضاف أي مسار تجاوز جديد لاستعادة حساب المالك (`Owner`).
 
-`auth_version` is not indexed separately. Use atomic increments within the account transaction. OTP stage/action and proof metadata are short-lived Redis state; no additional table.
+لا يُفهرس العمود `auth_version` بشكل منفصل. يجب استخدام الزيادة الذرية (`Atomic Increments`) ضمن معاملة الحساب. وتُخزَّن بيانات مرحلة/إجراء `OTP` والبيانات الوصفية للإثبات كحالة قصيرة الأمد في `Redis` دون إضافة جدول جديد.
 
-## Implementation planning alignment — 2026-12-02
+## المواءمة مع تخطيط التنفيذ — 2026-12-02
 
-Admin and Owner cannot directly edit a student email address. A student verifies the old and new email addresses through OTP. Revoke all sessions after successful commit. Recovery without the old email and unspecified privileged self-profile or administrative fields remain denied pending clarification (D06–D07). Owner step-up applies to semester start and end/reset using the existing Identity OTP routes. Recheck action, account and session epoch before mutation. See [open decisions](../00-governance/OPEN_DECISIONS.md) for start binding.
+لا يجوز للمسؤول (`Admin`) أو المالك (`Owner`) تعديل عنوان البريد الإلكتروني للطالب مباشرةً. يتحقق الطالب من عنوانَي البريد الإلكتروني القديم والجديد عبر `OTP`، مع إبطال جميع الجلسات بعد نجاح `Commit`. وتظل الاستعادة دون البريد الإلكتروني القديم، وكذلك حقول الملف الشخصي الذاتي ذات الصلاحيات العالية أو الحقول الإدارية غير المحددة، مرفوضة لحين التوضيح (`D06`–`D07`). وينطبق التحقق التصعيدي للمالك (`Step-Up Verification` — أي إعادة التحقق الإضافية قبل العمليات الحساسة) على بدء الفصل الدراسي وإنهائه/إعادة ضبطه باستخدام مسارات `OTP` القائمة في موديول الهوية (`Identity`). يجب إعادة التحقق من الإجراء والحساب وحقبة الجلسة (`Session Epoch`) قبل تنفيذ التعديل. انظر [القرارات المفتوحة](../00-governance/OPEN_DECISIONS.md) بخصوص ربط عملية بدء الفصل الدراسي.

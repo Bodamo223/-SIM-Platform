@@ -1,185 +1,185 @@
-# SIM Platform — Courses API Design
+# منصة SIM — تصميم واجهات برمجة التطبيقات للمقررات الدراسية (Courses API Design)
 
-Status: Contract baseline; implementation, security and frontend verification pending.
-Base path: `/api/v1` | HTTPS | JSON except multipart uploads and binary PDF responses | Stateful Sanctum sessions.
+الحالة: خط أساس العقد (Contract Baseline)؛ التنفيذ والتحقق الأمني والتحقق مع الواجهة الأمامية قيد الانتظار.
+المسار الأساسي (Base Path): `/api/v1` | `HTTPS` | `JSON` باستثناء عمليات رفع الملفات بصيغة `multipart` واستجابات PDF الثنائية (Binary) | جلسات Sanctum المعتمدة على الحالة (Stateful Sanctum Sessions).
 
-## 1. Sources and scope
+## 1. المصادر والنطاق
 
-Reviewed the mounted `SIM_Documents/SIM_Courses_PRD.md` (including Approved AI Summary Update), `SIM_Documents/SIM_Courses_Database_Design.md`, `SIM_Schedule_Builder_PRD.md`, `SIM_Schedule_Builder_Database_Design.md`, `SIM_Database_Review.md`, `SIM_Detailed_Software_Architecture.md` and existing Identity & Access API conventions. Courses owns eight tables: six content tables plus regular schedule options and one-time changes. User Schedule owns enrollment and schedule validation. Audit Log owns administrative records. Revision applies the approved course_type and student list amendments; see companion revised PRD/schema.
+تمت مراجعة المستندات المرفقة: `SIM_Documents/SIM_Courses_PRD.md` (بما في ذلك تحديث ملخص الذكاء الاصطناعي المعتمد)، و`SIM_Documents/SIM_Courses_Database_Design.md`، و`SIM_Schedule_Builder_PRD.md`، و`SIM_Schedule_Builder_Database_Design.md`، و`SIM_Database_Review.md`، و`SIM_Detailed_Software_Architecture.md`، واتفاقيات واجهات API القائمة لوحدة الهوية والصلاحيات (`Identity & Access`). تملك وحدة المقررات (`Courses`) ثمانية جداول: ستة جداول للمحتوى إضافةً إلى جدول خيارات الجدول الأسبوعي المنتظم وجدول التغييرات لمرة واحدة. تملك وحدة جدول المستخدم (`User Schedule`) التسجيل والتحقق من صحة الجدول. وتملك وحدة سجل التدقيق (`Audit Log`) السجلات الإدارية. تطبق هذه المراجعة التعديلات المعتمدة على `course_type` وقائمة مقررات الطالب؛ راجع مستند PRD والمخطط المرافقين بعد المراجعة.
 
-The reviewed Courses and Schedule Builder PRDs use 13–21 confirmed credit hours. Course definitions cannot be deleted or deactivated. Earlier architecture wording differs; preserve the later detailed module rules for this contract and confirm version precedence before release. D03 removes course prerequisites entirely. Gemini summaries are generated per educational file, not per student; no student summary-generation endpoint.
+تعتمد مستندات Courses PRD وSchedule Builder PRD المُراجَعة نطاقاً من 13 إلى 21 ساعة معتمدة مؤكَّدة. لا يمكن حذف تعريفات المقررات أو إلغاء تفعيلها. تختلف صياغة مستند المعمارية الأقدم؛ يجب الحفاظ على قواعد الوحدات التفصيلية الأحدث في هذا العقد وتأكيد أسبقية الإصدارات قبل الإطلاق. يزيل القرار `D03` المتطلبات السابقة للمقررات (Prerequisites) بالكامل. تُولَّد ملخصات Gemini لكل ملف تعليمي، وليس لكل طالب؛ ولا توجد نقطة نهاية لتوليد الملخص من قِبل الطالب.
 
-## 2. Common contracts and authorization
+## 2. العقود المشتركة والتفويض (Authorization)
 
-- Every route requires an authenticated active account. `Student` means active student only; `Management` means active Admin or Owner; `Content access` means either management or a student whose persisted course selections include the target course. A previously confirmed but subsequently incomplete schedule retains its persisted course access. Unsubmitted edits do not change access. No course enrollment restriction applies to management.
-- The catalog and regular option reads for schedule building are accessible to active students before confirmation, but reveal no protected educational content. Check parent-child relationships and authorization at every endpoint, including file delivery, summary access and view reporting. Use Policies, Form Requests, Services and Resources.
-- Success: `{ "data": ... }` for JSON resources or collections; paginated lists use `data`, `links`, `meta`. `204` has no body. Binary PDF responses are exceptions to the JSON envelope. No request body for GET or DELETE routes in this document. Only documented query parameters and mutable fields are accepted.
-- Common failure contract: `{"message":"...","code":"STABLE_CODE"}`; 422 includes field-level `errors` where applicable. Common statuses for all routes: 401 unauthenticated, 403 forbidden or banned, 404 missing/mismatched parent or target, 429 throttled, 500 unexpected error; 400 malformed request and 422 invalid parameters where applicable. The endpoint tables add operation-specific failures. CSRF applies to browser mutations; cookie/CORS details belong to Security Design.
-- JSON keys snake_case; paths kebab-case; numeric IDs (JavaScript safe integer compatibility remains an integration check); UTC ISO 8601 timestamps. Academic DATE and TIME represent Africa/Cairo local civil time. PATCH changes supplied permitted fields only; reject unknown fields and empty updates. Never accept actor IDs, view timestamps, file paths, derived counts or schedule status from clients.
-- Pagination on large management lists: proposed fixed 20/page, positive integer `page`, stable secondary ordering by ID. This is an API engineering choice, not an existing Courses PRD requirement. No export or content search endpoint.
+- يتطلب كل مسار حساباً نشطاً ومُصادَقاً عليه (Authenticated Active Account). يعني `Student` الطالب النشط فقط؛ ويعني `Management` المسؤول (`Admin`) أو المالك (`Owner`) النشط؛ ويعني `Content access` إما الإدارة أو الطالب الذي تشمل اختياراته المحفوظة للمقررات المقررَ المستهدف. يحتفظ الجدول الدراسي الذي تم تأكيده مسبقاً ثم أصبح غير مكتمل لاحقاً بصلاحية الوصول إلى المقررات المحفوظة فيه. لا تغيّر التعديلات غير المُرسَلة صلاحيات الوصول. ولا ينطبق أي قيد تسجيل في المقررات على الإدارة.
+- يمكن للطلاب النشطين قراءة الدليل الشامل للمقررات (Catalog) وخيارات الجدول المنتظم لبناء الجدول قبل التأكيد، لكنها لا تكشف أي محتوى تعليمي محمي. يجب التحقق من علاقات الأب والابن (Parent-Child Relationships) والتفويض عند كل نقطة نهاية، بما في ذلك تسليم الملفات والوصول إلى الملخصات والإبلاغ عن المشاهدات. استخدم السياسات (`Policies`)، وطلبات التحقق (`Form Requests`)، والخدمات (`Services`)، والموارد (`Resources`).
+- استجابة النجاح: `{ "data": ... }` لموارد أو مجموعات JSON؛ وتستخدم القوائم المُرقَّمة (Paginated Lists) المفاتيح `data` و`links` و`meta`. ولا يحتوي الرمز `204` على جسم استجابة. تُعد استجابات PDF الثنائية استثناءً من غلاف JSON. لا يوجد جسم طلب (Request Body) لمسارات `GET` أو `DELETE` في هذا المستند. وتُقبَل فقط معاملات الاستعلام والحقول القابلة للتعديل الموثَّقة.
+- عقد الإخفاق المشترك: `{"message":"...","code":"STABLE_CODE"}`؛ ويتضمن الرمز `422` حقل `errors` على مستوى الحقول عند الاقتضاء. حالات الفشل المشتركة لجميع المسارات: `401` غير مُصادَق عليه، `403` ممنوع الصلاحية أو محظور، `404` كيان أب أو هدف مفقود أو غير متطابق، `429` تجاوز حد المعدّل (Throttled)، `500` خطأ غير متوقع؛ و`400` طلب غير صالح الصياغة و`422` معاملات غير صالحة عند الاقتضاء. وتضيف جداول نقاط النهاية حالات الفشل الخاصة بكل عملية. تنطبق حماية CSRF على عمليات التعديل من المتصفح؛ وتعود تفاصيل ملفات الارتباط (Cookies) وCORS إلى مستند التصميم الأمني (Security Design).
+- مفاتيح JSON بصيغة `snake_case`؛ والمسارات بصيغة `kebab-case`؛ والمعرّفات رقمية (تبقى موافقة الأعداد الصحيحة الآمنة في JavaScript ضمن فحوصات التكامل)؛ والطوابع الزمنية بتوقيت UTC وبصيغة ISO 8601. تمثل قيم `DATE` و`TIME` الأكاديمية التوقيت المدني المحلي لتوقيت `Africa/Cairo`. تغيّر عمليات `PATCH` الحقول المسموحة المُرسَلة فقط؛ ويجب رفض الحقول غير المعروفة والتحديثات الفارغة. يُمنع قبول معرّفات الفاعلين (`actor IDs`) أو طوابع المشاهدة أو مسارات الملفات أو الأعداد المشتقة أو حالة الجدول من العميل.
+- الترقيم (Pagination) في قوائم الإدارة الكبيرة: مقترح بحجم ثابت 20 عنصراً لكل صفحة، ومعامل `page` عدد صحيح موجب، وترتيب ثانوي مستقر حسب المعرّف (`id`). يُعد هذا خياراً هندسياً للواجهات وليس متطلباً قائماً في مستند Courses PRD. لا توجد نقطة نهاية للتصدير أو للبحث داخل المحتوى.
 
-## 3. Resource definitions
+## 3. تعريفات الموارد (Resource Definitions)
 
-| Resource | Fields |
+| المورد (Resource) | الحقول (Fields) |
 |---|---|
-| Course | id, name, course_code, credit_hours, course_type |
-| StudentCourse | Course plus lectures_count, sections_count |
-| CourseListStatistics | courses_count, total_credit_hours, lectures_count, sections_count |
-| AdminCourse | Course fields plus enrolled_students_count, created_at, updated_at |
-| ContentItem | id, course_id, number, topic, has_file, file (nullable FileMetadata), has_summary, summary_status (management only, nullable) |
-| FileMetadata | id, file_size (bytes), updated_at; no storage path |
-| CourseContent | course (Course), lectures (ContentItem array), sections (ContentItem array) |
-| EnrollmentStudent | id, name, student_id |
-| Analytics | total_views, unique_viewers |
-| Viewer | user_id, name, student_id, views_count, last_viewed_at |
-| ScheduleOption | id, course_id, type, day, start_time, end_time, location |
-| ScheduleChange | id, schedule_option_id, type, original_date, original_location, new_date, new_start_time, new_end_time, new_location, revoked_at |
+| `Course` | `id`, `name`, `course_code`, `credit_hours`, `course_type` |
+| `StudentCourse` | حقول `Course` إضافةً إلى `lectures_count`, `sections_count` |
+| `CourseListStatistics` | `courses_count`, `total_credit_hours`, `lectures_count`, `sections_count` |
+| `AdminCourse` | حقول `Course` إضافةً إلى `enrolled_students_count`, `created_at`, `updated_at` |
+| `ContentItem` | `id`, `course_id`, `number`, `topic`, `has_file`, `file` (كائن `FileMetadata` يقبل `null`), `has_summary`, `summary_status` (للإدارة فقط، يقبل `null`) |
+| `FileMetadata` | `id`, `file_size` (بالبايت), `updated_at`؛ دون مسار التخزين |
+| `CourseContent` | `course` (`Course`), `lectures` (مصفوفة `ContentItem`), `sections` (مصفوفة `ContentItem`) |
+| `EnrollmentStudent` | `id`, `name`, `student_id` |
+| `Analytics` | `total_views`, `unique_viewers` |
+| `Viewer` | `user_id`, `name`, `student_id`, `views_count`, `last_viewed_at` |
+| `ScheduleOption` | `id`, `course_id`, `type`, `day`, `start_time`, `end_time`, `location` |
+| `ScheduleChange` | `id`, `schedule_option_id`, `type`, `original_date`, `original_location`, `new_date`, `new_start_time`, `new_end_time`, `new_location`, `revoked_at` |
 
-All summary content is structured JSON validated against the eventual Gemini output schema; return `{data: <validated summary object>}` without exposing file paths, prompts, API keys or raw provider metadata. See AI Summary application schema draft 0.2 and server-owned metadata envelope. `has_summary` is a derived availability indicator, not a new database field or an execution status. Nullable file and exception fields use JSON null. IDs for lectures and sections are distinct namespaces: `contentType` below is strictly `lectures` or `sections`, never a dynamic arbitrary table name.
+يأتي جميع محتوى الملخصات بصيغة JSON مُهيكَلة ومُتحقَّق من صحتها مقابل مخطط مخرجات Gemini النهائي (JSON Schema)؛ وتُعاد الاستجابة بصيغة `{data: <validated summary object>}` دون كشف مسارات الملفات أو أوامر التوجيه (Prompts) أو مفاتيح API أو البيانات الوصفية الخام لمزوّد الخدمة. راجع مسودة مخطط تطبيق ملخص الذكاء الاصطناعي `0.2` وغلاف البيانات الوصفية المملوك للخادم. يُعد `has_summary` مؤشراً مشتقاً للتوافر، وليس حقلاً جديداً في قاعدة البيانات ولا حالة تنفيذ. تستخدم حقول الملف والاستثناء القابلة للعدم قيمة `null` في JSON. تمثل معرّفات المحاضرات والسكاشن نطاقَي تسمية منفصلين (Distinct Namespaces): يكون معامل `contentType` أدناه محصوراً بصرامة في `lectures` أو `sections`، ولا يكون أبداً اسم جدول ديناميكياً اعتباطياً.
 
-## 4. Course definitions and student access (5 routes)
+## 4. تعريفات المقررات ووصول الطلاب (5 مسارات)
 
-| Method and path | Access | Request | Success | Specific failures |
+| الطريقة والمسار (Method and path) | صلاحية الوصول | الطلب (Request) | الاستجابة الناجحة (Success) | حالات فشل محددة (Specific failures) |
 |---|---|---|---|---|
-| GET `/courses/catalog` | Student | none | 200 Course[] (all course definitions for builder) | common |
-| GET `/courses` | Student | optional search (name/code, max 255), course_type (specialization/faculty/university) | 200 StudentCourse[] in data, statistics alongside data; persisted selections only | 422 invalid filter |
-| GET `/courses/{course}/content` | Content access | none | 200 CourseContent | 403 unselected course |
-| GET `/admin/courses` | Management | query page | 200 paginated AdminCourse[] | 422 invalid page |
-| POST `/admin/courses` | Management | name, course_code, credit_hours, course_type | 201 AdminCourse | 422 invalid fields or duplicate code; 409 concurrent uniqueness conflict |
+| `GET /courses/catalog` | Student | لا يوجد | `200` مصفوفة `Course[]` (جميع تعريفات المقررات لباني الجدول) | الأخطاء المشتركة |
+| `GET /courses` | Student | اختياري `search` (الاسم/الرمز، بحد أقصى 255)، `course_type` (`specialization`/`faculty`/`university`) | `200` مصفوفة `StudentCourse[]` داخل `data`، مع `statistics` بجانب `data`؛ الاختيارات المحفوظة فقط | `422` مرشّح غير صالح |
+| `GET /courses/{course}/content` | Content access | لا يوجد | `200` مورد `CourseContent` | `403` مقرر غير مُختار |
+| `GET /admin/courses` | Management | معامل الاستعلام `page` | `200` قائمة مُرقَّمة `AdminCourse[]` | `422` رقم صفحة غير صالح |
+| `POST /admin/courses` | Management | `name`, `course_code`, `credit_hours`, `course_type` | `201` مورد `AdminCourse` | `422` حقول غير صالحة أو رمز مكرر؛ `409` تعارض تفرّد متزامن |
 
-Additional course mutation (1 route):
+تعديل إضافي للمقرر (مسار واحد):
 
-| Method and path | Access | Request | Success | Specific failures |
+| الطريقة والمسار (Method and path) | صلاحية الوصول | الطلب (Request) | الاستجابة الناجحة (Success) | حالات فشل محددة (Specific failures) |
 |---|---|---|---|---|
-| PATCH `/admin/courses/{course}` | Management | name and/or course_code and/or credit_hours and/or course_type | 200 AdminCourse | 422 invalid fields or duplicate code; 409 concurrent conflict |
+| `PATCH /admin/courses/{course}` | Management | `name` و/أو `course_code` و/أو `credit_hours` و/أو `course_type` | `200` مورد `AdminCourse` | `422` حقول غير صالحة أو رمز مكرر؛ `409` تعارض متزامن |
 
-Course name: nonblank string max 255. Code: nonblank string max 50, globally unique using database collation. Credit hours: integer 0–255 (approved TINYINT UNSIGNED storage capacity; no new business maximum for an individual course). Course type is required on create and optional on PATCH; accept only specialization, faculty, university. No default and no stored all value. GET /courses statistics cover all persisted selections before filtering; return zero counts and empty data if no selections. Search is case-insensitive contains on name or code under database collation. Example response: `{"data":[],"statistics":{"courses_count":0,"total_credit_hours":0,"lectures_count":0,"sections_count":0}}`. Counts include all lecture/section records, not schedule options. Confirmed schedule total remains 13–21. New courses available immediately; no publish/deactivate/delete route. Catalog, selected and admin lists have proposed deterministic ordering by name then ID. Course content arrays ordered by number ascending. On credit change, coordinate revalidation with User Schedule in the same transaction, preserve selections, mark affected invalid schedules incomplete and notify affected students after commit. Do not directly update another module's tables. Record required administrative audit data within the transaction.
+اسم المقرر (`name`): نص غير فارغ بحد أقصى 255 حرفاً. الرمز (`course_code`): نص غير فارغ بحد أقصى 50 حرفاً، فريد عالمياً وفق ترتيب المقارنة في قاعدة البيانات (Database Collation). الساعات المعتمدة (`credit_hours`): عدد صحيح من `0` إلى `255` (سعة التخزين المعتمدة لنوع `TINYINT UNSIGNED`؛ دون حد أقصى تجاري جديد للمقرر الواحد). نوع المقرر (`course_type`) إلزامي عند الإنشاء واختياري في `PATCH`؛ ويقبل فقط القيم `specialization`، `faculty`، `university`، دون قيمة افتراضية ودون تخزين قيمة `all`. تغطي إحصاءات `GET /courses` جميع الاختيارات المحفوظة قبل تطبيق التصفية؛ وتُعيد أعداداً صفرية ومصفوفة `data` فارغة في حال عدم وجود اختيارات. يعمل البحث بمطابقة الاحتواء غير الحساسة لحالة الأحرف (Case-Insensitive Contains) على الاسم أو الرمز وفق ترتيب المقارنة في قاعدة البيانات. مثال على الاستجابة: `{"data":[],"statistics":{"courses_count":0,"total_credit_hours":0,"lectures_count":0,"sections_count":0}}`. تشمل الأعداد جميع سجلات المحاضرات والسكاشن، وليس خيارات الجدول الأسبوعي. يبقى إجمالي الساعات المعتمدة للجدول المؤكَّد بين 13 و21 ساعة. تتوافر المقررات الجديدة فوراً؛ ولا يوجد مسار للنشر أو إلغاء التفعيل أو الحذف. الترتيب الحتمي المقترح لقوائم الدليل الشامل والمقررات المختارة وقائمة الإدارة يكون حسب الاسم ثم المعرّف (`id`). وتُرتَّب مصفوفات محتوى المقرر تصاعدياً حسب `number`. عند تغيير الساعات المعتمدة، يجب تنسيق إعادة التحقق مع وحدة `User Schedule` في نفس المعاملة (Transaction)، والحفاظ على الاختيارات، ووسم الجداول المتأثرة غير الصالحة كجداول غير مكتملة، وإشعار الطلاب المتأثرين بعد إتمام المعاملة (After Commit). يُمنع التحديث المباشر لجداول وحدة أخرى. يجب تسجيل بيانات التدقيق الإداري المطلوبة ضمن نفس المعاملة.
 
-Example POST request:
+مثال على طلب `POST`:
 
 ```json
 {"name":"Database Systems","course_code":"CS205","credit_hours":3,"course_type":"specialization"}
 ```
 
-Example 201:
+مثال على استجابة `201`:
 
 ```json
 {"data":{"id":"5","name":"Database Systems","course_code":"CS205","credit_hours":3,"course_type":"specialization","enrolled_students_count":0,"created_at":"2026-11-26T08:00:00Z","updated_at":"2026-11-26T08:00:00Z"}}
 ```
 
-## 5. Lecture and section management (6 route templates)
+## 5. إدارة المحاضرات والسكاشن (6 قوالب مسارات)
 
-Each `{contentType}` route serves both lecture and section collections through a constrained route parameter or two explicit registered paths. Use one approach consistently; template count is not necessarily the Laravel route:list count.
+يخدم كل مسار يحتوي على `{contentType}` مجموعتَي المحاضرات والسكاشن من خلال معامل مسار مقيّد (Constrained Route Parameter) أو عبر مسارين مسجلين صراحةً. يجب اعتماد أسلوب واحد بثبات؛ وعدد القوالب لا يساوي بالضرورة عدد المسارات الظاهرة في `route:list` داخل Laravel.
 
-| Method and path | Access | Request | Success | Specific failures |
+| الطريقة والمسار (Method and path) | صلاحية الوصول | الطلب (Request) | الاستجابة الناجحة (Success) | حالات فشل محددة (Specific failures) |
 |---|---|---|---|---|
-| POST `/admin/courses/{course}/{contentType}` | Management | multipart: number, topic, file | 201 ContentItem | 422 invalid number/topic/type/file or conversion/compression failure; 409 duplicate number; 413 transport limit |
-| PATCH `/admin/courses/{course}/{contentType}/{item}` | Management | number and/or topic | 200 ContentItem | 422 invalid input; 409 duplicate number |
-| DELETE `/admin/courses/{course}/{contentType}/{item}` | Management | none | 204 | 409 conflicting concurrent mutation |
-| POST `/admin/courses/{course}/{contentType}/{item}/file` | Management | multipart: file | 201 ContentItem | 409 FILE_ALREADY_EXISTS; 422 invalid file/processing failure; 413 transport limit |
-| DELETE `/admin/courses/{course}/{contentType}/{item}/file` | Management | none | 204 | 404 missing file; 409 conflicting mutation |
-| GET `/courses/{course}/{contentType}/{item}` | Content access | none | 200 ContentItem | 403 unselected course |
+| `POST /admin/courses/{course}/{contentType}` | Management | `multipart`: `number`, `topic`, `file` | `201` مورد `ContentItem` | `422` رقم/موضوع/نوع/ملف غير صالح أو فشل التحويل/الضغط؛ `409` رقم مكرر؛ `413` تجاوز حد النقل |
+| `PATCH /admin/courses/{course}/{contentType}/{item}` | Management | `number` و/أو `topic` | `200` مورد `ContentItem` | `422` مدخلات غير صالحة؛ `409` رقم مكرر |
+| `DELETE /admin/courses/{course}/{contentType}/{item}` | Management | لا يوجد | `204` | `409` تعديل متزامن متعارض |
+| `POST /admin/courses/{course}/{contentType}/{item}/file` | Management | `multipart`: `file` | `201` مورد `ContentItem` | `409 FILE_ALREADY_EXISTS`؛ `422` ملف غير صالح أو فشل المعالجة؛ `413` تجاوز حد النقل |
+| `DELETE /admin/courses/{course}/{contentType}/{item}/file` | Management | لا يوجد | `204` | `404` ملف مفقود؛ `409` تعديل متعارض |
+| `GET /courses/{course}/{contentType}/{item}` | Content access | لا يوجد | `200` مورد `ContentItem` | `403` مقرر غير مُختار |
 
-Number: integer 1–65535, unique per course and content type; deleted numbers reusable. Topic: nonblank string max 255. Initial creation requires a valid file. Only PDF/PPT/PPTX accepted after checking actual file type and safe parsing. Do not allow course_id/type changes in item PATCH. No direct replace route: delete existing file then upload. File-only deletion keeps the item, number, topic and existing historical views; content deletion removes views as well. Independent file deletion also invalidates/removes its AI summary so stale summaries are not exposed; this is a safety/consistency engineering decision from review, not a new feature.
+الرقم (`number`): عدد صحيح من `1` إلى `65535`، فريد لكل مقرر ولكل نوع محتوى؛ ويمكن إعادة استخدام الأرقام المحذوفة. الموضوع (`topic`): نص غير فارغ بحد أقصى 255 حرفاً. يتطلب الإنشاء الأولي ملفاً صالحاً. تُقبَل ملفات PDF وPPT وPPTX فقط بعد التحقق من نوع الملف الفعلي (Actual File Type) والتحليل الآمن (Safe Parsing). يُمنع تغيير `course_id` أو نوع المحتوى في `PATCH` الخاص بالعنصر. لا يوجد مسار استبدال مباشر: يجب حذف الملف القائم ثم رفع الملف الجديد. يحتفظ حذف الملف فقط بالعنصر والرقم والموضوع والمشاهدات التاريخية القائمة؛ أما حذف المحتوى فيحذف المشاهدات أيضاً. كما يُبطِل الحذف المستقل للملف أو يزيل ملخص الذكاء الاصطناعي الخاص به حتى لا تُعرض ملخصات قديمة (Stale Summaries)؛ ويُعد ذلك قراراً هندسياً للأمان والاتساق ناتجاً عن المراجعة وليس ميزة جديدة.
 
-Upload rules: original size evaluated before conversion, files above 10 MB must be compressed and rejected if still above limit; only final PDF retained. Exact MB byte convention, compression formats, PDF output limit and transport hard ceiling require implementation confirmation. Do not set the transport ceiling at 10 MB because it would prevent the required compression attempt. Conversion must finish successfully before publication and 201; bounded request duration or an explicitly approved asynchronous upload contract is needed if processing is slow. No upload-status table is assumed. Stage file, validate, commit item/metadata/audit atomically, clean temporary files on failure; schedule physical cleanup after commit with retries. Generate Gemini summary only after valid file publication; guard against stale jobs and term reset, using source file identity and active term context. AI failure does not invalidate the PDF by default (engineering proposal; confirm UX). No raw PPT download.
+قواعد الرفع: يُقيَّم الحجم الأصلي قبل التحويل، ويجب ضغط الملفات التي تتجاوز 10 MB ورفضها إذا بقيت فوق الحد المسموح؛ ويُحتفَظ بملف PDF النهائي فقط. تتطلب اتفاقية حساب الميجابايت الدقيقة (بالبايت)، وصيغ الضغط، وحد حجم ملف PDF الناتج، والسقف الصلب لحجم النقل (Transport Hard Ceiling) تأكيداً عند التنفيذ. يُمنع ضبط سقف النقل عند 10 MB لأن ذلك سيمنع محاولة الضغط المطلوبة. يجب أن يكتمل التحويل بنجاح قبل النشر وإرجاع `201`؛ ويلزم تحديد مدة محدودة للطلب أو اعتماد عقد رفع غير متزامن صريح إذا كانت المعالجة بطيئة. لا يُفترض وجود جدول لحالة الرفع (Upload-Status Table). يجب تجهيز الملف مؤقتاً (Stage)، والتحقق من صحته، واعتماد العنصر والبيانات الوصفية وسجل التدقيق ذرياً (Atomically)، وتنظيف الملفات المؤقتة عند الفشل؛ مع جدولة التنظيف الفيزيائي بعد إتمام المعاملة مع إعادة المحاولة (Retries). يُولَّد ملخص Gemini فقط بعد نشر ملف صالح؛ مع التحصين ضد المهام القديمة (Stale Jobs) وإعادة ضبط الفصل الدراسي (Term Reset) باستخدام هوية الملف المصدر وسياق الفصل الدراسي النشط. لا يُبطِل فشل الذكاء الاصطناعي ملف PDF افتراضياً (مقترح هندسي؛ يجب تأكيد تجربة المستخدم UX). لا يوجد تنزيل لملفات PPT الخام.
 
-Example multipart form fields: `number=1`, `topic=Relational model`, `file=<binary>`.
+مثال على حقول نموذج `multipart`: `number=1`, `topic=Relational model`, `file=<binary>`.
 
-Example 201:
+مثال على استجابة `201`:
 
 ```json
 {"data":{"id":"12","course_id":"5","number":1,"topic":"Relational model","has_file":true,"file":{"id":"43","file_size":829144,"updated_at":"2026-11-26T08:00:00Z"},"has_summary":false}}
 ```
 
-## 6. PDF delivery, view tracking and summaries (4 route templates)
+## 6. تسليم ملفات PDF وتتبع المشاهدات والملخصات (4 قوالب مسارات)
 
-| Method and path | Access | Request | Success | Specific failures |
+| الطريقة والمسار (Method and path) | صلاحية الوصول | الطلب (Request) | الاستجابة الناجحة (Success) | حالات فشل محددة (Specific failures) |
 |---|---|---|---|---|
-| GET `/courses/{course}/{contentType}/{item}/file/view` | Content access | none; optional HTTP Range | 200 application/pdf inline, or 206 partial content | 404 FILE_NOT_AVAILABLE; 416 invalid range if range support enabled |
-| GET `/courses/{course}/{contentType}/{item}/file/download` | Content access | none | 200 application/pdf attachment | 404 FILE_NOT_AVAILABLE |
-| POST `/courses/{course}/{contentType}/{item}/views` | Content access | file_id, viewer_open_id (proposed UUID per successful opening) | 201 `{data:{id,created_at}}`; 200 same result for recognized retry | 404 FILE_NOT_AVAILABLE; 409 STALE_FILE; 422 invalid report |
-| GET `/courses/{course}/{contentType}/{item}/summary` | Content access | none | 200 validated summary JSON envelope | 404 SUMMARY_NOT_AVAILABLE |
+| `GET /courses/{course}/{contentType}/{item}/file/view` | Content access | لا يوجد؛ ترويسة HTTP `Range` اختيارية | `200` `application/pdf` بصيغة `inline`، أو `206` محتوى جزئي (Partial Content) | `404 FILE_NOT_AVAILABLE`؛ `416` نطاق غير صالح إذا كان دعم `Range` مفعّلاً |
+| `GET /courses/{course}/{contentType}/{item}/file/download` | Content access | لا يوجد | `200` `application/pdf` بصيغة `attachment` | `404 FILE_NOT_AVAILABLE` |
+| `POST /courses/{course}/{contentType}/{item}/views` | Content access | `file_id`, `viewer_open_id` (مُعرّف UUID مقترح لكل عملية فتح ناجحة) | `201` `{data:{id,created_at}}`؛ أو `200` بنفس النتيجة لإعادة المحاولة المُتعرَّف عليها | `404 FILE_NOT_AVAILABLE`؛ `409 STALE_FILE`؛ `422` بلاغ غير صالح |
+| `GET /courses/{course}/{contentType}/{item}/summary` | Content access | لا يوجد | `200` غلاف JSON للملخص المُتحقَّق من صحته | `404 SUMMARY_NOT_AVAILABLE` |
 
-Use protected controller delivery or an equivalently authorized mechanism. Never return permanent public storage URLs. Set appropriate private cache policy and safe Content-Disposition. Recheck access for each range request; range support to be verified with the existing PDF viewer. Direct download, preview request failure and range fetches do not increment counts. React reports exactly one successful viewer opening after successful display, including management previews. Reload/reopen legitimately counts again. Server derives user/time from session, validates current file ID and course selection. `viewer_open_id` is a proposed short-lived Redis deduplication key scoped to user/item/file, not a new SQL column; ensure atomic deduplication and DB-write recovery, or revise this contract before implementation. Client reporting cannot prove actual display against a malicious client; rate-limit and test retry behavior. Do not pretend perfect view integrity. Summary read is a proposed retrieval route supporting the approved AI feature; student-facing availability remains derived from the current ready record. Missing summaries return 404 without leaking provider failures; no student-triggered regeneration route.
+يجب استخدام التسليم عبر متحكم محمي (Protected Controller Delivery) أو آلية مُصرَّح بها مكافئة. يُمنع إرجاع روابط تخزين عامة دائمة (Permanent Public Storage URLs). يجب ضبط سياسة تخزين مؤقت خاصة مناسبة وترويسة `Content-Disposition` آمنة. يجب إعادة فحص الصلاحية في كل طلب `Range`؛ مع التحقق من دعم `Range` مع عارض PDF القائم. لا يؤدي التنزيل المباشر أو فشل طلب المعاينة أو جلب النطاقات (`Range Fetches`) إلى زيادة عدادات المشاهدة. يُبلّغ تطبيق React عن عملية فتح واحدة ناجحة بالضبط للعارض بعد نجاح العرض، بما في ذلك معاينات الإدارة. يُعدّ إعادة التحميل أو إعادة الفتح مشاهدة جديدة بشكل مشروع. يستمد الخادم هوية المستخدم والوقت من الجلسة، ويتحقق من معرّف الملف الحالي ومن اختيار المقرر. يُعد `viewer_open_id` مفتاحاً مقترحاً قصير العمر لإزالة التكرار (Deduplication) في Redis ومقيداً بالمستخدم والعنصر والملف، وليس عمود SQL جديداً؛ يجب ضمان إزالة التكرار الذرية والتعافي عند الكتابة في قاعدة البيانات، أو مراجعة هذا العقد قبل التنفيذ. لا يستطيع إبلاغ العميل إثبات العرض الفعلي أمام عميل خبيث؛ لذلك يجب تطبيق تحديد المعدّل (`Rate Limiting`) واختبار سلوك إعادة المحاولة، دون ادّعاء سلامة تامة لعدّ المشاهدات. يُعد مسار قراءة الملخص مسار استرجاع مقترحاً يدعم ميزة الذكاء الاصطناعي المعتمدة؛ ويبقى توافره للطلاب مشتقاً من السجل الحالي الجاهز (`ready`). تُعيد الملخصات المفقودة `404` دون تسريب إخفاقات مزوّد الخدمة؛ ولا يوجد مسار لإعادة التوليد بطلب من الطالب.
 
-## 7. Enrollment and analytics (4 route templates)
+## 7. التسجيل والتحليلات (4 قوالب مسارات)
 
-| Method and path | Access | Request | Success | Specific failures |
+| الطريقة والمسار (Method and path) | صلاحية الوصول | الطلب (Request) | الاستجابة الناجحة (Success) | حالات فشل محددة (Specific failures) |
 |---|---|---|---|---|
-| GET `/admin/courses/{course}/students` | Management | query search?, page? | 200 paginated EnrollmentStudent[] | 422 invalid query |
-| GET `/admin/courses/{course}/analytics` | Management | none | 200 Analytics | common |
-| GET `/admin/courses/{course}/{contentType}/{item}/analytics` | Management | none | 200 Analytics | common |
-| GET `/admin/courses/{course}/{contentType}/{item}/analytics/viewers` | Management | query page? | 200 paginated Viewer[] | 422 invalid page |
+| `GET /admin/courses/{course}/students` | Management | معاملات الاستعلام `search`؟، `page`؟ | `200` قائمة مُرقَّمة `EnrollmentStudent[]` | `422` استعلام غير صالح |
+| `GET /admin/courses/{course}/analytics` | Management | لا يوجد | `200` مورد `Analytics` | الأخطاء المشتركة |
+| `GET /admin/courses/{course}/{contentType}/{item}/analytics` | Management | لا يوجد | `200` مورد `Analytics` | الأخطاء المشتركة |
+| `GET /admin/courses/{course}/{contentType}/{item}/analytics/viewers` | Management | معامل الاستعلام `page`؟ | `200` قائمة مُرقَّمة `Viewer[]` | `422` رقم صفحة غير صالح |
 
-Enrollment count included in AdminCourse; list comes from User Schedule service, never direct membership writes. Search contains name or Student ID; proposed max 255 characters, pagination 20, stable name/ID ordering. Include persisted incomplete selections. Content totals COUNT(*) and distinct user IDs; course totals combine lecture and section views and deduplicate accounts across content types. Per-item viewer grouping includes Admin/Owner, uses current account name/Student ID, count and latest view timestamp. Proposed viewer ordering latest view descending then user ID. No course-level viewer-details endpoint unless later required; PRD explicitly describes individual details per content. Hard deletion removes views and therefore historical contributions from course totals (schema consequence). File-only removal preserves existing views; verify this behavior against analytics UI. No CSV/Excel export.
+يُدرَج عدد المسجلين ضمن `AdminCourse`؛ وتأتي القائمة من خدمة `User Schedule`، ويُمنع الكتابة المباشرة في سجلات العضوية. يبحث معامل `search` بالمطابقة الجزئية (Contains) في الاسم أو الرقم الجامعي (`Student ID`)؛ بحد أقصى مقترح 255 حرفاً، وترقيم 20 عنصراً للصفحة، وترتيب مستقر حسب الاسم ثم المعرّف. تشمل القائمة الاختيارات المحفوظة غير المكتملة أيضاً. تحسب إجماليات المحتوى `COUNT(*)` وعدد معرّفات المستخدمين الفريدة؛ بينما تجمع إجماليات المقرر مشاهدات المحاضرات والسكاشن وتزيل تكرار الحسابات عبر نوعَي المحتوى. يشمل تجميع المشاهدين لكل عنصر المسؤول والمالك (`Admin`/`Owner`)، ويستخدم الاسم والرقم الجامعي الحاليين للحساب، وعدد المشاهدات، والطابع الزمني لآخر مشاهدة. الترتيب المقترح للمشاهدين يكون حسب آخر مشاهدة تنازلياً ثم معرّف المستخدم. لا توجد نقطة نهاية لتفاصيل المشاهدين على مستوى المقرر ما لم يُطلب ذلك لاحقاً؛ إذ يصف مستند PRD التفاصيل الفردية لكل عنصر محتوى صراحةً. يزيل الحذف النهائي (Hard Deletion) المشاهدات ومن ثم يزيل مساهماتها التاريخية من إجماليات المقرر (نتيجة لتصميم المخطط). يحتفظ حذف الملف فقط بالمشاهدات القائمة؛ ويجب التحقق من هذا السلوك مقابل واجهة التحليلات. لا يوجد تصدير بصيغة CSV/Excel.
 
-Example analytics response:
+مثال على استجابة التحليلات:
 
 ```json
 {"data":{"total_views":120,"unique_viewers":43}}
 ```
 
-## 8. Weekly schedule options (4 routes)
+## 8. خيارات الجدول الأسبوعي (4 مسارات)
 
-| Method and path | Access | Request | Success | Specific failures |
+| الطريقة والمسار (Method and path) | صلاحية الوصول | الطلب (Request) | الاستجابة الناجحة (Success) | حالات فشل محددة (Specific failures) |
 |---|---|---|---|---|
-| GET `/courses/{course}/schedule-options` | Student or Management | query type? | 200 ScheduleOption[] | 422 invalid type |
-| POST `/admin/courses/{course}/schedule-options` | Management | type, day, start_time, end_time, location | 201 ScheduleOption | 422 invalid fields |
-| PATCH `/admin/courses/{course}/schedule-options/{option}` | Management | day and/or start_time and/or end_time and/or location | 200 ScheduleOption | 422 invalid interval; 409 concurrent conflict |
-| DELETE `/admin/courses/{course}/schedule-options/{option}` | Management | none | 204 | 409 concurrent conflict |
+| `GET /courses/{course}/schedule-options` | Student أو Management | معامل الاستعلام `type`؟ | `200` مصفوفة `ScheduleOption[]` | `422` نوع غير صالح |
+| `POST /admin/courses/{course}/schedule-options` | Management | `type`, `day`, `start_time`, `end_time`, `location` | `201` مورد `ScheduleOption` | `422` حقول غير صالحة |
+| `PATCH /admin/courses/{course}/schedule-options/{option}` | Management | `day` و/أو `start_time` و/أو `end_time` و/أو `location` | `200` مورد `ScheduleOption` | `422` فترة زمنية غير صالحة؛ `409` تعارض متزامن |
+| `DELETE /admin/courses/{course}/schedule-options/{option}` | Management | لا يوجد | `204` | `409` تعارض متزامن |
 
-Type lecture/section; day saturday–thursday; HH:mm:ss valid time-of-day, end later than start (no overnight option); nonblank location max 255. Validate merged PATCH fields. Course and type immutable in proposed API to prevent invalidating semantic identity; PRD does not explicitly settle changing type, so confirm before release. No option capacity or mandatory global option conflict rule. Proposed ordering day in academic week order, start time, ID. Edit/delete coordinates revalidation/invalidation in User Schedule and audit in same transaction, notify affected students after commit. Deletion clears selected references, retains selected course and marks incomplete; no administrative replacement selection. Students read options for any catalog course during building. Student-facing exception display belongs to User Schedule API, not the builder's regular options.
+النوع (`type`): `lecture` أو `section`؛ اليوم (`day`): من `saturday` إلى `thursday`؛ الوقت بصيغة `HH:mm:ss` كوقت صالح من اليوم، على أن يكون وقت النهاية لاحقاً لوقت البداية (لا توجد خيارات تمتد عبر منتصف الليل)؛ والمكان (`location`) نص غير فارغ بحد أقصى 255 حرفاً. يجب التحقق من صحة الحقول المدمجة عند تنفيذ `PATCH`. يُعد المقرر والنوع غير قابلين للتغيير (Immutable) في العقد المقترح لمنع إبطال الهوية الدلالية للخيار؛ ولم يحسم مستند PRD صراحةً تغيير النوع، لذا يجب تأكيده قبل الإطلاق. لا توجد سعة قصوى للخيار ولا قاعدة إلزامية لمنع التعارض العام بين الخيارات. الترتيب المقترح يكون حسب اليوم وفق ترتيب الأسبوع الأكاديمي، ثم وقت البداية، ثم المعرّف (`id`). تنسّق عمليات التعديل والحذف إعادة التحقق/الإبطال مع وحدة `User Schedule` وتكتب سجل التدقيق في نفس المعاملة، مع إشعار الطلاب المتأثرين بعد إتمام المعاملة. يؤدي الحذف إلى تفريغ المراجع المختارة، مع الإبقاء على المقرر المختار ووسم الجدول كغير مكتمل؛ ولا يوجد اختيار بديل إداري. يقرأ الطلاب الخيارات لأي مقرر في الدليل الشامل أثناء بناء الجدول. ويعود عرض الاستثناءات للطلاب إلى واجهة `User Schedule API`، وليس إلى خيارات باني الجدول المنتظمة.
 
-## 9. One-time schedule changes (4 routes)
+## 9. التغييرات لمرة واحدة على الجدول (4 مسارات)
 
-| Method and path | Access | Request | Success | Specific failures |
+| الطريقة والمسار (Method and path) | صلاحية الوصول | الطلب (Request) | الاستجابة الناجحة (Success) | حالات فشل محددة (Specific failures) |
 |---|---|---|---|---|
-| GET `/admin/courses/{course}/schedule-options/{option}/changes` | Management | none | 200 ScheduleChange[] | common |
-| POST `/admin/courses/{course}/schedule-options/{option}/changes` | Management | type, original_date, conditional new fields | 201 ScheduleChange | 422 invalid occurrence/type fields; 409 concurrency conflict |
-| PATCH `/admin/courses/{course}/schedule-options/{option}/changes/{change}` | Management | permitted original_date/type/new fields | 200 ScheduleChange | 422 invalid merged values; 409 CHANGE_REVOKED or concurrent conflict |
-| POST `/admin/courses/{course}/schedule-options/{option}/changes/{change}/revoke` | Management | none | 200 ScheduleChange | 409 CHANGE_ALREADY_REVOKED |
+| `GET /admin/courses/{course}/schedule-options/{option}/changes` | Management | لا يوجد | `200` مصفوفة `ScheduleChange[]` | الأخطاء المشتركة |
+| `POST /admin/courses/{course}/schedule-options/{option}/changes` | Management | `type`, `original_date`, الحقول الجديدة الشرطية | `201` مورد `ScheduleChange` | `422` حقول موعد/نوع غير صالحة؛ `409` تعارض تزامن |
+| `PATCH /admin/courses/{course}/schedule-options/{option}/changes/{change}` | Management | الحقول المسموحة من `original_date`/`type`/الحقول الجديدة | `200` مورد `ScheduleChange` | `422` قيم مدمجة غير صالحة؛ `409 CHANGE_REVOKED` أو تعارض متزامن |
+| `POST /admin/courses/{course}/schedule-options/{option}/changes/{change}/revoke` | Management | لا يوجد | `200` مورد `ScheduleChange` | `409 CHANGE_ALREADY_REVOKED` |
 
-Original_date is the local date of the regular occurrence, must match option weekday; original_location captured server-side and kept as historical snapshot. `cancelled`: no new fields; `rescheduled`: new_date/new_start_time/new_end_time required, new_location null; `location_changed`: new_location required, all other new fields null. Follow approved DB CHECK rules. Use YYYY-MM-DD, time-of-day and end later than start, nonblank location max 255. PATCH type changes must clear irrelevant fields, then validate full state. Proposed edit/revoke of active records only; no hard-delete endpoint. Revocation sets revoked_at, restores original occurrence subject to base option still existing. Regular option itself remains unchanged. Proposed admin list order original_date then ID; history scope includes revoked records while parent survives. PRD permits notifications on create/edit/revoke and temporary conflicts, but precise allowed dates still require review. Allow one active exception per original option/date. Revoke before replacing and reject concurrent duplicates. Parent deletion cascades exception records per schema. No change to student selections for temporary conflicts. Notify after commit.
+يمثل `original_date` التاريخ المحلي للانعقاد المنتظم ويجب أن يطابق يوم الأسبوع الخاص بالخيار؛ بينما يُلتقط `original_location` على جانب الخادم ويُحفظ كلقطة تاريخية (`Historical Snapshot`). القيمة `cancelled`: بلا أي حقول جديدة؛ القيمة `rescheduled`: تتطلب `new_date` و`new_start_time` و`new_end_time` ويكون `new_location` بقيمة `null`؛ القيمة `location_changed`: تتطلب `new_location` وتكون جميع الحقول الجديدة الأخرى بقيمة `null`. يجب اتباع قواعد قيود `CHECK` المعتمدة في قاعدة البيانات. تُستخدم صيغة `YYYY-MM-DD` ووقت اليوم مع اشتراط أن يكون وقت النهاية لاحقاً لوقت البداية، ونص غير فارغ للمكان بحد أقصى 255 حرفاً. عند تغيير `type` في `PATCH` يجب تفريغ الحقول غير ذات الصلة ثم التحقق من الحالة الكاملة. يُقترح السماح بالتعديل والإلغاء (Revoke) للسجلات النشطة فقط؛ دون نقطة نهاية للحذف النهائي. يضبط الإلغاء (Revocation) قيمة `revoked_at` ويعيد الانعقاد الأصلي شريطة استمرار وجود الخيار الأساسي، بينما يبقى الخيار المنتظم نفسه دون تغيير. الترتيب المقترح لقائمة الإدارة حسب `original_date` ثم `id`؛ ويشمل نطاق السجل التاريخي السجلات المُلغاة طالما بقي الكيان الأب قائماً. يجيز مستند PRD إرسال إشعارات عند الإنشاء والتعديل والإلغاء والتعارضات المؤقتة، لكن التواريخ الدقيقة المسموحة لا تزال تتطلب مراجعة. يُسمح باستثناء نشط واحد فقط لكل خيار/تاريخ أصلي؛ ويجب الإلغاء قبل الاستبدال ورفض التكرارات المتزامنة. يؤدي حذف الكيان الأب إلى حذف سجلات الاستثناءات بالتبعية (Cascade) وفق المخطط. لا يحدث أي تغيير على اختيارات الطلاب بسبب التعارضات المؤقتة. تُرسل الإشعارات بعد إتمام المعاملة (After Commit).
 
-Example POST:
+مثال على طلب `POST`:
 
 ```json
 {"type":"rescheduled","original_date":"2026-12-06","new_date":"2026-12-07","new_start_time":"10:00:00","new_end_time":"12:00:00"}
 ```
 
-## 10. Consistency, audit, events and routing
+## 10. الاتساق والتدقيق والأحداث والتوجيه
 
-- Keep Routes in `app/Modules/Courses/routes.php`, loaded once by `routes/api.php` under v1. Register literal `/courses/catalog` before parameterized course routes; constrain IDs and contentType. Use native session and active-account middleware, management authorization and resource Policies.
-- Coordinate course and option writes with User Schedule services, lock in a consistent order, revalidate inside transaction. Use unique course code and content number constraints as final guards; handle duplicate key races. Do not dispatch an event after rollback; audit required successful administrative operations atomically. Course create/update and timetable audits follow the later Audit Log design; reconcile source scope before implementation. No separate audit list in Courses: use Audit Log API.
-- Dispatch approved notifications for credit/option invalidation and one-time changes. Courses PRD does not establish general new lecture/upload notifications, so do not add them. Use after-commit dispatch, bounded retries and recovery for external actions. No duplicate notifications on retries. Do not allow ended-term jobs to recreate content. Secure file storage and Gemini credentials; never expose paths or secrets.
-- No new permission, business table, course deletion, manual enrollment, student-generated summary, file history, or term lifecycle endpoint is introduced. Course definitions retained at reset under current detailed Courses PRD; destructive reset boundary remains a cross-module review item.
+- احتفظ بالمسارات في `app/Modules/Courses/routes.php`، محمَّلة مرة واحدة عبر `routes/api.php` تحت الإصدار `v1`. سجّل المسار الحرفي `/courses/catalog` قبل مسارات المقررات ذات المعاملات؛ وقيّد المعرّفات ومعامل `contentType`. استخدم برمجيات وسيطة (Middleware) أصلية للجلسة والحساب النشط، وتفويض الإدارة، وسياسات الموارد (`Policies`).
+- نسّق عمليات الكتابة على المقررات وخيارات الجدول مع خدمات `User Schedule`، واقفل السجلات بترتيب ثابت، وأعد التحقق داخل المعاملة. اعتمد على قيود تفرّد رمز المقرر ورقم المحتوى كخط دفاع أخير؛ وعالج سباقات تكرار المفاتيح (Duplicate Key Races). يُمنع إطلاق أي حدث (Event) بعد التراجع عن المعاملة (Rollback)؛ ويجب تدقيق العمليات الإدارية الناجحة المطلوبة ذرياً. تتبع عمليات تدقيق إنشاء/تحديث المقررات والجدول الزمني تصميم سجل التدقيق اللاحق؛ يجب مطابقة نطاق المصادر قبل التنفيذ. لا توجد قائمة تدقيق منفصلة داخل وحدة المقررات: استخدم واجهة `Audit Log API`.
+- أطلق الإشعارات المعتمدة لحالات إبطال الساعات المعتمدة أو خيارات الجدول والتغييرات لمرة واحدة. لا يُنشئ مستند Courses PRD إشعارات عامة عند إضافة محاضرة أو رفع ملف جديد، لذا يُمنع إضافتها. استخدم الإطلاق بعد إتمام المعاملة (After-Commit Dispatch)، وإعادات محاولة محدودة، وآليات تعافٍ للإجراءات الخارجية. يُمنع تكرار الإشعارات عند إعادة المحاولة. يُمنع السماح لمهام فصل دراسي منتهٍ بإعادة إنشاء المحتوى. احمِ تخزين الملفات وبيانات اعتماد Gemini؛ ويُمنع كشف المسارات أو الأسرار.
+- لا يتم استحداث أي صلاحية جديدة، أو جدول أعمال جديد، أو حذف مقررات، أو تسجيل يدوي، أو ملخصات يولّدها الطلاب، أو سجل تاريخي للملفات، أو نقطة نهاية لدورة حياة الفصل الدراسي. يُحتفَظ بتعريفات المقررات عند إعادة الضبط بموجب مستند Courses PRD التفصيلي الحالي؛ وتبقى حدود إعادة الضبط التدميرية بند مراجعة عابر للوحدات.
 
-## 11. Review checklist and remaining gates
+## 11. قائمة المراجعة والبوابات المتبقية
 
-Test catalog vs selected content access; no selection and incomplete selection; cross-parent ID tampering; Admin/Owner access; banned/guest denial; uniqueness and number ordering; zero hours and credit invalidation; initial file requirement; compression and conversion failure; delete/upload lifecycle; stale summary job; PDF authorization on every range; download vs successful display; repeated view reports; distinct viewers across content; account deletion; enrollment refresh; option edit/delete and invalidation; all exception payloads and revocation; temporary conflict notification; audit rollback; term reset and concurrency. Test actual migrations and PHP/React integration. No implementation, runtime tests or frontend source inspection performed here.
+اختبار الوصول إلى الدليل الشامل مقابل الوصول إلى محتوى المقررات المختارة؛ وحالات عدم الاختيار والاختيار غير المكتمل؛ والتلاعب بمعرّفات الكيان الأب المتقاطعة (Cross-Parent ID Tampering)؛ ووصول المسؤول/المالك (`Admin`/`Owner`)؛ ومنع المحظورين والضيوف؛ والتفرّد وترتيب الأرقام؛ وصفر ساعات معتمدة وإبطال الساعات المعتمدة؛ واشتراط الملف الأولي؛ وفشل الضغط والتحويل؛ ودورة حياة الحذف والرفع؛ ومهام الملخص القديمة (Stale Summary Job)؛ وتفويض ملف PDF عند كل طلب `Range`؛ والفرق بين التنزيل والعرض الناجح؛ وبلاغات المشاهدة المتكررة؛ والمشاهدين الفريدين عبر أنواع المحتوى؛ وحذف الحساب؛ وتحديث التسجيل؛ وتعديل/حذف خيارات الجدول والإبطال؛ وجميع حمولات (Payloads) الاستثناءات والإلغاء؛ وإشعار التعارض المؤقت؛ والتراجع عن سجل التدقيق (Audit Rollback)؛ وإعادة ضبط الفصل الدراسي والتزامن (Concurrency). كما يجب اختبار الترحيلات (`Migrations`) الفعلية والتكامل بين PHP وReact. لم يُجرَ أي تنفيذ أو اختبارات وقت تشغيل أو فحص لشيفرة الواجهة الأمامية هنا.
 
-Pending decisions: canonical source versions, exact Gemini summary schema and UI, upload processing/size transport constraints, reliable view deduplication, one-time exception overlap and date rules, timetable locking, audit scope, pagination/UI alignment and lifecycle recovery. These are explicitly not claimed as finalized behavior. Only explicitly approved amendments are applied in this revision; other requirements remain unchanged.
+قرارات معلقة لحين الاعتماد: الإصدارات المرجعية المعتمدة للمصادر، والمخطط الدقيق لملخص Gemini وواجهته، وقيود معالجة الرفع وحجم النقل، وإزالة تكرار المشاهدات الموثوقة، وقواعد تداخل وتواريخ الاستثناءات لمرة واحدة، وآلية قفل الجدول الزمني، ونطاق التدقيق، ومواءمة الترقيم والواجهة الأمامية، والتعافي في دورة الحياة. لا يُدَّعى صراحةً أن أياً من هذه البنود سلوك نهائي معتمد. طُبّقت في هذه المراجعة التعديلات المعتمدة صراحةً فقط؛ وتبقى سائر المتطلبات دون تغيير.
 
-## 12. Route inventory
+## 12. جرد المسارات (Route Inventory)
 
-6 course definition/content routes + 6 content management/detail templates + 4 PDF/view/summary templates + 4 analytics/enrollment templates + 4 weekly option routes + 4 exception routes = 28 baseline method/path templates. Ten templates contain `{contentType}` (six in section 5, four in section 6), plus two analytics templates in section 7: 12 total. A constrained shared route per template yields 28 baseline registered business routes; explicit separate lecture and section routes yield 40. Count does not include framework infrastructure, User Schedule, Audit Log or semester endpoints.
+6 مسارات لتعريف المقررات والمحتوى + 6 قوالب لإدارة وتفاصيل المحتوى + 4 قوالب لملفات PDF والمشاهدات والملخصات + 4 قوالب للتحليلات والتسجيل + 4 مسارات لخيارات الجدول الأسبوعي + 4 مسارات للاستثناءات = 28 قالب Method/Path أساسياً. تحتوي عشرة قوالب على `{contentType}` (ستة في القسم 5، وأربعة في القسم 6)، إضافةً إلى قالبَي تحليلات في القسم 7: بإجمالي 12 قالباً. ينتج عن استخدام مسار مشترك مقيّد لكل قالب 28 مسار أعمال مسجلاً أساسياً؛ بينما ينتج عن فصل مسارات المحاضرات والسكاشن صراحةً 40 مساراً. لا يشمل هذا العدد مسارات بنية إطار العمل، أو `User Schedule`، أو `Audit Log`، أو نقاط نهاية الفصل الدراسي.
 
 
-## AI administration — revision 0.2
-Existing GET summary remains 200 `{data: {metadata: {...}, ...validated_payload}}` when current and ready; otherwise 404 SUMMARY_NOT_AVAILABLE. Metadata is generated by Laravel; includes schema_version, prompt_version, model_name, source_file_id, source_version, source_page_count, generated_at. Private no-store. ContentItem has_summary derives from current ready metadata and storage availability. Management reads additionally expose summary_status (nullable), next_attempt_at, attempt_count and safe last_error_code; never raw provider content.
+## إدارة الذكاء الاصطناعي — المراجعة 0.2
+يبقى مسار `GET` القائم للملخص يُعيد `200` بصيغة `{data: {metadata: {...}, ...validated_payload}}` عندما يكون حالياً وجاهزاً (`ready`)؛ وإلا يُعيد `404 SUMMARY_NOT_AVAILABLE`. يولّد Laravel بيانات `metadata`؛ وتشمل `schema_version`, `prompt_version`, `model_name`, `source_file_id`, `source_version`, `source_page_count`, `generated_at`، مع ترويسة تخزين مؤقت `Private no-store`. يُشتق حقل `has_summary` في `ContentItem` من جاهزية البيانات الوصفية الحالية وتوافر التخزين. وتكشف قراءات الإدارة إضافةً إلى ذلك `summary_status` (يقبل `null`), `next_attempt_at`, `attempt_count` و`last_error_code` الآمن؛ دون كشف محتوى مزوّد الخدمة الخام أبداً.
 
-| Method/path | Authorization | Success | Failure |
+| الطريقة والمسار (Method/path) | التفويض (Authorization) | النجاح (Success) | الإخفاق (Failure) |
 |---|---|---|---|
-| POST `/admin/courses/{course}/{contentType}/{item}/summary/retry` | Admin/Owner | 202 safe summary state | 409 not failed/current, 429 manual cap, 403 prohibited processing |
-| POST `/admin/courses/{course}/{contentType}/{item}/summary/withdraw` | Admin/Owner | 200 failed state | 409 not ready/current |
+| `POST /admin/courses/{course}/{contentType}/{item}/summary/retry` | Admin/Owner | `202` حالة ملخص آمنة | `409` ليس في حالة `failed`/حالي، `429` تجاوز السقف اليدوي، `403` معالجة محظورة |
+| `POST /admin/courses/{course}/{contentType}/{item}/summary/withdraw` | Admin/Owner | `200` حالة `failed` | `409` ليس في حالة `ready`/حالي |
 
-Both accept empty body; check parent and current file under lock, audit successful state changes in same DB transaction, enqueue after commit for retry, clear ready metadata and schedule cleanup after commit for withdrawal. Retry one manual operation per file per Pacific day, max three generation attempts per operation, shared quota enforced by worker; no bypass. Withdraw sets error SUMMARY_WITHDRAWN. Preserve delete/upload replacement and existing PDF endpoints. New total 30 Courses method/path templates, 131 platform templates assuming unchanged other modules; no Laravel runtime route verification yet.
+يقبل كلا المسارين جسم طلب فارغاً؛ ويتحققان من الكيان الأب والملف الحالي تحت القفل (Lock)، ويدوّنان سجل التدقيق لتغييرات الحالة الناجحة في نفس معاملة قاعدة البيانات، ويُدرجان مهمة إعادة المحاولة في الطابور (Enqueue) بعد إتمام المعاملة، ويمسحان بيانات الجاهزية ويجدولان التنظيف بعد إتمام المعاملة عند السحب. يُسمح بإعادة محاولة يدوية واحدة لكل ملف في اليوم بتوقيت المحيط الهادئ (Pacific Day)، وبحد أقصى ثلاث محاولات توليد لكل عملية، مع فرض الحصة المشتركة (Shared Quota) عبر العامل (Worker) دون أي تجاوز. يضبط السحب (`withdraw`) رمز الخطأ على `SUMMARY_WITHDRAWN`. يجب الحفاظ على استبدال الملف بالحذف ثم الرفع ونقاط نهاية PDF القائمة. الإجمالي الجديد هو 30 قالب Method/Path لوحدة المقررات، و131 قالباً للمنصة بافتراض بقاء الوحدات الأخرى دون تغيير؛ ولم يُجرَ تحقق من مسارات Laravel وقت التشغيل بعد.
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-D03 removes course prerequisites entirely. D11 allows one active exception per original option/date and requires revocation before replacement. Temporary conflicts notify without changing selections or completeness. D13 records successful PDF display reported by the frontend and suppresses duplicate student/content events within 30 minutes. D15 publishes only after successful validation, conversion, compression and storage. AI pending or failure does not gate PDF delivery. Apply D05 and D22 to manual summary actions and verify D17/D18/D20 before activation.
+يزيل القرار `D03` المتطلبات السابقة للمقررات (Prerequisites) بالكامل. يسمح القرار `D11` باستثناء نشط واحد لكل خيار/تاريخ أصلي ويشترط الإلغاء قبل الاستبدال. تُرسل التعارضات المؤقتة إشعاراً دون تغيير الاختيارات أو حالة اكتمال الجدول. يسجّل القرار `D13` العرض الناجح لملف PDF الذي تُبلّغ عنه الواجهة الأمامية ويمنع تكرار أحداث الطالب/المحتوى خلال 30 دقيقة. ينشر القرار `D15` الملف فقط بعد نجاح التحقق والتحويل والضغط والتخزين. لا يوقف انتظار أو فشل الذكاء الاصطناعي تسليم ملفات PDF. يجب تطبيق القرارين `D05` و`D22` على إجراءات الملخص اليدوية والتحقق من `D17`/`D18`/`D20` قبل التفعيل.
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-D14 applies to all JSON response resources, nested projections and DB identifiers in allowlisted snapshots. Serialize them as decimal strings. Counts, grades, status values, OTP/proof tokens and academic Student IDs retain their contract types. Validate numeric path identifiers for unsigned BIGINT format and range without JavaScript number coercion. Confirm request-side compatibility and precision above 2^53−1 under FND-08 and FE-01. No route additions.
+ينطبق القرار `D14` على جميع موارد استجابة JSON، والإسقاطات المتداخلة، ومعرّفات قاعدة البيانات داخل اللقطات المُدرجة في القائمة المسموح بها (Allowlisted Snapshots)، بحيث تُسلسَل (Serialize) كسلاسل نصية عشرية (Decimal Strings). تحتفظ الأعداد (Counts)، والدرجات، وقيم الحالات، ورموز OTP/الإثبات، والأرقام الجامعية الأكاديمية (`Student ID`) بأنواعها الأصلية في العقد. يجب التحقق من صحة المعرّفات الرقمية في المسار لصيغة ونطاق `BIGINT` غير الموقّع (Unsigned BIGINT) دون تحويلها القسري لأرقام JavaScript. يجب تأكيد التوافق على جانب الطلب والدقة فوق `2^53−1` ضمن `FND-08` و`FE-01`. لا توجد إضافات مسارات جديدة.

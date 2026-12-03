@@ -1,50 +1,50 @@
-# SIM Platform – Notifications Management PRD
+# منصة SIM – وثيقة متطلبات المنتج لإدارة الإشعارات (`Notifications Management`)
 
-Status: Requirements and database design approved; implementation details pending.
+الحالة (`Status`): تم اعتماد المتطلبات وتصميم قاعدة البيانات؛ وتفاصيل التنفيذ معلّقة لحين الاعتماد.
 
-## Overview
-In-app notifications are stored in the platform. Web Push can reach devices while the site is closed, subject to browser/device permission and support. Students receive in-app notifications regardless of their push preference.
+## نظرة عامة
+تُخزَّن الإشعارات داخل التطبيق (`In-App Notifications`) في المنصة. ويمكن لإشعارات الدفع عبر الويب (`Web Push`) الوصول إلى الأجهزة أثناء إغلاق الموقع، وفقًا لإذن المتصفح/الجهاز ومدى الدعم المتاح. يتلقى الطلاب الإشعارات داخل التطبيق بغض النظر عن تفضيل إشعارات الدفع (`Push Preference`) لديهم.
 
-## Student operations
-- Open notifications, mark individual notifications or all notifications as read, and delete individual notifications without affecting other recipients.
-- Display notifications grouped by Today, Yesterday and Older, with category filtering and pagination (Load More).
-- Display five counters: total, unread, read, today and this week. Exclude notifications deleted by the student. Use Cairo local dates for display and calendar boundaries.
-- Provide one global push preference across devices, enabled by default. Students can disable or re-enable it at any time. No per-category preferences.
-- Browser permission must be granted separately; the platform preference cannot override it.
+## عمليات الطالب
+- فتح الإشعارات، وتعيين إشعارات فردية أو جميع الإشعارات كمقروءة، وحذف إشعارات فردية دون التأثير على المستلمين الآخرين.
+- عرض الإشعارات مجمّعة حسب اليوم (`Today`)، وأمس (`Yesterday`)، وأقدم (`Older`)، مع التصفية حسب الفئة وترقيم الصفحات (`Pagination`) بنمط تحميل المزيد (`Load More`).
+- عرض خمسة عدّادات: الإجمالي (`total`)، وغير المقروءة (`unread`)، والمقروءة (`read`)، واليوم (`today`)، وهذا الأسبوع (`this week`). وتُستثنى الإشعارات التي حذفها الطالب. وتُستخدم التواريخ المحلية لتوقيت القاهرة (`Cairo`) في العرض وحدود التقويم.
+- توفير تفضيل عام واحد لإشعارات الدفع (`Push Notifications`) عبر جميع الأجهزة، يكون مفعّلًا افتراضيًا. ويمكن للطلاب تعطيله أو إعادة تفعيله في أي وقت. ولا توجد تفضيلات مخصصة لكل فئة.
+- يجب (إلزامي) منح إذن المتصفح بشكل منفصل؛ ولا يمكن لتفضيل المنصة تجاوز إذن المتصفح.
 
-## Manual notifications
-Admin and Owner send immediately to all students or students with a selected course in confirmed schedules. No individual targeting, scheduled sending or separate title; message only. Sent notifications cannot be edited; delete and resend instead. Admin and Owner may delete manual or automatic notifications. Store in-app notifications for all intended recipients and send push only to eligible users with enabled preferences and valid subscriptions.
+## الإشعارات اليدوية
+يرسل المسؤول (`Admin`) والمالك (`Owner`) الإشعارات فورًا إلى جميع الطلاب أو إلى الطلاب الذين لديهم مقرر دراسي محدد في جداولهم المؤكدة. لا يوجد استهداف فردي، ولا إرسال مجدول، ولا عنوان منفصل؛ بل نص الرسالة فقط. لا يمكن تعديل الإشعارات المرسلة؛ وبدلًا من ذلك يتم حذفها وإعادة إرسالها. يجوز للمسؤول (`Admin`) والمالك (`Owner`) حذف الإشعارات اليدوية أو التلقائية. تُخزَّن الإشعارات داخل التطبيق لجميع المستلمين المقصودين، وتُرسل إشعارات الدفع (`Push`) فقط للمستخدمين المؤهلين ذوي التفضيلات المفعّلة والاشتراكات الصالحة.
 
-## Automatic notifications
-- Schedule: selected option deletion, conflicting option modification, one-time change creation, update and revocation.
-- Courses: invalid schedules caused by credit-hour changes. No general content-management notification requirement.
-- Assignments: creation, update and deletion; course correction exception per Assignments PRD.
-- Exams: creation, update and deletion/cancellation.
-- Projects & Teams: project update, invitation, join request, request acceptance/rejection, invitation acceptance, removal, leader change and departure (all remaining members).
+## الإشعارات التلقائية
+- الجدول الدراسي (`Schedule`): حذف خيار محدد، أو تعديل خيار متعارض، أو إنشاء تغيير لمرة واحدة أو تعديله أو إلغاؤه.
+- المقررات الدراسية (`Courses`): الجداول غير الصالحة الناتجة عن تغييرات الساعات المعتمدة. لا يوجد متطلب عام لإشعارات إدارة المحتوى.
+- التكليفات (`Assignments`): الإنشاء والتحديث والحذف؛ مع استثناء تصحيح المقرر الدراسي وفقًا لوثيقة متطلبات المنتج الخاصة بالتكليفات (`Assignments PRD`).
+- الامتحانات (`Exams`): الإنشاء والتحديث والحذف/الإلغاء.
+- المشاريع والفِرق (`Projects & Teams`): تحديث المشروع، والدعوة، وطلب الانضمام، وقبول/رفض الطلب، وقبول الدعوة، والإزالة من الفريق، وتغيير القائد، والمغادرة (لجميع الأعضاء المتبقين).
 
-## Categories and navigation
-Categories: courses, schedule, assignments, exams, projects, announcements, account, system.
-React uses category-based navigation to the relevant module page rather than item-specific deep links. This supersedes the earlier deep-link requirement. Announcements and system messages remain accessible in the notifications interface. Backend authorization remains mandatory. Specific automatic account and system event triggers are not yet defined.
+## الفئات والتنقل
+الفئات هي: `courses` (المقررات)، `schedule` (الجدول)، `assignments` (التكليفات)، `exams` (الامتحانات)، `projects` (المشاريع)، `announcements` (الإعلانات)، `account` (الحساب)، `system` (النظام).
+يستخدم React التنقل القائم على الفئة (`Category-Based Navigation`) إلى صفحة الوحدة المعنية بدلًا من الروابط العميقة الخاصة بكل عنصر (`Item-Specific Deep Links`). وقد تم استبدال متطلب الروابط العميقة السابق بهذا القرار. وتظل الإعلانات ورسائل النظام متاحة للوصول عبر واجهة الإشعارات. ويبقى التفويض (`Authorization`) من جهة الخادم إلزاميًا. ولم تُحدَّد بعدُ مُحفّزات الأحداث التلقائية المحددة الخاصة بالحساب والنظام.
 
-## Admin management
-Admin and Owner can view and delete notifications, view recipient counts, individual read/unread status and student information. Student-side deletion does not erase recipient statistics. No push delivery tracking.
+## الإدارة الإدارية
+يمكن للمسؤول (`Admin`) والمالك (`Owner`) عرض الإشعارات وحذفها، وعرض أعداد المستلمين، وحالة القراءة/عدم القراءة لكل مستلم، ومعلومات الطلاب. لا يؤدي الحذف من جهة الطالب إلى مسح إحصائيات المستلمين. ولا يوجد تتبع لحالة تسليم إشعارات الدفع (`Push Delivery Tracking`).
 
-## Retention
-Automatically hard-delete manual and automatic notifications after 30 days, including recipient records. At term reset, delete courses, schedule, assignments, exams and projects notifications. Retain announcements, account and system notifications until normal expiry, regardless of manual or automatic type.
+## الاحتفاظ بالبيانات (`Retention`)
+يتم الحذف النهائي التلقائي (`Hard-Delete`) للإشعارات اليدوية والتلقائية بعد 30 يومًا، بما في ذلك سجلات المستلمين. وعند إعادة تعيين الفصل الدراسي (الترم)، تُحذف إشعارات فئات `courses` و`schedule` و`assignments` و`exams` و`projects`. بينما يُحتفظ بإشعارات `announcements` و`account` و`system` حتى انتهاء صلاحيتها المعتادة، بغض النظر عن كونها يدوية أو تلقائية.
 
-## Delivery architecture
-Use PWA, Service Worker, Web Push API, VAPID, Laravel Reverb and Laravel Queues. No paid third-party notification service is required. Hosting and domain costs are separate. HTTPS and browser permission are required. Supported Android browsers can receive push without installation; iOS/iPadOS 16.4+ requires a supported Home Screen web app. Store multiple subscriptions per student. Create the preference record automatically in the account creation transaction.
+## بنية التسليم (`Delivery Architecture`)
+يُستخدم كل من `PWA` و`Service Worker` و`Web Push API` و`VAPID` و`Laravel Reverb` و`Laravel Queues`. لا يلزم استخدام أي خدمة إشعارات خارجية مدفوعة، وتُعد تكاليف الاستضافة والنطاق منفصلة. ويُشترط توفر `HTTPS` وإذن المتصفح. يمكن لمتصفحات `Android` المدعومة استقبال إشعارات الدفع دون تثبيت التطبيق، بينما يتطلب `iOS/iPadOS 16.4+` تطبيق ويب مدعومًا مضافًا إلى الشاشة الرئيسية (`Home Screen Web App`). تُخزَّن اشتراكات متعددة لكل طالب. ويُنشأ سجل التفضيلات تلقائيًا ضمن معاملة إنشاء الحساب (`Account Creation Transaction`).
 
-## Subscription lifecycle
-- Disabling push retains subscriptions and stops sending; enabling resumes sending to valid subscriptions.
-- Delete expired subscriptions or subscriptions confirmed invalid by the push service.
-- Stop push delivery to banned students.
-- Delete subscriptions on account deletion and logout from all devices.
-- Account deletion also removes recipient and preference records within the account deletion transaction.
+## دورة حياة الاشتراك (`Subscription Lifecycle`)
+- يؤدي تعطيل إشعارات الدفع إلى الاحتفاظ بالاشتراكات وإيقاف الإرسال؛ ويؤدي إعادة التفعيل إلى استئناف الإرسال إلى الاشتراكات الصالحة.
+- تُحذف الاشتراكات المنتهية الصلاحية أو الاشتراكات التي تؤكد خدمة الدفع عدم صلاحيتها.
+- يُوقف تسليم إشعارات الدفع للطلاب المحظورين (`Banned`).
+- تُحذف الاشتراكات عند حذف الحساب وعند تسجيل الخروج من جميع الأجهزة.
+- يزيل حذف الحساب أيضًا سجلات المستلمين وسجل التفضيلات ضمن معاملة حذف الحساب (`Account Deletion Transaction`).
 
-## Implementation decisions still pending
-Exact account/system event triggers, week start, category filter control, retry/deduplication strategy, concurrency and shared-browser subscription reassignment are not finalized. The database design does not record push delivery status. These are not additional approved requirements.
+## قرارات التنفيذ المعلّقة لحين الاعتماد
+لم يتم حسم كل من: مُحفّزات أحداث الحساب والنظام الدقيقة، وبداية الأسبوع، وأداة التصفية حسب الفئة، واستراتيجية إعادة المحاولة ومنع التكرار (`Retry/Deduplication`)، والتحكم في التزامن (`Concurrency`)، وإعادة إسناد الاشتراكات في المتصفح المشترك. لا يسجّل تصميم قاعدة البيانات حالة تسليم إشعارات الدفع. ولا تمثل هذه النقاط متطلبات إضافية معتمدة.
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-The categories are courses, schedule, assignments, exams, projects, announcements, account and system. Derive Today, Yesterday and Older using Africa/Cairo calendar dates. Retain notifications for 30 days. A subscription is account-owned. Suppress old-account delivery during shared-browser account switches, remove subscriptions on logout per the existing policy, block banned recipients, drop expired or invalid subscriptions, and recheck account and endpoint at dispatch. Keep unverified cross-owner transfer fail-closed (D12).
+الفئات هي `courses` و`schedule` و`assignments` و`exams` و`projects` و`announcements` و`account` و`system`. تُشتق مجموعات اليوم (`Today`) وأمس (`Yesterday`) وأقدم (`Older`) باستخدام تواريخ التقويم لتوقيت `Africa/Cairo`. ويُحتفظ بالإشعارات لمدة 30 يومًا. الاشتراك مملوك للحساب (`Account-Owned`). يجب كبت التسليم للحساب القديم أثناء تبديل الحسابات على متصفح مشترك، وإزالة الاشتراكات عند تسجيل الخروج وفق السياسة القائمة، وحظر الإرسال للمستلمين المحظورين، وإسقاط الاشتراكات المنتهية أو غير الصالحة، وإعادة التحقق من الحساب ونقطة النهاية (`Endpoint`) عند الإرسال (`Dispatch`). ويجب إبقاء النقل غير المتحقَّق منه بين مالكي الحسابات خاضعًا لمبدأ الإغلاق الآمن عند الفشل (`Fail-Closed`) (`D12`).

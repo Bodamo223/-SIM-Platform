@@ -1,46 +1,46 @@
-# SIM Platform — Administrative Audit Log PRD
+# منصة SIM — وثيقة متطلبات المنتج (PRD) لسجل التدقيق الإداري (`Administrative Audit Log`)
 
-Status: Design completed under Owner delegation; implementation and cross-module review pending.
+الحالة: اكتمل التصميم بتفويض من المالك (`Owner`)؛ التنفيذ والمراجعة الشاملة بين الوحدات معلقان لحين الاعتماد.
 
-## Purpose and access
-Provide Admin and Owner with a shared history of successful administrative mutations. Students cannot access it. Neither Admin nor Owner may edit or manually delete records. Viewing, searching, filtering, student self-service, application errors and security telemetry are outside scope.
+## الغرض وصلاحية الوصول
+توفير سجل تاريخي مشترك للمسؤول (`Admin`) والمالك (`Owner`) يعرض عمليات التعديل الإدارية الناجحة. يُمنع وصول الطلاب (`Student`) إليه. ولا يجوز لكلٍّ من المسؤول (`Admin`) أو المالك (`Owner`) تعديل السجلات أو حذفها يدويًا. وتقع عمليات العرض والبحث والتصفية، والخدمة الذاتية للطلاب، وأخطاء التطبيق، وبيانات القياس الأمني (`Security Telemetry`) خارج النطاق.
 
-## Recorded operations
-| Module | Operations |
+## العمليات المسجّلة
+| الوحدة (`Module`) | العمليات |
 |---|---|
-| Identity & Access | Administrative account creation, update, deletion, ban, unban, promotion, demotion; academic level and group creation, update and deletion |
-| Courses | Course creation and update; lecture, section and educational file creation, update/replacement and deletion; schedule option and one-time change management; manual AI summary retry and withdrawal |
-| SemesterManagement | Semester start and end/reset |
-| Assignments | Create, update, delete |
-| Exams | Create, update, delete |
-| Projects & Teams | Project create, update, delete; administrative leader changes |
-| Notifications | Manual send and administrative deletion |
+| الهوية والوصول (`Identity & Access`) | إنشاء الحسابات الإدارية وتحديثها وحذفها، والحظر، وفك الحظر، والترقية، وتخفيض الصلاحية؛ وإنشاء المستويات الأكاديمية والمجموعات وتحديثها وحذفها |
+| المقررات الدراسية (`Courses`) | إنشاء المقررات الدراسية وتحديثها؛ وإنشاء المحاضرات والسكاشن والملفات التعليمية وتحديثها/استبدالها وحذفها؛ وإدارة خيارات الجدول والتغييرات لمرة واحدة؛ وإعادة المحاولة اليدوية لملخصات الذكاء الاصطناعي وسحبها |
+| إدارة الفصل الدراسي (`SemesterManagement`) | بدء الفصل الدراسي (الترم) وإنهاؤه/إعادة ضبطه |
+| التكليفات (`Assignments`) | الإنشاء، والتحديث، والحذف |
+| الامتحانات (`Exams`) | الإنشاء، والتحديث، والحذف |
+| المشاريع والفِرَق (`Projects & Teams`) | إنشاء المشاريع وتحديثها وحذفها؛ وتغيير القائد إداريًا |
+| الإشعارات (`Notifications`) | الإرسال اليدوي والحذف الإداري |
 
-Record each operation once in its owning module. Do not introduce new administrative permissions. D04 and D05 define the approved Projects and AI audit scopes. Automated cleanup and student actions are excluded.
+يجب تسجيل كل عملية مرة واحدة داخل الوحدة المالكة لها. يُمنع استحداث صلاحيات إدارية جديدة. يحدد كل من `D04` و`D05` النطاقات المعتمدة لتدقيق المشاريع والذكاء الاصطناعي. وتُستبعد عمليات التنظيف التلقائية وإجراءات الطلاب.
 
-## Record contents
-Actor ID, name, Student ID and role snapshots; module, action, entity type and ID, optional entity name snapshot, old/new values, UTC timestamp. Preserve history after actor or entity deletion. Never record passwords, OTPs, session tokens, push credentials or other secrets. Use allowlisted fields; record only relevant values.
+## محتويات السجل
+معرّف المنفّذ (`Actor ID`)، واللقطات المحفوظة (`Snapshots`) لاسمه ورقمه الجامعي (`Student ID`) ودوره؛ والوحدة (`Module`)، والإجراء، ونوع الكيان ومعرّفه، ولقطة اختيارية لاسم الكيان، والقيم القديمة والجديدة، والطابع الزمني بتوقيت `UTC`. يجب الحفاظ على السجل التاريخي بعد حذف المنفّذ أو الكيان. يُمنع منعًا باتًا تسجيل كلمات المرور، أو رموز `OTP`، أو رموز الجلسة (`Session Tokens`)، أو بيانات اعتماد الإشعارات الفورية (`Push Credentials`)، أو أي أسرار أخرى. يجب استخدام حقول محددة ضمن قائمة سماح (`Allowlist`) وتسجيل القيم ذات الصلة فقط.
 
-## Administration
-List newest first (created_at DESC, id DESC), paginate, filter by actor, module, action and date range. Show historical actor and entity details and old/new values. Admin Dashboard Recent Activity is a filtered projection of the same records; exclude bans and unbans there, not from the full audit log. No export requirement.
+## الإدارة والاستعراض
+تُعرض السجلات من الأحدث إلى الأقدم (`created_at DESC, id DESC`) مع ترقيم الصفحات (`Pagination`)، والتصفية حسب المنفّذ، والوحدة (`Module`)، والإجراء، والنطاق الزمني. تُعرض التفاصيل التاريخية للمنفّذ والكيان، والقيم القديمة والجديدة. ويُعد قسم النشاط الأخير (`Recent Activity`) في لوحة تحكم المسؤولين عرضًا مصفًّى (`Filtered Projection`) للسجلات نفسها؛ حيث تُستبعد منه عمليات الحظر وفك الحظر هناك فقط، وليس من سجل التدقيق (`Audit Log`) الكامل. لا يوجد متطلب للتصدير.
 
-## Retention
-Retain for 365 days from creation; Laravel Scheduler deletes expired records. Semester reset does not delete audit history. No manual deletion or editing. Retention is a delegated design decision, not a legal compliance determination.
+## سياسة الاحتفاظ (`Retention`)
+يُحتفظ بالسجلات لمدة 365 يومًا من تاريخ الإنشاء؛ ويتولى `Laravel Scheduler` حذف السجلات المنتهية الصلاحية. لا يؤدي إعادة ضبط الفصل الدراسي (الترم) إلى حذف تاريخ سجل التدقيق (`Audit Log`). يُمنع الحذف اليدوي أو التعديل. وتُعد مدة الاحتفاظ قرار تصميم مفوّضًا، وليست تحديدًا للامتثال القانوني.
 
-## Consistency
-Write audit records in the same MySQL transaction as the successful mutation. Roll back both if either fails. Failed attempts belong to separate operational/security logs. Record semester end with the semester ID and summary rather than duplicating every automated cleanup deletion.
+## الاتساق (`Consistency`)
+يجب كتابة سجلات التدقيق ضمن معاملة قاعدة البيانات (`MySQL Transaction`) نفسها الخاصة بعملية التعديل الناجحة، والتراجع (`Rollback`) عن كليهما إذا فشل أحدهما. وتنتمي المحاولات الفاشلة إلى سجلات تشغيلية أو أمنية منفصلة. يجب تسجيل إنهاء الفصل الدراسي بمعرّف الفصل وملخص العملية بدلًا من تكرار تسجيل كل عملية حذف ناتجة عن التنظيف التلقائي.
 
-## Acceptance criteria
-- Authorized administrators can view and filter records; students cannot.
-- Successful covered mutations generate records with correct snapshots; rolled-back mutations do not.
-- Creation records have new values, deletion records old values, and updates have relevant before/after values.
-- Actor/entity deletion and semester reset preserve unexpired history.
-- Expired records are removed automatically; no manual mutation endpoint exists.
-- Secrets are excluded from snapshots.
+## معايير القبول (`Acceptance Criteria`)
+- يمكن للمسؤولين المصرّح لهم عرض السجلات وتصفيتها؛ بينما يُمنع الطلاب من ذلك.
+- تُنشئ عمليات التعديل الناجحة المشمولة سجلات تتضمن اللقطات (`Snapshots`) الصحيحة؛ ولا تُنشئ العمليات التي تم التراجع عنها (`Rolled-back`) أي سجلات.
+- تتضمن سجلات الإنشاء القيم الجديدة، وسجلات الحذف القيم القديمة، وسجلات التحديث القيم ذات الصلة قبل التعديل وبعده.
+- يحافظ النظام على السجلات غير المنتهية بعد حذف المنفّذ أو الكيان وبعد إعادة ضبط الفصل الدراسي.
+- تُزال السجلات المنتهية تلقائيًا، ولا توجد أي نقطة نهاية (`API Endpoint`) للتعديل اليدوي.
+- تُستبعد جميع الأسرار من اللقطات (`Snapshots`).
 
-## Remaining implementation review
-Confirm module ownership and event mappings against all module PRDs, including Projects & Teams; define exact snapshot allowlists, pagination size, cleanup batch size and authorization tests. No migrations or runtime tests have been executed.
+## مراجعة التنفيذ المتبقية
+تأكيد ملكية الوحدات وربط الأحداث مقابل جميع وثائق متطلبات الوحدات (PRDs)، بما في ذلك المشاريع والفِرَق (`Projects & Teams`)؛ وتحديد قوائم السماح (`Allowlists`) الدقيقة للقطات (`Snapshots`)، وحجم الصفحة (`Pagination Size`)، وحجم دفعة التنظيف (`Cleanup Batch Size`)، واختبارات التفويض (`Authorization Tests`). لم تُنفَّذ أي ملفات `Migration` أو اختبارات تشغيل (`Runtime Tests`) بعد.
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-D04 records only successful administrative project create, update, delete and leader changes. D05 uses update on ai_summary with safe before/after status and actor information for manual retry and withdrawal. Exclude automated AI and student team activity. Apply explicit allowlists and atomic audit writes. Preserve 365-day audit retention. D16 proposes 14 days for separate operational logs.
+يسجّل `D04` فقط عمليات الإنشاء والتحديث والحذف الإدارية الناجحة للمشاريع وتغييرات القائد الإدارية. ويستخدم `D05` عملية التحديث (`update`) على `ai_summary` مع حالة آمنة قبل التعديل وبعده ومعلومات المنفّذ لعمليات إعادة المحاولة اليدوية والسحب. تُستبعد عمليات الذكاء الاصطناعي التلقائية ونشاط فِرَق الطلاب. يجب تطبيق قوائم سماح (`Allowlists`) صريحة وعمليات كتابة ذرّية (`Atomic Writes`) لسجل التدقيق. يجب الحفاظ على مدة الاحتفاظ البالغة 365 يومًا لسجل التدقيق. ويقترح `D16` مدة 14 يومًا للسجلات التشغيلية المنفصلة.

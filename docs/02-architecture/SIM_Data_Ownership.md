@@ -1,404 +1,400 @@
-# SIM Platform – Data Ownership
-
-## 1. Purpose
-
-This document defines which module owns each category of data, which module is responsible for managing it, and how other modules access or interact with that data.
-
-The owning module is the single source of truth for its data.
+# منصة SIM – ملكية البيانات (`Data Ownership`)
+
+## 1. الغرض
+
+تُحدّد هذه الوثيقة الوحدة (`Module`) التي تمتلك كل فئة من فئات البيانات، والوحدة المسؤولة عن إدارتها، وكيفية وصول الوحدات الأخرى إلى هذه البيانات أو التفاعل معها.
+
+تُعد الوحدة المالكة المصدر الوحيد للحقيقة (`Single Source of Truth`) لبياناتها.
+
+يجب (إلزامي) على الوحدات الأخرى استخدام آليات التواصل المحددة بدلًا من التعديل المباشر على بيانات وحدة أخرى.
+
+## 2. الوحدات التجارية الأساسية (`Core Business Modules`)
+
+### 2.1 `Identity & Access` (الهوية والوصول)
+
+تمتلك:
+- حسابات المستخدمين.
+- بيانات اعتماد المستخدمين (`User credentials`).
+- الملفات الشخصية للمستخدمين (`User profiles`).
+- الأدوار والصلاحيات (`Roles and permissions`).
+- سمات الملف الأكاديمي للطالب.
+- سجلات رموز التحقق لمرة واحدة (`OTP`).
+- حالة الحساب.
+- سجلات الحظر (`Ban`) وفك الحظر (`Unban`).
+- البيانات المتعلقة بالجلسات (`Session`).
+- بيانات الحضور المتصل (`Online Presence`).
+
+المسؤوليات:
+- التسجيل والمصادقة (`Authentication`).
+- تحديثات الملف الشخصي.
+- تغيير كلمة المرور واستعادتها.
+- التحقق من البريد الإلكتروني ورقم الهاتف.
+- إدارة الأدوار.
+- حظر الحسابات وفك الحظر عنها.
+- حذف الحسابات.
+- إبطال الجلسات (`Session revocation`).
+- حساب حالة الاتصال (`Online status`).
+
+تقوم الوحدات الأخرى بتخزين معرّفات المستخدمين عند الحاجة، وتطلب معلومات المستخدم من خلال `Identity & Access`.
+
+### 2.2 `Courses` (المقررات الدراسية)
+
+تمتلك:
+- تعريفات المقررات الدراسية.
+- أكواد المقررات الدراسية.
+- الساعات المعتمدة (`Credit Hours`).
+- أنواع المقررات الدراسية.
+- تعريفات المحاضرات والسكاشن (التمارين العملية).
+- خيارات الجدول للمحاضرات والسكاشن (`Schedule options`).
+- البيانات الوصفية (`Metadata`) للمحتوى التعليمي.
+- الملخصات المُولّدة بالذكاء الاصطناعي (`AI-generated summaries`).
+- إحصائيات وسجل مشاهدة المحتوى.
+
+المسؤوليات:
+- إدارة المقررات الدراسية.
+- إدارة المحاضرات والسكاشن.
+- إدارة خيارات الجدول.
+- إدارة المحتوى التعليمي.
+- توليد الملخصات بالذكاء الاصطناعي (`AI Summary Generation`).
+- تحليلات المقررات الدراسية (`Course analytics`).
+
+تبقى تعريفات المقررات الدراسية متاحة عبر الفصول الدراسية (الأترام).
+
+تُزال المحتويات التعليمية والبيانات التشغيلية الخاصة بالفصل الدراسي أثناء عملية تصفير الفصل الدراسي (`Term reset`)، بينما تبقى معلومات المقرر الدراسي الثابتة محفوظة.
+
+### 2.3 `User Schedule` (جدول الطالب)
+
+تمتلك:
+- اختيارات الطالب للمقررات الدراسية.
+- معرّفات خيارات المحاضرات المختارة (`Selected Lecture Option IDs`).
+- معرّفات خيارات السكاشن المختارة (`Selected Section Option IDs`).
+- حالة الجدول الدراسي.
+- بيانات الجدول الدراسي المعتمد.
+- إجمالي الساعات المعتمدة المختارة.
+
+المسؤوليات:
+- إدارة جداول الطلاب.
+- التحقق من صحة اختيارات المقررات الدراسية.
+- اكتشاف تعارضات الجدول الدراسي.
+- فرض حدود الساعات المعتمدة.
+- اعتماد تغييرات الجدول الدراسي.
+- معالجة تغييرات الجدول الواردة من وحدة `Courses`.
+
+تُعد وحدة `User Schedule` المصدر الوحيد للحقيقة لاختيارات الطالب للمقررات الدراسية.
+
+تقوم بتخزين معرّفات خيارات الجدول المملوكة لوحدة `Courses` وتسترجع تفاصيلها عبر واجهة `Courses`.
+
+### 2.4 `Assignments` (التكليفات)
+
+تمتلك:
+- سجلات التكليفات.
+- عناوين التكليفات وأوصافها.
+- المواعيد النهائية للتكليفات (`Deadlines`).
+- سجلات حالة تسليم الطلاب.
+
+المسؤوليات:
+- إنشاء التكليفات وتعديلها.
+- إدارة المواعيد النهائية.
+- إدارة حالة التسليم.
+- انتقالات الحالات بين غير مُسلَّم (`Not Submitted`)، ومُسلَّم (`Submitted`)، وفائت (`Missed`).
+
+ترتبط التكليفات بعرض المقرر الدراسي (`Course offering`) والفصل الدراسي المعنيين.
+
+### 2.5 `Exams` (الامتحانات)
+
+تمتلك:
+- سجلات الامتحانات.
+- أنواع الامتحانات.
+- تواريخ وأوقات الامتحانات.
+- أماكن الامتحانات.
+- أوصاف الامتحانات.
+
+المسؤوليات:
+- إنشاء الامتحانات وتعديلها.
+- حذف الامتحانات.
+- التحقق من تعارضات الامتحانات.
+- قواعد العمل (`Business Rules`) المرتبطة بالامتحانات.
+
+تنتمي سجلات الامتحانات إلى الفصل الدراسي الخاص بها.
+
+### 2.6 `Projects & Teams` (المشروعات والفرق)
+
+تمتلك:
+- سجلات المشروعات.
+- سجلات الفرق.
+- عضويات الفرق (`Team memberships`).
+- تعيينات قادة الفرق (`Team leader assignments`).
+- الدعوات (`Invitations`).
+- طلبات الانضمام (`Join Requests`).
+- إعدادات السعة القصوى للفريق (`Team capacity configuration`).
+
+المسؤوليات:
+- إدارة المشروعات.
+- إنشاء الفرق وحذفها.
+- إدارة العضويات.
+- إدارة الدعوات.
+- إدارة طلبات الانضمام.
+- إعادة تعيين قائد الفريق تلقائيًا.
+- الحذف التلقائي للفريق عند مغادرة آخر عضو فيه.
+
+عند مغادرة قائد الفريق:
+- يختار النظام تلقائيًا قائدًا جديدًا.
+- تبقى الدعوات المعلّقة وطلبات الانضمام مرتبطة بالفريق.
+- تنتقل مسؤولية إدارتها إلى القائد الجديد.
+
+عند مغادرة آخر عضو:
+- يُحذف الفريق.
+- تُحذف عضوياته ودعواته وطلبات الانضمام الخاصة به.
+
+### 2.7 `Notifications` (الإشعارات)
+
+تمتلك:
+- سجلات الإشعارات.
+- مستلمي الإشعارات (`Notification recipients`).
+- حالتَي مقروء وغير مقروء (`Read` و`Unread`).
+- تفضيلات إشعارات الدفع (`Push Notifications`).
+- اشتراكات الأجهزة في إشعارات الدفع (`Push device subscriptions`).
+
+المسؤوليات:
+- إنشاء الإشعارات وإدارتها.
+- إدارة حالات القراءة الخاصة بكل مستلم.
+- إرسال `Push Notifications`.
+- حذف الإشعارات بعد 30 يومًا.
+- معالجة طلبات حذف الإشعارات المقدّمة من المسؤولين (`Admins`) أو المستخدمين.
+
+عند حذف حساب طالب:
+- تُحذف إشعارات الطالب.
+- تُحذف حالات القراءة الخاصة به.
+- تُحذف اشتراكات إشعارات الدفع الخاصة به.
+- تبقى بيانات إشعارات الطلاب الآخرين غير متأثرة.
+
+### 2.8 `Audit Log` (سجل التدقيق)
+
+تمتلك:
+- سجلات النشاط الإداري.
+- لقطات (`Snapshots` — نسخ تاريخية ثابتة) لمعلومات الفاعل (`Actor`).
+- أنواع الإجراءات (`Action types`).
+- معرّفات الكيانات المتأثرة وأنواعها.
+- الطوابع الزمنية (`Timestamps`).
+- القيم القديمة والجديدة.
+- لقطات الكيانات (`Entity snapshots`) عند الحاجة لسجلات الحذف.
+
+المسؤوليات:
+- استقبال سجلات النشاط الإداري.
+- تخزين العمليات الإدارية التاريخية.
+- الحفاظ على السجلات بشكل مستقل عن دورة حياة الكيان الأصلي.
+
+تبقى سجلات `Audit Log` متاحة بعد:
+- حذف مقرر دراسي.
+- حذف تكليف.
+- حذف امتحان.
+- حذف حساب طالب.
+- حذف حساب مسؤول (`Admin`) أو تغييره.
+
+لا توجد حاليًا متطلبات معتمدة لسجل التدقيق (`Audit Log`) في وحدة `Projects & Teams`.
+
+## 3. طبقة العرض والاستعلام (`Presentation / Query Layer`)
+
+### `Admin Dashboard` (لوحة تحكم الإدارة)
+
+لا تمتلك أي بيانات أعمال (`Business data`).
 
-Other modules must use defined communication mechanisms rather than directly modifying another module's data.
-
-## 2. Core Business Modules
-
-### 2.1 Identity & Access
-
-Owns:
-- User accounts.
-- User credentials.
-- User profiles.
-- Roles and permissions.
-- Student academic profile attributes.
-- OTP records.
-- Account status.
-- Ban and Unban records.
-- Session-related data.
-- Online Presence data.
-
-Responsibilities:
-- Registration and authentication.
-- Profile updates.
-- Password changes and recovery.
-- Email and phone verification.
-- Role management.
-- Account banning and unbanning.
-- Account deletion.
-- Session revocation.
-- Online status calculation.
-
-Other modules store user identifiers when needed and request user information through Identity & Access.
-
-### 2.2 Courses
-
-Owns:
-- Course definitions.
-- Course codes.
-- Credit hours.
-
-
-- Course types.
-- Lecture and Section definitions.
-- Lecture and Section schedule options.
-- Educational content metadata.
-- AI-generated summaries.
-- Content viewing statistics and history.
-
-Responsibilities:
-- Course management.
-- Lecture and Section management.
-- Schedule option management.
-- Educational content management.
-- AI Summary Generation.
-- Course analytics.
-
-Course definitions remain available across terms.
-
-Term-specific educational content and operational data are removed during term reset, while the stable course information remains.
-
-### 2.3 User Schedule
-
-Owns:
-- Student course selections.
-- Selected Lecture Option IDs.
-- Selected Section Option IDs.
-- Schedule status.
-- Approved schedule data.
-- Total selected credit hours.
-
-Responsibilities:
-- Managing student schedules.
-- Validating course selections.
-- Detecting schedule conflicts.
-- Enforcing credit-hour limits.
-- Approving schedule changes.
-- Processing schedule changes received from Courses.
-
-User Schedule is the single source of truth for student course selections.
-
-It stores identifiers for schedule options owned by Courses and retrieves their details through the Courses interface.
-
-### 2.4 Assignments
-
-Owns:
-- Assignment records.
-- Assignment titles and descriptions.
-- Assignment deadlines.
-- Student submission status records.
-
-Responsibilities:
-- Assignment creation and modification.
-- Deadline management.
-- Submission status management.
-- Not Submitted, Submitted, and Missed state transitions.
-
-Assignments are associated with the relevant course offering and term.
-
-### 2.5 Exams
-
-Owns:
-- Exam records.
-- Exam types.
-- Exam dates and times.
-- Exam locations.
-- Exam descriptions.
-
-Responsibilities:
-- Exam creation and modification.
-- Exam deletion.
-- Exam conflict validation.
-- Exam-related business rules.
-
-Exam records belong to their relevant term.
-
-### 2.6 Projects & Teams
-
-Owns:
-- Project records.
-- Team records.
-- Team memberships.
-- Team leader assignments.
-- Invitations.
-- Join Requests.
-- Team capacity configuration.
-
-Responsibilities:
-- Project management.
-- Team creation and deletion.
-- Membership management.
-- Invitation management.
-- Join Request management.
-- Automatic leader reassignment.
-- Automatic team deletion when its last member leaves.
+تقوم باسترجاع المعلومات من الوحدات المالكة وتعرض:
+- إحصائيات المنصة.
+- النشاط الإداري الأخير.
+- العناصر التي تتطلب الانتباه (`Attention Required`).
+- الأحداث القادمة.
+- نتائج البحث الشامل (`Global search`).
+- واجهات الإدارة والتحكم الإداري.
 
-When a team leader leaves:
-- The system automatically selects a new leader.
-- Pending invitations and Join Requests remain associated with the team.
-- Their management responsibility transfers to the new leader.
-
-When the last member leaves:
-- The team is deleted.
-- Its memberships, invitations, and Join Requests are deleted.
-
-### 2.7 Notifications
-
-Owns:
-- Notification records.
-- Notification recipients.
-- Read and Unread statuses.
-- Push notification preferences.
-- Push device subscriptions.
-
-Responsibilities:
-- Creating and managing notifications.
-- Managing recipient-specific read statuses.
-- Sending Push Notifications.
-- Deleting notifications after 30 days.
-- Handling notification deletion requested by administrators or users.
-
-When a student account is deleted:
-- The student's notifications are deleted.
-- Their read statuses are deleted.
-- Their push subscriptions are deleted.
-- Other students' notification data remains unaffected.
-
-### 2.8 Audit Log
-
-Owns:
-- Administrative activity records.
-- Actor information snapshots.
-- Action types.
-- Affected entity identifiers and types.
-- Timestamps.
-- Old and new values.
-- Entity snapshots when required for deletion records.
-
-Responsibilities:
-- Receiving administrative activity records.
-- Storing historical administrative operations.
-- Preserving records independently of the lifetime of the original entity.
-
-Audit Log records remain available after:
-- Deleting a course.
-- Deleting an assignment.
-- Deleting an exam.
-- Deleting a student account.
-- Deleting or changing an administrator account.
-
-Projects & Teams currently has no approved Audit Log requirements.
-
-## 3. Presentation / Query Layer
-
-### Admin Dashboard
+## 4. ملكية البنية التحتية المشتركة (`Shared Infrastructure Ownership`)
 
-Does not own business data.
+تمتلك البنية التحتية المشتركة مسؤوليات تقنية وليست بيانات أعمال (`Business data`).
 
-It retrieves information from the owning modules and presents:
-- Platform statistics.
-- Recent administrative activity.
-- Attention Required items.
-- Upcoming events.
-- Global search results.
-- Administrative management views.
+### 4.1 `File Storage` (تخزين الملفات)
+تمتلك العمليات التقنية لتخزين واسترجاع الملفات المرفوعة.
 
-## 4. Shared Infrastructure Ownership
+تُحدّد الوحدة التجارية المالكة متى يجب رفع الملفات أو استبدالها أو حذفها.
 
-Shared infrastructure owns technical responsibilities rather than business data.
+تبقى البيانات الوصفية للملف (`File metadata`) مُدارة بواسطة الوحدة التجارية المعنية.
 
-### 4.1 File Storage
-Owns the technical storage and retrieval operations for uploaded files.
+### 4.2 `Email Delivery` (إرسال البريد الإلكتروني)
+تتولى طلبات إرسال رسائل البريد الإلكتروني.
+
+تمتلك وحدة `Identity & Access` قواعد `OTP`، وعمليات التحقق، ومنطق العمل (`Business Logic`) المرتبط بالبريد الإلكتروني.
+
+### 4.3 `Queue Management` (إدارة قوائم الانتظار)
+تُدير المهام غير المتزامنة (`Asynchronous jobs`)، والعاملين (`Workers`)، وإعادة المحاولة (`Retries`)، والمهام الفاشلة (`Failed jobs`).
+
+تمتلك الوحدات التجارية المنطق الذي تُنفّذه مهامها (`Jobs`).
+
+### 4.4 `Scheduled Tasks` (المهام المجدولة)
+تُشغّل العمليات المجدولة دوريًا.
 
-The owning business module determines when files should be uploaded, replaced, or deleted.
+أمثلة:
+- انتهاء صلاحية الإشعارات.
+- التنظيف الدوري.
+- عمليات الصيانة المجدولة الأخرى.
 
-File metadata remains managed by the relevant business module.
+### 4.5 `Logging` (التسجيل التقني)
+تمتلك عمليات التسجيل التقني.
 
-### 4.2 Email Delivery
-Handles email delivery requests.
+حالات الاستخدام المعتمدة للتسجيل التقني:
+- أخطاء النظام (`System Errors`).
+- أخطاء واجهات البرمجة (`API Errors`).
+- تنفيذ مهام قائمة الانتظار (`Queue Job execution`).
+- إخفاقات إرسال البريد الإلكتروني (`Email Delivery failures`).
+- إخفاقات واجهة برمجة الذكاء الاصطناعي (`AI API failures`).
+- استعلامات قاعدة البيانات البطيئة (`Slow Database Queries`).
+- الأحداث التقنية والأمنية المتعلقة بالمصادقة (`Authentication`).
+- تنفيذ المهام المجدولة (`Scheduled Task execution`).
+- مراقبة الأداء (`Performance monitoring`).
 
-Identity & Access owns OTP rules, verification processes, and email-related business logic.
+يُمنع تسجيل المعلومات الحساسة مثل كلمات المرور وقيم `OTP` في السجلات التقنية.
 
-### 4.3 Queue Management
-Manages asynchronous jobs, workers, retries, and failed jobs.
+يُعد `Logging` منفصلًا تمامًا عن `Audit Log`.
 
-Business modules own the logic executed by their jobs.
+### 4.6 `Exception Handling` (معالجة الاستثناءات)
+توفر معالجة مركزية للاستثناءات واستجابات أخطاء متسقة.
 
-### 4.4 Scheduled Tasks
-Runs scheduled operations.
+تتولى:
+- التقاط الاستثناءات (`Exception capture`).
+- تصنيف الأخطاء.
+- تنسيق استجابات HTTP.
+- رسائل أخطاء آمنة موجهة للمستخدم.
+- التسجيل التقني للأخطاء.
 
-Examples:
-- Notification expiration.
-- Periodic cleanup.
-- Other scheduled maintenance operations.
+### 4.7 `Redis` / التخزين المؤقت (`Caching`)
+توفر:
+- التخزين المؤقت للتطبيق (`Application caching`).
+- دعم الخلفية لقوائم الانتظار (`Queue backend support`).
+- تخزين الجلسات (`Session storage`) عند تهيئته.
+- البيانات المؤقتة للحضور المتصل (`Online Presence`).
+- تحديد معدل الطلبات (`Rate Limiting`).
+- الأقفال الموزّعة (`Distributed Locks` — آليات تزامن لمنع تنفيذ عملية حرجة بالتوازي عبر أكثر من عملية) عند الحاجة.
 
-### 4.5 Logging
-Owns technical logging operations.
+تُدير كل وحدة تجارية بياناتها المخزنة مؤقتًا من خلال واجهات `Laravel Cache APIs`.
 
-Approved logging use cases:
-- System Errors.
-- API Errors.
-- Queue Job execution.
-- Email Delivery failures.
-- AI API failures.
-- Slow Database Queries.
-- Authentication-related technical and security events.
-- Scheduled Task execution.
-- Performance monitoring.
+لا يلزم إنشاء وحدة مستقلة لإدارة التخزين المؤقت (`Cache Management`).
 
-Sensitive information such as passwords and OTP values must not be logged.
+### 4.8 `Real-Time Communication` (الاتصال الفوري)
+تستخدم `Laravel Reverb` لإيصال الأحداث الفورية إلى العملاء المتصلين.
 
-Logging is separate from Audit Log.
+تُحدّد الوحدات التجارية الأحداث التي ينبغي بثّها والجهات التي تُبث إليها.
 
-### 4.6 Exception Handling
-Provides centralized exception handling and consistent error responses.
+يتولى `Real-Time Communication` عملية التوصيل دون امتلاك منطق العمل الأساسي أو السجلات الأولية.
 
-It handles:
-- Exception capture.
-- Error classification.
-- HTTP response formatting.
-- Safe user-facing error messages.
-- Technical error logging.
+## 5. قواعد الوصول إلى البيانات عبر الوحدات (`Cross-Module Data Access Rules`)
 
-### 4.7 Redis / Caching
-Provides:
-- Application caching.
-- Queue backend support.
-- Session storage when configured.
-- Online Presence temporary data.
-- Rate Limiting.
-- Distributed Locks when required.
+1. تكون الوحدة هي المالك الوحيد لبيانات أعمالها.
+2. يُمنع على الوحدات الأخرى التعديل المباشر على جداولها.
+3. تستخدم طلبات المعلومات الفورية استدعاءات الخدمات (`Service Calls`).
+4. تستخدم الإخطارات بإجراءات الأعمال المكتملة أحداث النطاق (`Domain Events` — إشعارات داخلية تُعلن عن وقوع تغيير في وحدة ما).
+5. تظل كل وحدة مسؤولة عن حذف بياناتها بنفسها.
+6. يجب (إلزامي) تنسيق الحذف عبر الوحدات لمنع بقاء سجلات يتيمة (`Orphaned records`).
+7. يُمنع أن تصبح البنية التحتية المشتركة مالكة لقواعد العمل (`Business Rules`).
 
-Each business module manages its own cached data through Laravel Cache APIs.
+## 6. سياسة تصفير الفصل الدراسي (`Term Reset Policy`)
 
-No independent Cache Management module is required.
+### 6.1 القاعدة العامة
 
-### 4.8 Real-Time Communication
-Uses Laravel Reverb to deliver real-time events to connected clients.
+يبدأ كل فصل دراسي (ترم) جديد ببيانات تشغيلية جديدة.
 
-Business modules determine which events should be broadcast and to whom.
+يبدأ المالك (`Owner`) عملية تصفير الفصل الدراسي يدويًا من خلال الواجهة الإدارية.
 
-Real-Time Communication handles delivery without owning the underlying business logic or primary records.
+### 6.2 البيانات التي تبقى
 
-## 5. Cross-Module Data Access Rules
+تبقى تعريفات المقررات الدراسية الثابتة متاحة، وتشمل:
+- اسم المقرر الدراسي (`Course Name`).
+- كود المقرر الدراسي (`Course Code`).
+- الساعات المعتمدة (`Credit Hours`).
+- نوع المقرر الدراسي (`Course Type`).
 
-1. A module is the sole owner of its business data.
-2. Other modules must not directly modify its tables.
-3. Immediate information requests use Service Calls.
-4. Notifications of completed business actions use Domain Events.
-5. Each module remains responsible for its own data deletion.
-6. Cross-module deletion must be coordinated to prevent orphaned records.
-7. Shared infrastructure must not become the owner of business rules.
+### 6.3 البيانات التي تُحذف
 
-## 6. Term Reset Policy
+تُزيل عملية التصفير البيانات التشغيلية الخاصة بالفصل الدراسي، وتشمل:
+- المحاضرات والسكاشن.
+- خيارات الجدول للمحاضرات والسكاشن.
+- ملفات المحتوى التعليمي.
+- ملخصات الذكاء الاصطناعي (`AI summaries`).
+- إحصائيات وسجل مشاهدة المحتوى.
+- التكليفات وحالات التسليم.
+- الامتحانات.
+- المشروعات والفرق.
+- عضويات الفرق.
+- الدعوات وطلبات الانضمام.
+- جداول الطلاب واختيارات المقررات الدراسية.
+- الإشعارات المرتبطة بالفصل الدراسي.
 
-### 6.1 General Rule
+### 6.4 الحفاظ على سجل التدقيق (`Audit Log Preservation`)
 
-Every new term starts with fresh operational data.
+لا تُحذف سجلات `Audit Log` أثناء تصفير الفصل الدراسي.
 
-The Owner manually initiates the term reset through the administrative interface.
+تبقى السجلات الإدارية التاريخية متاحة حتى عند حذف الكيانات الأصلية.
 
-### 6.2 Data That Remains
+### 6.5 تنسيق عملية التصفير (`Reset Coordination`)
 
-Stable course definitions remain available, including:
-- Course Name.
-- Course Code.
-- Credit Hours.
+تكون كل وحدة مالكة مسؤولة عن حذف بياناتها الخاصة بالفصل الدراسي.
 
+يجب (إلزامي) أن تُنسّق عملية التصفير الحذف عبر الوحدات وأن تضمن إتمامه بنجاح قبل بدء الفصل الدراسي الجديد.
 
-- Course Type.
+سيتم تحديد تفاصيل معالجة `Database Transactions`، واستعادة الفشل (`Failure recovery`)، وترتيب التنفيذ في وثيقة التكامل والمعاملات (`Integration & Transactions`).
 
-### 6.3 Data That Is Deleted
+## 7. ملكية حذف الحساب (`Account Deletion Ownership`)
 
-The reset removes term-specific operational data, including:
-- Lectures and Sections.
-- Lecture and Section schedule options.
-- Educational content files.
-- AI summaries.
-- Content viewing statistics and history.
-- Assignments and submission statuses.
-- Exams.
-- Projects and Teams.
-- Team memberships.
-- Invitations and Join Requests.
-- Student schedules and course selections.
-- Term-related notifications.
+تُنسّق وحدة `Identity & Access` عملية حذف الحساب.
 
-### 6.4 Audit Log Preservation
+تحذف كل وحدة السجلات المرتبطة بالمستخدم والتي تمتلكها بنفسها.
 
-Audit Log records are not deleted during term reset.
+أمثلة:
+- تحذف `User Schedule` جداول الطالب واختياراته.
+- تحذف `Assignments` حالات تسليم الطالب.
+- تحذف `Projects & Teams` العضويات والدعوات أو الطلبات المرتبطة به.
+- تحذف `Notifications` إشعارات الطالب، وحالات القراءة، واشتراكات إشعارات الدفع (`Push subscriptions`).
 
-Historical administrative records remain available even when the original entities are deleted.
+تُحافظ `Audit Log` على السجلات الإدارية التاريخية.
 
-### 6.5 Reset Coordination
+سيتم تحديد تفاصيل تنسيق المعاملات (`Transaction coordination`) في وثيقة التكامل والمعاملات (`Integration & Transactions`).
 
-Each owning module is responsible for deleting its own term-specific data.
+## 8. تمييزات معمارية مهمة (`Important Architectural Distinctions`)
 
-The reset process must coordinate deletion across modules and ensure successful completion before the new term begins.
+### تعريف المقرر الدراسي مقابل بيانات الفصل الدراسي (`Course Definition vs. Term Data`)
 
-Detailed transaction handling, failure recovery, and execution order will be defined in Integration & Transactions.
+تبقى معلومات المقرر الدراسي الثابتة محفوظة عبر الفصول الدراسية.
 
-## 7. Account Deletion Ownership
+تُزال المحتويات والبيانات التشغيلية المرتبطة بالفصل الدراسي المكتمل أثناء عملية التصفير.
 
-Identity & Access coordinates account deletion.
+### التسجيل التقني (`Logging`) مقابل سجل التدقيق (`Audit Log`)
 
-Each module deletes its own user-related records.
+يُسجّل `Logging` الأحداث التقنية وسلوك النظام.
 
-Examples:
-- User Schedule deletes the student's schedules and selections.
-- Assignments deletes the student's submission statuses.
-- Projects & Teams deletes memberships and related invitations or requests.
-- Notifications deletes the student's notifications, read statuses, and push subscriptions.
+يُسجّل `Audit Log` الإجراءات الإدارية ويحفظ تاريخها.
 
-Audit Log preserves historical administrative records.
+### البيانات التجارية مقابل البنية التحتية (`Business Data vs. Infrastructure`)
 
-Detailed transaction coordination will be defined in Integration & Transactions.
+تمتلك الوحدات التجارية بيانات النطاق (`Domain data`) وقواعد العمل.
 
-## 8. Important Architectural Distinctions
+توفر البنية التحتية المشتركة القدرات التقنية التي تستخدمها تلك الوحدات.
 
-### Course Definition vs. Term Data
+## 9. تفاصيل تصميمية معلقة (`Pending Design Details`)
 
-Stable course information remains across terms.
+سيتم تناول المسائل التالية في مراحل معمارية لاحقة:
 
-Operational content and data associated with the completed term are removed during reset.
+- الجداول الدقيقة لقاعدة البيانات والمفاتيح الأجنبية (`Foreign Keys`).
+- واجهات الخدمات عبر الوحدات (`Cross-module service interfaces`).
+- تعريفات أحداث النطاق (`Domain Events`) وحمولاتها (`Payloads`).
+- ترتيب تنفيذ تصفير الفصل الدراسي واستراتيجية الاستعادة (`Recovery strategy`).
+- استراتيجية معاملات حذف الحساب (`Account deletion transaction strategy`).
+- تفاصيل تنفيذ تخزين الملفات (`File storage`).
+- إعدادات قوائم الانتظار (`Queue`) وسياسات إعادة المحاولة (`Retry policies`).
+- تنظيم مفاتيح `Redis` وانتهاء صلاحيتها (`Expiration`).
+- قنوات البث (`Broadcasting channels`) في `Reverb` وتفويضها (`Authorization`).
+- إعدادات الاحتفاظ بسجلات `Logging` والمراقبة (`Monitoring`).
 
-### Logging vs. Audit Log
 
-Logging records technical events and system behavior.
+## أسبقية الخط الأساسي (`Baseline precedence`)
+راجع `../00-governance/BASELINE_RULES.md` و`OPEN_DECISIONS.md`. لا تُعد العبارات الأقدم المتعارضة معها مرجعية للتنفيذ.
 
-Audit Log records administrative actions and preserves their history.
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-### Business Data vs. Infrastructure
-
-Business modules own domain data and rules.
-
-Shared infrastructure provides technical capabilities used by those modules.
-
-## 9. Pending Design Details
-
-The following matters will be addressed in later architecture stages:
-
-- Exact database tables and foreign keys.
-- Cross-module service interfaces.
-- Domain event definitions and payloads.
-- Term reset execution order and recovery strategy.
-- Account deletion transaction strategy.
-- File storage implementation details.
-- Queue configuration and retry policies.
-- Redis key organization and expiration.
-- Reverb broadcasting channels and authorization.
-- Logging retention and monitoring configuration.
-
-
-## Baseline precedence
-See `../00-governance/BASELINE_RULES.md` and `OPEN_DECISIONS.md`. Older conflicting statements are not implementation authority.
-
-## Implementation planning alignment — 2026-12-02
-
-**SemesterManagement** owns `semesters`, active-term reads and lifecycle guarding. It coordinates reset through owning module services. Completed semester IDs, numbers and dates are retained permanently. Audit records the successful administrative lifecycle mutation atomically. Projects audits administrative project CRUD and leader reassignment. AI retry and withdrawal audit through Courses. See the [dependency map](../08-implementation-planning/SIM_Module_Dependency_Map.md) for the phased graph.
+تمتلك **`SemesterManagement`** جدول `semesters`، وقراءات الفصل الدراسي النشط، وحماية دورة حياة الفصل الدراسي (`Lifecycle guarding`). كما تُنسّق عملية التصفير من خلال خدمات الوحدات المالكة. يتم الاحتفاظ بمعرّفات الفصول الدراسية المكتملة وأرقامها وتواريخها بشكل دائم. يُسجّل `Audit Log` تغييرات دورة الحياة الإدارية الناجحة بشكل ذري (`Atomically` — ضمن نفس المعاملة بحيث تنجح كلها أو تفشل كلها). تُدقّق `Projects` عمليات `CRUD` الإدارية للمشروعات وإعادة تعيين القائد في `Audit Log`. كما تُدقّق عمليات إعادة محاولة الذكاء الاصطناعي وسحب الملخصات من خلال `Courses`. راجع [خريطة الاعتماديات](../08-implementation-planning/SIM_Module_Dependency_Map.md) للاطلاع على المخطط المرحلي.

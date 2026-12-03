@@ -1,56 +1,56 @@
-# SIM Platform — Notifications API Design
+# منصة SIM — تصميم واجهة برمجة التطبيقات للإشعارات (Notifications API Design)
 
-Status: proposed contracts under Owner delegation; implementation and integration verification pending.
+الحالة: عقود (Contracts) مقترحة بموجب تفويض المالك (`Owner`)؛ بانتظار التنفيذ والتحقق من التكامل.
 
-## 1. Sources and scope
+## 1. المصادر والنطاق
 
-SIM_Notifications_PRD.md; SIM_Notifications_Database_Design.md; SIM_Identity_and_Access_API_Design.md; SIM_Database_Review.md.
+SIM_Notifications_PRD.md؛ SIM_Notifications_Database_Design.md؛ SIM_Identity_and_Access_API_Design.md؛ SIM_Database_Review.md.
 
-## 2. Common contract
+## 2. العقد المشترك (Common Contract)
 
-All paths are relative to `/api/v1`. Every route requires an authenticated active account. S = Student; M = Admin or Owner. Student identity is derived from the session. Apply Sanctum stateful authentication, CSRF protection for mutations, policies, Form Requests and API Resources. Authorize every target and nested relationship; never trust a client-supplied actor. GET has no body; query parameters are identified explicitly. IDs are positive integers; page is a positive integer; proposed page size 20 unless an approved module rule overrides it. Unknown mutable fields are rejected. JSON keys are snake_case. Success resources use `{ "data": ... }`; paginated collections also have `links` and `meta`; 204 has no body. Common failures for every route: 400 malformed request, 401 unauthenticated, 403 forbidden/banned, 404 missing or concealed target, 422 invalid input, 429 throttled, 500 unexpected error; 409 for state conflicts. Error body `{ "message": "...", "code": "STABLE_CODE" }`, with `errors` for validation. UTC timestamps use ISO 8601; academic local dates/times use Africa/Cairo. Read operations have no side effects except explicit read-status mutations. Use module services, transactions, constraints, and after-commit external delivery. Route names, proposed page sizes, resource projections and error codes are engineering choices, not new functional requirements. No PRD or schema edits.
+جميع المسارات نسبية إلى `/api/v1`. يتطلب كل مسار حساباً مصادَقاً عليه ونشطاً. يشير الرمز `S` إلى الطالب (`Student`)؛ ويشير الرمز `M` إلى المسؤول (`Admin`) أو المالك (`Owner`). تُشتق هوية الطالب من الجلسة (Session). يجب تطبيق مصادقة Sanctum المعتمدة على الحالة (Stateful Authentication)، وحماية CSRF لعمليات التعديل (Mutations)، والسياسات (`Policies`)، وطلبات التحقق (`Form Requests`)، وموارد الواجهة (`API Resources`). يجب التحقق من الصلاحية (Authorization) لكل هدف ولكل علاقة متداخلة؛ ولا يجوز أبداً الوثوق بهوية الفاعل المُرسَلة من جهة العميل (Client). لا تحتوي طلبات `GET` على جسم طلب (Body)؛ وتُحدَّد معاملات الاستعلام (Query Parameters) صراحةً. المعرّفات (`IDs`) أعداد صحيحة موجبة؛ والمعامل `page` عدد صحيح موجب؛ وحجم الصفحة المقترح هو 20 ما لم تلغِه قاعدة معتمدة للوحدة. تُرفَض أي حقول قابلة للتعديل غير معروفة. مفاتيح JSON بصيغة `snake_case`. تستخدم موارد النجاح الصيغة `{ "data": ... }`؛ كما تتضمن المجموعات المُرقَّمة (Paginated Collections) الحقلين `links` و`meta`؛ ولا تحتوي الاستجابة `204` على جسم استجابة. الأخطاء المشتركة لجميع المسارات: `400` طلب غير سليم الصياغة، `401` غير مصادَق عليه، `403` ممنوع الصلاحية أو حساب محظور، `404` هدف مفقود أو مخفي، `422` مدخلات غير صالحة، `429` تجاوز حد الطلبات (Rate Limiting)، `500` خطأ غير متوقع؛ و`409` لتعارضات الحالة. جسم الخطأ هو `{ "message": "...", "code": "STABLE_CODE" }`، مع حقل `errors` لأخطاء التحقق من المدخلات. تستخدم الطوابع الزمنية بتوقيت UTC صيغة ISO 8601؛ وتستخدم التواريخ والأوقات الأكاديمية المحلية المنطقة الزمنية `Africa/Cairo`. لا تُحدِث عمليات القراءة أي آثار جانبية باستثناء تعديلات حالة القراءة الصريحة. يجب استخدام خدمات الوحدات (Module Services)، والمعاملات البرمجية لقاعدة البيانات (`Database Transactions`)، والقيود (`Constraints`)، والإرسال الخارجي بعد الاعتماد (`After-Commit External Delivery`). تُعد أسماء المسارات، وأحجام الصفحات المقترحة، وإسقاطات الموارد (Resource Projections)، وأكواد الأخطاء خيارات هندسية وليست متطلبات وظيفية جديدة. لا توجد تعديلات على مستند المتطلبات (PRD) أو مخطط قاعدة البيانات (Schema).
 
-## 3. Response resources
+## 3. موارد الاستجابة (Response Resources)
 
-Notification: id, message, category, type, created_at, read_at (nullable, student only), group (today/yesterday/older, derived for student). AdminNotification: id,message,category,type,created_by (nullable),created_at,recipient_count,read_count,unread_count. Recipient: user_id, student_id, name, read_at, is_read. Counters: total,unread,read,today,this_week. Preference: push_enabled. Subscription result: id,expiration_time (nullable); never return keys or endpoint in ordinary responses.
+`Notification`: الحقول `id`، `message`، `category`، `type`، `created_at`، `read_at` (قابل للقيمة `null`، للطالب فقط)، `group` (`today`/`yesterday`/`older`، مشتق للطالب). `AdminNotification`: الحقول `id`، `message`، `category`، `type`، `created_by` (قابل للقيمة `null`)، `created_at`، `recipient_count`، `read_count`، `unread_count`. `Recipient`: الحقول `user_id`، `student_id`، `name`، `read_at`، `is_read`. `Counters`: الحقول `total`، `unread`، `read`، `today`، `this_week`. `Preference`: الحقل `push_enabled`. نتيجة الاشتراك (`Subscription result`): الحقلان `id`، `expiration_time` (قابل للقيمة `null`)؛ يُمنع أبداً إرجاع المفاتيح (`keys`) أو `endpoint` في الاستجابات العادية.
 
-## 4. Endpoint contracts (14 routes)
+## 4. عقود نقاط النهاية (14 مساراً)
 
-| Method and path | Access | Request / validation | Success response | Specific errors (in addition to common errors) |
+| الطريقة والمسار (Method and path) | الصلاحية | الطلب / التحقق (Request / validation) | استجابة النجاح | أخطاء محددة (بالإضافة إلى الأخطاء المشتركة) |
 |---|---|---|---|---|
-| GET `/notifications` | S | query category?, page? | 200 paginated Notification[] | 422 invalid category/page |
-| GET `/notifications/counters` | S | none | 200 Counters | common |
-| POST `/notifications/{notification}/read` | S recipient | none | 200 Notification | 404 missing/deleted recipient |
-| POST `/notifications/read-all` | S | none | 204 | common |
-| DELETE `/notifications/{notification}` | S recipient | none | 204 | 404 missing/deleted recipient |
-| GET `/notifications/preferences` | S | none | 200 Preference | common |
-| PATCH `/notifications/preferences` | S | push_enabled required boolean | 200 Preference | 422 invalid boolean |
-| POST `/notifications/push-subscriptions` | S | endpoint, keys.p256dh, keys.auth, expiration_time?; validate below | 201 Subscription result; 200 existing owned subscription | 409 SUBSCRIPTION_OWNERSHIP_CONFLICT |
-| DELETE `/notifications/push-subscriptions/{subscription}` | S owner of subscription | none | 204 | 404 not owned |
-| GET `/admin/notifications` | M | query page? | 200 paginated AdminNotification[] | common |
-| GET `/admin/notifications/{notification}` | M | none | 200 AdminNotification | common |
-| GET `/admin/notifications/{notification}/recipients` | M | query page? | 200 paginated Recipient[] | common |
-| POST `/admin/notifications` | M | message, category, audience (all_students/course), course_id required for course only | 201 AdminNotification | 422 invalid target/category/message |
-| DELETE `/admin/notifications/{notification}` | M | none | 204 | common |
+| GET `/notifications` | S | معاملات استعلام: `category`?، `page`? | 200 paginated `Notification[]` | 422 فئة (`category`) أو صفحة (`page`) غير صالحة |
+| GET `/notifications/counters` | S | لا يوجد | 200 `Counters` | الأخطاء المشتركة |
+| POST `/notifications/{notification}/read` | S المستلم | لا يوجد | 200 `Notification` | 404 مستلم مفقود أو محذوف |
+| POST `/notifications/read-all` | S | لا يوجد | 204 | الأخطاء المشتركة |
+| DELETE `/notifications/{notification}` | S المستلم | لا يوجد | 204 | 404 مستلم مفقود أو محذوف |
+| GET `/notifications/preferences` | S | لا يوجد | 200 `Preference` | الأخطاء المشتركة |
+| PATCH `/notifications/preferences` | S | `push_enabled` قيمة منطقية (boolean) إلزامية | 200 `Preference` | 422 قيمة منطقية غير صالحة |
+| POST `/notifications/push-subscriptions` | S | `endpoint`, `keys.p256dh`, `keys.auth`, `expiration_time`?؛ وفق قواعد التحقق أدناه | 201 نتيجة الاشتراك؛ 200 لاشتراك قائم يملكه نفس المستخدم | 409 `SUBSCRIPTION_OWNERSHIP_CONFLICT` |
+| DELETE `/notifications/push-subscriptions/{subscription}` | S مالك الاشتراك | لا يوجد | 204 | 404 غير مملوك للمستخدم |
+| GET `/admin/notifications` | M | معامل استعلام: `page`? | 200 paginated `AdminNotification[]` | الأخطاء المشتركة |
+| GET `/admin/notifications/{notification}` | M | لا يوجد | 200 `AdminNotification` | الأخطاء المشتركة |
+| GET `/admin/notifications/{notification}/recipients` | M | معامل استعلام: `page`? | 200 paginated `Recipient[]` | الأخطاء المشتركة |
+| POST `/admin/notifications` | M | `message`, `category`, `audience` (`all_students`/`course`)، والحقل `course_id` إلزامي لقيمة `course` فقط | 201 `AdminNotification` | 422 هدف/فئة/رسالة غير صالحة |
+| DELETE `/admin/notifications/{notification}` | M | لا يوجد | 204 | الأخطاء المشتركة |
 
-## 5. Business rules and integration
+## 5. قواعد العمل والتكامل
 
-Category allowlist: courses, schedule, assignments, exams, projects, announcements, account, system. Manual category selection policy is not explicitly specified; proposed category field restricted to approved values and confirm UI mapping. Message nonblank text within DB TEXT byte limit. No title, deep link, scheduled or individual targeting. Example `{"message":"Schedule announcement","category":"announcements","audience":"all_students"}`. Counters example `{"data":{"total":12,"unread":3,"read":9,"today":2,"this_week":5}}`. Admin recipient counts include student-hidden records. Student list and counters exclude hidden and expired records, newest first by created_at/id; group using Cairo dates. Opening drawer marks read via POST read; repeated read preserves original timestamp. Read-all applies to all visible unread notifications, not current page. Week-start convention proposed Saturday, pending confirmation. Student delete sets recipient.deleted_at, not global deletion.
+القائمة المسموح بها للفئات (`category` Allowlist): `courses`، `schedule`، `assignments`، `exams`، `projects`، `announcements`، `account`، `system`. لم تُحدَّد سياسة اختيار الفئة يدوياً بشكل صريح؛ لذا يُقترَح تقييد حقل `category` بالقيم المعتمدة مع تأكيد ربطه بواجهة المستخدم. يجب أن يكون الحقل `message` نصاً غير فارغ ضمن حد البايتات لنوع `TEXT` في قاعدة البيانات. لا يوجد عنوان منفصل، أو رابط عميق (Deep Link)، أو إرسال مجدول، أو استهداف فردي. مثال على الطلب: `{"message":"Schedule announcement","category":"announcements","audience":"all_students"}`. مثال على العدادات: `{"data":{"total":12,"unread":3,"read":9,"today":2,"this_week":5}}`. تشمل إحصاءات المستلمين لدى المسؤولين السجلات التي أخفاها الطلاب. بينما تستبعد قائمة الطالب وعداداته السجلات المخفية والمنتهية الصلاحية، وتُرتَّب من الأحدث إلى الأقدم حسب `created_at`/`id`، وتُجمَّع باستخدام تواريخ القاهرة (`Africa/Cairo`). يؤدي فتح درج الإشعارات إلى تعليمها كمقروءة عبر مسار `POST` للقراءة؛ ويحافظ تكرار القراءة على الطابع الزمني الأصلي للقراءة. ينطبق `read-all` على جميع الإشعارات الظاهرة غير المقروءة، وليس الصفحة الحالية فقط. يُقترَح أن يبدأ الأسبوع يوم السبت، بانتظار التأكيد. يضبط حذف الطالب الحقل `recipient.deleted_at` ولا يُعد حذفاً شاملاً.
 
-Subscription endpoint HTTPS, validate length and Web Push key format (base64url, p256dh/auth decoded sizes and cryptographic validity), nullable expiration normalized from browser timestamp to ISO UTC; server computes SHA256 endpoint hash, never trust client hash/user ID. Validate destination to prevent SSRF and unsafe redirects/private addresses; exact provider allowlist/security rules pending. Same-owner registration updates existing subscription; cross-owner reassignment unresolved, reject until secure policy defined. Explicit per-device unregister route is a proposed technical lifecycle operation, not additional product feature. Browser permission independent of preference; disabling preserves subscriptions. Logout removes all subscriptions through Identity service; ban blocks push; delete invalid/expired subscriptions. Send only after committed records; recheck preferences, account and subscription ownership before push. No push delivery tracking. Automatic events internal, no public creation route. Retention 30 days; reset removes academic categories only. Audit manual sends/admin deletion in same transaction; no student action audit. Retry/deduplication and exact account/system triggers unresolved.
+يجب أن يستخدم `endpoint` الخاص بالاشتراك بروتوكول `HTTPS`، مع التحقق من الطول ومن صيغة مفاتيح Web Push (ترميز `base64url`، وأحجام فك الترميز لـ `p256dh`/`auth` وصلاحيتها التشفيرية)، وتوحيد تاريخ الانتهاء القابل للقيمة `null` من الطابع الزمني للمتصفح إلى صيغة ISO UTC؛ ويحسب الخادم تجزئة `SHA256` لعنوان `endpoint` دون الوثوق مطلقاً بالتجزئة أو معرّف المستخدم المُرسَل من العميل. يجب التحقق من الوجهة لمنع هجمات SSRF (تزوير الطلبات من جهة الخادم) وإعادة التوجيه غير الآمنة والعناوين الخاصة؛ بينما تبقى القائمة المسموح بها لمزودي الخدمة والقواعد الأمنية الدقيقة قراراً معلقاً لحين الاعتماد. يُحدِّث التسجيل من نفس المالك الاشتراك القائم؛ أما إعادة إسناد الاشتراك لمالك آخر فقرار مفتوح لم يُحسَم بعد ويجب رفضه حتى تُحدَّد سياسة آمنة. يُعد مسار إلغاء التسجيل الصريح لكل جهاز عملية تقنية مقترحة لدورة الحياة وليس ميزة منتج إضافية. إذن المتصفح مستقل عن تفضيل المستخدم؛ وتعطيل التفضيل يحتفظ بالاشتراكات. يزيل تسجيل الخروج جميع الاشتراكات عبر خدمة وحدة الهوية (`Identity Service`)؛ ويمنع الحظر إرسال الإشعارات الفورية (Push Notifications)؛ ويجب حذف الاشتراكات غير الصالحة أو المنتهية. يجب ألا يتم الإرسال إلا بعد اعتماد السجلات في قاعدة البيانات (After Commit)، مع إعادة التحقق من التفضيلات وحالة الحساب وملكية الاشتراك قبل الإرسال الفوري. لا يوجد تتبع لتسليم الإشعارات الفورية. الأحداث التلقائية داخلية ولا يوجد مسار عام لإنشائها. مدة الاحتفاظ 30 يوماً؛ وتزيل إعادة ضبط الفصل الدراسي (Reset) الفئات الأكاديمية فقط. يجب توثيق الإرسال اليدوي وحذف المسؤول في سجل التدقيق (`Audit Log`) ضمن المعاملة نفسها؛ ولا يوجد تدقيق لإجراءات الطالب. تبقى آليات إعادة المحاولة وإزالة التكرار (Retry/Deduplication) والمحفّزات الدقيقة لفئتي `account`/`system` قرارات مفتوحة لحين الاعتماد.
 
-## 6. Verification checklist
+## 6. قائمة التحقق (Verification Checklist)
 
-Test read/delete isolation, counters and calendar boundaries, admin recipient statistics, global preferences, shared-browser collision, logout/ban, invalid subscription cleanup, retention, reset, after-commit dispatch and retry deduplication.
+اختبار عزل القراءة/الحذف، والعدادات وحدود التقويم، وإحصاءات المستلمين للإدارة، والتفضيلات العامة، وتصادم المتصفح المشترك (Shared-Browser Collision)، وتسجيل الخروج/الحظر، وتنظيف الاشتراكات غير الصالحة، ومدة الاحتفاظ، وإعادة ضبط الفصل الدراسي، والإرسال بعد الاعتماد (After-Commit Dispatch)، وإزالة التكرار عند إعادة المحاولة (Retry Deduplication).
 
-## 7. Implementation
+## 7. التنفيذ (Implementation)
 
-Register module routes centrally in routes/api.php under v1. Use owning module controllers, services, policies, requests and resources; no repository or DTO required by default. No runtime tests performed.
+يجب تسجيل مسارات الوحدة مركزياً في `routes/api.php` تحت البادئة `v1`. يجب استخدام المتحكمات (Controllers) والخدمات (Services) والسياسات (Policies) وطلبات التحقق (Form Requests) والموارد (Resources) التابعة للوحدة المالكة؛ ولا يُشترط استخدام طبقة Repository أو DTO افتراضياً. لم تُجرَ أي اختبارات وقت التشغيل (Runtime Tests).
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-The categories are courses, schedule, assignments, exams, projects, announcements, account and system. Derive Today, Yesterday and Older using Africa/Cairo calendar dates. Retain notifications for 30 days. A subscription is account-owned. Suppress old-account delivery during shared-browser account switches, remove subscriptions on logout per the existing policy, block banned recipients, drop expired or invalid subscriptions, and recheck account and endpoint at dispatch. Keep unverified cross-owner transfer fail-closed (D12).
+الفئات المعتمدة هي: `courses` و`schedule` و`assignments` و`exams` و`projects` و`announcements` و`account` و`system`. يجب اشتقاق المجموعات `Today` و`Yesterday` و`Older` باستخدام التواريخ التقويمية لمنطقة `Africa/Cairo`. يجب الاحتفاظ بالإشعارات لمدة 30 يوماً. الاشتراك مملوك للحساب؛ لذا يجب كبح التسليم للحساب القديم أثناء تبديل الحسابات على المتصفح المشترك، وإزالة الاشتراكات عند تسجيل الخروج وفق السياسة القائمة، وحجب المستلمين المحظورين، وإسقاط الاشتراكات المنتهية أو غير الصالحة، وإعادة التحقق من الحساب وعنوان `endpoint` عند الإرسال. يجب إبقاء نقل الملكية بين الحسابات دون تحقق على مبدأ الفشل المغلق (`Fail-Closed`) وفق (`D12`).
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-D14 applies to all JSON response resources, nested projections and DB identifiers in allowlisted snapshots. Serialize them as decimal strings. Counts, grades, status values, OTP/proof tokens and academic Student IDs retain their contract types. Validate numeric path identifiers for unsigned BIGINT format and range without JavaScript number coercion. Confirm request-side compatibility and precision above 2^53−1 under FND-08 and FE-01. No route additions.
+ينطبق القرار `D14` على جميع موارد استجابة JSON، والإسقاطات المتداخلة، ومعرّفات قاعدة البيانات في اللقطات المسموح بها (Allowlisted Snapshots). يجب تسلسلها (Serialize) كسلاسل نصية عشرية (Decimal Strings). تحتفظ العدادات، والدرجات، وقيم الحالات، ورموز التحقق (OTP/Proof Tokens)، والأرقام الجامعية الأكاديمية (`Student IDs`) بأنواعها التعاقدية الأصلية. يجب التحقق من معرّفات المسار الرقمية للتأكد من مطابقتها لصيغة ونطاق `BIGINT` غير الموقّع (Unsigned) دون تحويل عددي قسري من JavaScript (JavaScript Number Coercion). يجب تأكيد التوافق من جهة الطلب والدقة للأعداد الأكبر من `2^53−1` ضمن `FND-08` و`FE-01`. لا توجد إضافات على المسارات.

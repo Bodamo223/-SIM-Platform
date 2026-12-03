@@ -1,64 +1,64 @@
-# SIM Platform – Assignments Database Design
+# منصة SIM — تصميم قاعدة بيانات التكليفات (`Assignments`)
 
-Module: Assignments Management  
-Status: Schema Approved — Implementation Clarifications Pending  
-Backend: Laravel  
-Database: MySQL (InnoDB)
+الوحدة: إدارة التكليفات (`Assignments Management`)  
+الحالة: المخطط معتمد (`Schema Approved`) — إيضاحات التنفيذ معلقة لحين الاعتماد  
+الواجهة الخلفية (`Backend`): Laravel  
+قاعدة البيانات: MySQL (InnoDB)
 
-## 1. Scope and ownership
+## 1. النطاق والملكية
 
-Assignments owns `assignments` and `assignment_submission_statuses`. Actual submission occurs outside the platform. The module stores personal tracking statuses, not uploaded solutions or verified grades. Courses owns `courses`; Identity & Access owns `users`; Schedule Builder supplies confirmed course selections. Notifications and Audit Log own their respective records.
+تمتلك وحدة التكليفات (`Assignments`) الجدولين `assignments` و`assignment_submission_statuses`. يتم التسليم الفعلي للتكليفات خارج المنصة؛ لذا تُخزّن الوحدة حالات التتبع الشخصية فقط، ولا تُخزّن حلولًا مرفوعة أو درجات مُعتمدة. تمتلك وحدة المقررات (`Courses`) جدول `courses`، وتمتلك وحدة الهوية والوصول (`Identity & Access`) جدول `users`، بينما توفّر وحدة بناء الجدول (`Schedule Builder`) اختيارات المقررات المؤكدة. كما تمتلك وحدتا الإشعارات (`Notifications`) وسجل التدقيق (`Audit Log`) سجلاتهما الخاصة.
 
-## 2. Database standards
+## 2. معايير قاعدة البيانات
 
-- InnoDB, utf8mb4, utf8mb4_unicode_ci.
-- Plural snake_case table names and snake_case columns.
-- BIGINT UNSIGNED AUTO_INCREMENT primary keys and matching foreign key types.
-- DATETIME values stored in UTC and displayed in Africa/Cairo.
-- NOT NULL unless absence has a defined meaning.
-- ON UPDATE RESTRICT for every foreign key.
-- Laravel migrations and backend validation alongside database constraints.
+- محرك التخزين `InnoDB`، والترميز `utf8mb4`، والترتيب النصي (Collation) `utf8mb4_unicode_ci`.
+- أسماء الجداول بصيغة الجمع (`snake_case`) وأسماء الأعمدة بصيغة `snake_case`.
+- مفاتيح أساسية (`Primary Keys`) من نوع `BIGINT UNSIGNED AUTO_INCREMENT` مع أنواع مطابقة تمامًا للمفاتيح الأجنبية (`Foreign Keys`).
+- تُخزّن قيم `DATETIME` بتوقيت `UTC` وتُعرض بتوقيت `Africa/Cairo`.
+- تكون الأعمدة `NOT NULL` ما لم يكن لغياب القيمة معنى محدد.
+- تطبيق `ON UPDATE RESTRICT` على كل مفتاح أجنبي (`Foreign Key`).
+- استخدام Laravel Migrations والتحقق من صحة البيانات في الواجهة الخلفية (`Backend Validation`) جنبًا إلى جنب مع قيود قاعدة البيانات (`Constraints`).
 
-## 3. Table: `assignments`
+## 3. الجدول: `assignments`
 
-| Column | Type | Nullability | Constraints / purpose |
+| العمود | النوع | قابلية القيمة الفارغة | القيود / الغرض |
 |---|---|---|---|
-| id | BIGINT UNSIGNED | NOT NULL | PK, AUTO_INCREMENT |
-| course_id | BIGINT UNSIGNED | NOT NULL | FK to courses.id |
-| title | VARCHAR(255) | NOT NULL | Assignment title |
-| submission_requirements | TEXT | NOT NULL | What the student must submit |
-| max_marks | SMALLINT UNSIGNED | NULL | Maximum marks; NULL means unknown; zero permitted |
-| location | VARCHAR(255) | NOT NULL | Submission location or electronic submission destination |
-| deadline | DATETIME | NOT NULL | Date and time of deadline |
-| created_at | DATETIME | NOT NULL | Creation time |
-| updated_at | DATETIME | NOT NULL | Last update time |
+| id | BIGINT UNSIGNED | NOT NULL | `PK`, `AUTO_INCREMENT` |
+| course_id | BIGINT UNSIGNED | NOT NULL | `FK` يشير إلى `courses.id` |
+| title | VARCHAR(255) | NOT NULL | عنوان التكليف |
+| submission_requirements | TEXT | NOT NULL | ما يجب على الطالب (`Student`) تسليمه |
+| max_marks | SMALLINT UNSIGNED | NULL | الدرجة القصوى؛ تعني `NULL` أنها غير معروفة؛ ويُسمح بالقيمة صفر |
+| location | VARCHAR(255) | NOT NULL | مكان التسليم أو وجهة التسليم الإلكتروني |
+| deadline | DATETIME | NOT NULL | تاريخ ووقت الموعد النهائي للتسليم |
+| created_at | DATETIME | NOT NULL | وقت الإنشاء |
+| updated_at | DATETIME | NOT NULL | وقت آخر تحديث |
 
-No description, instructions, attachment, publication date, or semester_id column. Multiple assignments may belong to one course. New or changed deadlines must be strictly future. Maximum marks are not a student's earned grade.
+لا توجد أعمدة للوصف أو التعليمات أو المرفقات أو تاريخ النشر أو `semester_id`. يجوز أن ينتمي أكثر من تكليف إلى مقرر دراسي واحد. يجب (إلزامي) أن يكون أي موعد نهائي جديد أو معدّل في المستقبل الصريح. ولا تُعدّ الدرجة القصوى (`max_marks`) درجة مكتسبة للطالب (`Student`).
 
-### Indexes
+### الفهارس (`Indexes`)
 
-| Index | Columns | Purpose |
+| الفهرس | الأعمدة | الغرض |
 |---|---|---|
-| PRIMARY KEY | id | Record identity |
-| INDEX | course_id, deadline | Course retrieval and deadline ordering; supports course FK |
-| INDEX | deadline | Global deadline ordering and expiration queries |
-| INDEX | max_marks | Global marks ordering |
+| PRIMARY KEY | id | هوية السجل |
+| INDEX | course_id, deadline | استرجاع تكليفات المقرر والترتيب حسب الموعد النهائي؛ ويدعم المفتاح الأجنبي للمقرر (`course FK`) |
+| INDEX | deadline | الترتيب العام حسب الموعد النهائي واستعلامات انتهاء المهلة |
+| INDEX | max_marks | الترتيب العام حسب الدرجة القصوى |
 
-## 4. Table: `assignment_submission_statuses`
+## 4. الجدول: `assignment_submission_statuses`
 
-| Column | Type | Nullability | Constraints / purpose |
+| العمود | النوع | قابلية القيمة الفارغة | القيود / الغرض |
 |---|---|---|---|
-| id | BIGINT UNSIGNED | NOT NULL | PK, AUTO_INCREMENT |
-| assignment_id | BIGINT UNSIGNED | NOT NULL | FK to assignments.id |
-| user_id | BIGINT UNSIGNED | NOT NULL | FK to users.id |
-| status | ENUM('not_submitted','submitted','missed') | NOT NULL | DEFAULT 'not_submitted' |
-| submitted_at | DATETIME | NULL | Time of confirmation inside the platform |
-| created_at | DATETIME | NOT NULL | Creation time |
-| updated_at | DATETIME | NOT NULL | Last update time |
+| id | BIGINT UNSIGNED | NOT NULL | `PK`, `AUTO_INCREMENT` |
+| assignment_id | BIGINT UNSIGNED | NOT NULL | `FK` يشير إلى `assignments.id` |
+| user_id | BIGINT UNSIGNED | NOT NULL | `FK` يشير إلى `users.id` |
+| status | ENUM('not_submitted','submitted','missed') | NOT NULL | `DEFAULT 'not_submitted'` |
+| submitted_at | DATETIME | NULL | وقت تأكيد التسليم داخل المنصة |
+| created_at | DATETIME | NOT NULL | وقت الإنشاء |
+| updated_at | DATETIME | NOT NULL | وقت آخر تحديث |
 
-The confirmation timestamp does not prove actual submission or its timing. Only current status is retained. Clear submitted_at when confirmation is reverted or status becomes missed.
+لا يُثبت الطابع الزمني للتأكيد وقوع التسليم الفعلي أو توقيته. يُحتفظ بالحالة الحالية فقط. يجب مسح قيمة `submitted_at` عند التراجع عن التأكيد أو عندما تصبح الحالة `'missed'`.
 
-### Constraints
+### القيود (`Constraints`)
 
 ```sql
 UNIQUE (assignment_id, user_id)
@@ -69,26 +69,26 @@ CHECK (
 )
 ```
 
-Use a MySQL version that enforces CHECK constraints. Laravel must also enforce authorization and valid transitions. The database FK alone does not establish student eligibility.
+يجب استخدام إصدار MySQL يفرض قيود `CHECK`. كما يجب على Laravel فرض التفويض (`Authorization`) والانتقالات الصالحة بين الحالات. فالمفتاح الأجنبي في قاعدة البيانات وحده لا يُثبت أهلية الطالب (`Student`).
 
-### Indexes
+### الفهارس (`Indexes`)
 
-| Index | Columns | Purpose |
+| الفهرس | الأعمدة | الغرض |
 |---|---|---|
-| PRIMARY KEY | id | Record identity |
-| UNIQUE | assignment_id, user_id | One record per student per assignment; supports assignment FK |
-| INDEX | user_id | Student tracking and account cleanup |
-| INDEX | assignment_id, status | Assignment monitoring by status |
+| PRIMARY KEY | id | هوية السجل |
+| UNIQUE | assignment_id, user_id | سجل واحد لكل طالب لكل تكليف؛ ويدعم المفتاح الأجنبي للتكليف (`assignment FK`) |
+| INDEX | user_id | تتبع الطالب وتنظيف البيانات عند حذف الحساب |
+| INDEX | assignment_id, status | متابعة التكليف حسب الحالة |
 
-No redundant standalone course_id or assignment_id indexes are required.
+لا حاجة لفهارس مستقلة مكررة على `course_id` أو `assignment_id`.
 
-## 5. Relationships and referential integrity
+## 5. العلاقات والتكامل المرجعي (`Referential Integrity`)
 
-| Parent | Child foreign key | Cardinality | ON DELETE | ON UPDATE |
+| الجدول الأب | المفتاح الأجنبي في الجدول الابن | التعددية (`Cardinality`) | ON DELETE | ON UPDATE |
 |---|---|---|---|---|
-| courses | assignments.course_id | 1 to 0..N | RESTRICT | RESTRICT |
-| assignments | assignment_submission_statuses.assignment_id | 1 to 0..N | CASCADE | RESTRICT |
-| users | assignment_submission_statuses.user_id | 1 to 0..N | RESTRICT | RESTRICT |
+| courses | assignments.course_id | 1 إلى 0..N | RESTRICT | RESTRICT |
+| assignments | assignment_submission_statuses.assignment_id | 1 إلى 0..N | CASCADE | RESTRICT |
+| users | assignment_submission_statuses.user_id | 1 إلى 0..N | RESTRICT | RESTRICT |
 
 ```mermaid
 erDiagram
@@ -97,76 +97,76 @@ erDiagram
     users ||--o{ assignment_submission_statuses : owns
 ```
 
-## 6. Status lifecycle
+## 6. دورة حياة الحالة
 
-| Event | Result |
+| الحدث | النتيجة |
 |---|---|
-| Initial eligible tracking state | not_submitted (subject to expiration) |
-| Student confirms before deadline | submitted; set submitted_at |
-| Student reverts before deadline | not_submitted; clear submitted_at |
-| Deadline reached without confirmation | missed; submitted_at NULL |
-| Student attempts confirmation or reversal after deadline | Reject |
-| Deadline extended | Restore missed to not_submitted; retain submitted records |
-| New or modified deadline at or before server time | Reject the write |
+| الحالة الأولية المؤهلة للتتبع | `'not_submitted'` (خاضعة لانتهاء المهلة) |
+| تأكيد الطالب (`Student`) قبل الموعد النهائي | `'submitted'`؛ تعيين `submitted_at` |
+| تراجع الطالب (`Student`) قبل الموعد النهائي | `'not_submitted'`؛ مسح `submitted_at` |
+| حلول الموعد النهائي دون تأكيد | `'missed'`؛ تبقى `submitted_at` بقيمة `NULL` |
+| محاولة الطالب (`Student`) التأكيد أو التراجع بعد الموعد النهائي | رفض العملية |
+| تمديد الموعد النهائي | استعادة الحالات `'missed'` إلى `'not_submitted'`؛ والاحتفاظ بسجلات `'submitted'` |
+| إدخال موعد نهائي جديد أو تعديله ليكون مساويًا لوقت الخادم أو أسبق منه | رفض عملية الكتابة |
 
-The deadline extension must be in the future. No late confirmation is allowed. Admins cannot directly modify student statuses.
+يجب (إلزامي) أن يكون تمديد الموعد النهائي في المستقبل. يُمنع التأكيد المتأخر بعد انتهاء الموعد. ولا يجوز للمسؤولين (`Admins`) تعديل حالات الطلاب مباشرةً.
 
-## 7. Expiration processing
+## 7. معالجة انتهاء المهلة
 
-Laravel Scheduler runs every minute to convert existing not_submitted records whose assignment deadline has expired to missed. Backend reads and mutation requests must also check the deadline directly rather than relying on scheduler timing. The job must not overwrite submitted records. Deadline changes must apply the approved transitions consistently with timestamp constraints.
+يعمل مجدول مهام Laravel (`Laravel Scheduler`) كل دقيقة لتحويل السجلات الموجودة ذات الحالة `'not_submitted'` التي انتهى موعدها النهائي إلى `'missed'`. كما يجب على عمليات القراءة والتعديل في الواجهة الخلفية التحقق من الموعد النهائي مباشرةً بدلًا من الاعتماد على توقيت المجدول وحده. يُمنع أن تقوم المهمة المجدولة بالكتابة فوق السجلات ذات الحالة `'submitted'`. ويجب أن تُطبّق تغييرات الموعد النهائي الانتقالات المعتمدة بشكل متسق مع قيود الطوابع الزمنية.
 
-Implementation recommendation (not a separate approved decision): use conditional updates and transactions or locking to prevent races between the scheduler, student confirmation, and deadline edits. Recheck the current deadline inside the mutation transaction. Process large updates in bounded batches where appropriate.
+توصية تنفيذية (ليست قرارًا معتمدًا منفصلًا): استخدام تحديثات شرطية ومعاملات قاعدة بيانات (`Database Transactions`) أو أقفال (`Locking`) لمنع حالات التسابق (`Race Conditions`) بين المجدول وتأكيد الطالب وتعديلات الموعد النهائي، مع إعادة التحقق من الموعد النهائي الحالي داخل معاملة التعديل، ومعالجة التحديثات الكبيرة على دفعات محدودة (`Bounded Batches`) عند الاقتضاء.
 
-## 8. Retrieval and sorting
+## 8. الاسترجاع والترتيب
 
-- Students access only assignments belonging to their confirmed course selections; enforce this on every API request.
-- Default presentation groups assignments by course and orders by nearest deadline.
-- Support global sorting across accessible assignments by deadline or max_marks, ascending or descending.
-- Unknown marks appear last in either direction.
-- A possible SQL ordering expression is `ORDER BY max_marks IS NULL, max_marks DESC` (or ASC). This expression may require a sort despite the max_marks index; verify with EXPLAIN before further optimization.
-- Expired assignments remain visible; deleted assignments do not.
-- Admin monitoring exposes student name, student ID and current status, without editing privileges.
+- لا يصل الطلاب (`Students`) إلا إلى التكليفات التابعة لاختيارات المقررات المؤكدة الخاصة بهم؛ ويجب فرض ذلك عند كل طلب API.
+- العرض الافتراضي يجمّع التكليفات حسب المقرر الدراسي ويرتّبها حسب أقرب موعد نهائي.
+- دعم الترتيب العام عبر جميع التكليفات المتاحة حسب `deadline` أو `max_marks`، تصاعديًا أو تنازليًا.
+- تظهر التكليفات ذات الدرجة غير المعروفة (`max_marks IS NULL`) في النهاية في كلا اتجاهي الترتيب.
+- من تعبيرات الترتيب الممكنة في SQL: `ORDER BY max_marks IS NULL, max_marks DESC` (أو `ASC`). قد يتطلب هذا التعبير عملية فرز إضافية رغم وجود فهرس `max_marks`؛ لذا يجب التحقق باستخدام `EXPLAIN` قبل أي تحسين إضافي.
+- تبقى التكليفات منتهية الصلاحية مرئية؛ أما التكليفات المحذوفة فلا تبقى مرئية.
+- تعرض واجهة متابعة المسؤول (`Admin`) اسم الطالب والرقم الجامعي (`Student ID`) والحالة الحالية دون صلاحيات للتعديل.
 
-## 9. Data lifecycle and transactions
+## 9. دورة حياة البيانات والمعاملات (`Transactions`)
 
-- Hard delete an assignment; its tracking records cascade. Preserve administrative audit records.
-- Account deletion: Assignments explicitly deletes its user-owned tracking records within the coordinated account-deletion transaction before deleting the user.
-- Removing a course from a confirmed schedule revokes access but retains tracking records; re-adding restores access to previous statuses.
-- Administrative course correction retains tracking records, changes visibility, records an audit entry and does not notify students.
-- Term reset removes assignment and tracking data; audit retention follows the Audit Log policy.
-- Deadline edits must update affected tracking records consistently with the assignment change. Transaction and concurrency implementation details remain to be finalized.
+- يُحذف التكليف حذفًا نهائيًا (`Hard Delete`)؛ وتُحذف سجلات التتبع التابعة له بالتتابع (`CASCADE`)، مع الاحتفاظ بسجلات التدقيق الإدارية.
+- حذف الحساب: تقوم وحدة `Assignments` صراحةً بحذف سجلات التتبع المملوكة للمستخدم ضمن معاملة حذف الحساب المنسّقة قبل حذف سجل المستخدم.
+- إزالة مقرر دراسي من جدول مؤكد تلغي الوصول إلى تكليفاته مع الاحتفاظ بسجلات التتبع؛ وإعادة إضافته تستعيد الوصول إلى الحالات السابقة.
+- تصحيح المقرر الدراسي إداريًا يحتفظ بسجلات التتبع، ويغيّر نطاق الظهور، ويسجّل قيدًا في سجل التدقيق (`Audit Log`) دون إرسال إشعار للطلاب.
+- تؤدي إعادة ضبط الفصل الدراسي (`Term Reset`) إلى حذف بيانات التكليفات والتتبع؛ بينما يتبع الاحتفاظ بسجلات التدقيق سياسة سجل التدقيق (`Audit Log`).
+- يجب أن تُحدّث تعديلات الموعد النهائي سجلات التتبع المتأثرة بشكل متسق مع تغيير التكليف. ولا تزال تفاصيل تنفيذ المعاملات والتزامن (`Concurrency`) بحاجة إلى حسم نهائي.
 
-## 10. Module integration
+## 10. التكامل مع الوحدات الأخرى
 
-- Schedule Builder: source of truth for student course access.
-- Courses: course identifiers and information.
-- Identity & Access: users, roles and coordinated account deletion.
-- Notifications: assignment creation, updates, deadline changes and deletion; no notification for course correction.
-- Audit Log: administrative create, update and delete with actor, entity, time and previous/new values; survives assignment deletion.
+- وحدة بناء الجدول (`Schedule Builder`): مصدر الحقيقة (`Source of Truth`) لصلاحية وصول الطالب إلى المقررات.
+- وحدة المقررات (`Courses`): معرّفات المقررات ومعلوماتها.
+- وحدة الهوية والوصول (`Identity & Access`): المستخدمون والأدوار وحذف الحساب المنسّق.
+- وحدة الإشعارات (`Notifications`): إنشاء التكليف وتحديثه وتغيير موعده النهائي وحذفه؛ ولا يُرسل إشعار عند تصحيح المقرر.
+- وحدة سجل التدقيق (`Audit Log`): عمليات الإنشاء والتحديث والحذف الإدارية مع الفاعل والكيان والوقت والقيم السابقة والجديدة؛ وتبقى السجلات محفوظة حتى بعد حذف التكليف.
 
-## 11. Open implementation decisions
+## 11. قرارات تنفيذية مفتوحة
 
-1. D08 requires lazy creation. Reads and statistics derive missing status from the deadline. Confirm scheduler behavior for existing rows and cross-module lock ordering.
-2. Clarify extension to a deadline that is still expired: the existing extension and expiration rules can conflict.
-3. Define presentation of global sorting alongside the grouped-by-course default.
-4. Finalize concurrency controls, batch sizes, notification dispatch and audit retention with the relevant modules.
+1. يُلزم القرار `D08` بالإنشاء الكسول (`Lazy Creation`)، بحيث تستنتج عمليات القراءة والإحصاءات الحالة الغائبة انطلاقًا من الموعد النهائي. يجب تأكيد سلوك المجدول بالنسبة للصفوف الموجودة وترتيب الأقفال عبر الوحدات (`Cross-Module Lock Ordering`).
+2. توضيح حالة التمديد إلى موعد نهائي لا يزال منتهيًا: قد تتعارض قواعد التمديد وانتهاء المهلة الحالية في هذه الحالة.
+3. تحديد كيفية عرض الترتيب العام جنبًا إلى جنب مع العرض الافتراضي المجمّع حسب المقرر.
+4. الحسم النهائي لضوابط التزامن، وأحجام الدفعات، وإرسال الإشعارات، وسياسة الاحتفاظ بسجل التدقيق مع الوحدات المعنية.
 
-These points are not silently resolved by this schema. No additional tables or fields have been approved.
+لا يحسم هذا المخطط هذه النقاط ضمنيًا، ولم تُعتمد أي جداول أو حقول إضافية.
 
-## 12. Verification checklist
+## 12. قائمة التحقق (`Verification Checklist`)
 
-- Duplicate assignment/user pairs rejected.
-- Invalid status/timestamp combinations rejected.
-- Unknown marks accepted; negative marks rejected.
-- Required location and submission requirements enforced.
-- Student confirmation and reversal rejected after expiration.
-- Scheduler and direct reads handle expired unconfirmed assignments.
-- Deadline changes follow the approved PRD transitions.
-- Assignment deletion cascades; course/user deletion respects RESTRICT.
-- Course removal and re-addition preserve tracking records.
-- Global sorting works in both directions with unknown marks last.
-- Authorization, notification and audit behavior match the PRD.
+- رفض أزواج التكليف/المستخدم المكررة.
+- رفض التركيبات غير الصالحة بين الحالة والطابع الزمني (`status`/`submitted_at`).
+- قبول الدرجة القصوى غير المعروفة (`NULL`)، ورفض الدرجات السالبة.
+- فرض إلزامية مكان التسليم ومتطلبات التسليم.
+- رفض تأكيد الطالب أو تراجعه بعد انتهاء الموعد النهائي.
+- تعامل المجدول وعمليات القراءة المباشرة مع التكليفات منتهية الصلاحية غير المؤكدة.
+- التزام تغييرات الموعد النهائي بانتقالات وثيقة متطلبات المنتج (`PRD`) المعتمدة.
+- حذف التكليف يؤدي إلى حذف تابع (`CASCADE`)؛ وحذف المقرر أو المستخدم يحترم القيد `RESTRICT`.
+- إزالة المقرر وإعادة إضافته تحتفظان بسجلات التتبع.
+- عمل الترتيب العام في كلا الاتجاهين مع ظهور الدرجات غير المعروفة في النهاية.
+- تطابق سلوك التفويض والإشعارات والتدقيق مع وثيقة `PRD`.
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-New or changed deadlines must be strictly future by authoritative server time. At or after the deadline, an eligible missing or unsubmitted status is effectively missed. Before the deadline, a missing status is not_submitted. Persist explicit student actions as needed without eager rows. Future extensions restore eligible missed statuses to not_submitted and retain explicit submissions. Recheck the current deadline under lock for writes, use a consistent clock for listings and statistics, and review existing-row scheduler semantics before implementation (D08).
+يجب (إلزامي) أن تكون المواعيد النهائية الجديدة أو المعدّلة في المستقبل الصريح وفقًا لوقت الخادم المعتمد. وعند حلول الموعد النهائي أو بعده، تُعدّ الحالة المؤهلة الغائبة أو غير المُسلّمة فعليًا في حكم `'missed'`، بينما تُعدّ الحالة الغائبة قبل الموعد النهائي في حكم `'not_submitted'`. تُحفظ إجراءات الطالب الصريحة عند الحاجة دون إنشاء صفوف مسبقة (`Eager Rows`). وتعيد التمديدات المستقبلية الحالات المؤهلة ذات الحالة `'missed'` إلى `'not_submitted'` مع الاحتفاظ بالتسليمات المؤكدة صراحةً. يجب إعادة فحص الموعد النهائي الحالي تحت القفل (`Lock`) عند عمليات الكتابة، واستخدام ساعة متسقة لقوائم العرض والإحصاءات، ومراجعة دلالات المجدول للصفوف الموجودة قبل التنفيذ (`D08`).

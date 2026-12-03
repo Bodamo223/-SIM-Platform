@@ -1,373 +1,373 @@
-# SIM Platform – Assignments Management
+# منصة SIM – إدارة التكليفات (`Assignments Management`)
 
-Status: Requirements Analysis Updated — Database Design Completed; implementation decisions pending
-Module: Assignments Management
+الحالة: تم تحديث تحليل المتطلبات — اكتمل تصميم قاعدة البيانات؛ قرارات التنفيذ معلقة لحين الاعتماد
+الوحدة (`Module`): إدارة التكليفات (`Assignments Management`)
 
 ⸻
 
-## 1. Overview
+## 1. نظرة عامة
 
-The Assignments Module allows students to view assignments associated with the courses they have selected in their confirmed schedules.
+تتيح وحدة التكليفات (`Assignments Module`) للطلاب (`Student`) عرض التكليفات المرتبطة بالمقررات الدراسية التي اختاروها في جداولهم الدراسية المؤكدة.
 
-Students use the module to track their assignment deadlines and manually record whether they have submitted each assignment outside the platform.
+يستخدم الطلاب هذه الوحدة لمتابعة المواعيد النهائية لتكليفاتهم وتسجيل ما إذا كانوا قد سلّموا كل تكليف خارج المنصة يدويًا.
 
-Admins manage assignments through the Admin Dashboard.
+يدير المسؤولون (`Admin`) التكليفات عبر لوحة تحكم المسؤولين (`Admin Dashboard`).
 
-The platform does not handle actual assignment submissions or verify whether a student has submitted the assignment to the instructor.
+لا تتولى المنصة استلام حلول التكليفات فعليًا، ولا تتحقق مما إذا كان الطالب قد سلّم التكليف إلى المحاضر.
 
-## 2. User Roles and Permissions
+## 2. أدوار المستخدمين والصلاحيات
 
-Student
+الطالب (`Student`)
 
-Students can:
+يمكن للطلاب:
 
-* View assignments associated with their confirmed courses.
-* View assignment details and deadlines.
-* Mark an assignment as Submitted.
-* Revert an assignment status to Not Submitted before the deadline.
-* View their assignment statistics.
+* عرض التكليفات المرتبطة بمقرراتهم الدراسية المؤكدة.
+* عرض تفاصيل التكليف والمواعيد النهائية.
+* تحديد حالة التكليف إلى تم التسليم (`Submitted`).
+* إعادة حالة التكليف إلى لم يتم التسليم (`Not Submitted`) قبل الموعد النهائي.
+* عرض إحصاءات التكليفات الخاصة بهم.
 
-Students cannot:
+لا يمكن للطلاب:
 
-* Create or modify assignments.
-* Delete assignments.
-* Modify another student’s submission status.
-* Mark an assignment as Submitted after its deadline.
+* إنشاء التكليفات أو تعديلها.
+* حذف التكليفات.
+* تعديل حالة التسليم الخاصة بطالب آخر.
+* تحديد حالة التكليف إلى تم التسليم (`Submitted`) بعد انقضاء موعده النهائي.
 
-Admin and Owner
+المسؤول (`Admin`) والمالك (`Owner`)
 
-Admins and Owner can:
+يمكن للمسؤولين (`Admin`) والمالك (`Owner`):
 
-* Create assignments.
-* View all assignments.
-* Edit assignment information.
-* Change the associated course.
-* Modify deadlines.
-* Delete assignments permanently.
-* View students’ submission statuses.
+* إنشاء التكليفات.
+* عرض جميع التكليفات.
+* تعديل معلومات التكليف.
+* تغيير المقرر الدراسي المرتبط بالتكليف.
+* تعديل المواعيد النهائية.
+* حذف التكليفات نهائيًا.
+* عرض حالات تسليم الطلاب.
 
-Admins and Owner cannot:
+لا يمكن للمسؤولين (`Admin`) والمالك (`Owner`):
 
-* Modify students’ submission statuses.
+* تعديل حالات تسليم الطلاب.
 
-## 3. Assignment Management
+## 3. إدارة التكليفات
 
-### 3.1 Create Assignment
+### 3.1 إنشاء تكليف
 
-The Admin must provide:
+يجب على المسؤول (`Admin`) إدخال البيانات التالية:
 
-| Field | Requirement |
+| الحقل | المتطلب |
 |---|---|
-| Course | Required |
-| Assignment Title | Required |
-| Submission Requirements | Required |
-| Maximum Marks | Optional; non-negative integer |
-| Location | Required |
-| Deadline | Required |
+| المقرر الدراسي | إلزامي |
+| عنوان التكليف | إلزامي |
+| متطلبات التسليم | إلزامي |
+| الدرجة القصوى (`Maximum Marks`) | اختياري؛ عدد صحيح غير سالب |
+| المكان | إلزامي |
+| الموعد النهائي (`Deadline`) | إلزامي |
 
-Deadline consists of both date and time.
+يتكوّن الموعد النهائي من التاريخ والوقت معًا.
 
-The Admin must submit a deadline strictly in the future by server time.
+يجب على المسؤول (`Admin`) تحديد موعد نهائي يقع في المستقبل حصرًا وفق توقيت الخادم (`Server Time`).
 
-Multiple assignments can belong to the same course.
+يمكن أن تنتمي عدة تكليفات إلى المقرر الدراسي نفسه.
 
-Each assignment has exactly one deadline at a time.
+لكل تكليف موعد نهائي واحد بالضبط في الوقت الواحد.
 
-There is no attachment upload field.
+لا يوجد حقل لرفع المرفقات.
 
-### 3.2 Assignment Availability
+### 3.2 إتاحة التكليف
 
-An assignment becomes visible to eligible students immediately after creation.
+يصبح التكليف مرئيًا للطلاب المؤهلين فور إنشائه مباشرة.
 
-There is no separate publishing date or scheduled publishing mechanism.
+لا يوجد تاريخ نشر منفصل أو آلية نشر مجدول.
 
-Students see assignments grouped under their selected courses.
+يرى الطلاب التكليفات مجمّعة تحت مقرراتهم الدراسية المختارة.
 
-The platform retrieves the student’s confirmed course selections through the Schedule Module.
+تسترجع المنصة اختيارات المقررات المؤكدة للطالب عبر وحدة الجدول الدراسي (`Schedule Module`).
 
-### 3.3 Edit Assignment
+### 3.3 تعديل التكليف
 
-The Admin can modify any assignment field:
+يمكن للمسؤول (`Admin`) تعديل أي حقل من حقول التكليف:
 
-* Course
-* Assignment Title
-* Submission Requirements
-* Maximum Marks (optional)
-* Location
-* Deadline
+* المقرر الدراسي
+* عنوان التكليف
+* متطلبات التسليم
+* الدرجة القصوى (`Maximum Marks`) (اختياري)
+* المكان
+* الموعد النهائي
 
-Changing the associated course is intended primarily to correct an administrative mistake.
+يُقصد بتغيير المقرر الدراسي المرتبط في الأساس تصحيح خطأ إداري.
 
-When the course changes:
+عند تغيير المقرر الدراسي:
 
-* The assignment becomes associated with the new course.
-* It disappears from the old course’s assignment list.
-* It appears in the new course’s assignment list.
-* Existing student submission records remain associated with the assignment.
-* No notification is sent for this course correction.
-* The operation is recorded in the Audit Log.
+* يصبح التكليف مرتبطًا بالمقرر الدراسي الجديد.
+* يختفي من قائمة تكليفات المقرر الدراسي القديم.
+* يظهر في قائمة تكليفات المقرر الدراسي الجديد.
+* تبقى سجلات تسليم الطلاب القائمة مرتبطة بالتكليف.
+* لا يُرسل أي إشعار بسبب تصحيح المقرر هذا.
+* تُسجَّل العملية في سجل التدقيق (`Audit Log`).
 
-### 3.4 Delete Assignment
+### 3.4 حذف التكليف
 
-The Admin can permanently delete an assignment at any time, including after students have recorded their submission statuses.
+يمكن للمسؤول (`Admin`) حذف التكليف نهائيًا في أي وقت، بما في ذلك بعد أن يسجّل الطلاب حالات تسليمهم.
 
-Deletion follows Hard Delete behavior.
+يتبع الحذف سلوك الحذف النهائي (`Hard Delete`).
 
-When an assignment is deleted:
+عند حذف تكليف:
 
-* It disappears from all student views.
-* All associated student submission records are permanently deleted.
-* The assignment cannot be restored.
-* The administrative deletion operation remains recorded in the Audit Log.
+* يختفي من جميع واجهات الطلاب.
+* تُحذف جميع سجلات تسليم الطلاب المرتبطة به نهائيًا.
+* لا يمكن استعادة التكليف.
+* تبقى عملية الحذف الإدارية مسجّلة في سجل التدقيق (`Audit Log`).
 
-## 4. Student Submission Tracking
+## 4. تتبع تسليم الطلاب
 
-### 4.1 Submission Method
+### 4.1 طريقة التسليم
 
-Actual assignment submission takes place outside the platform.
+يتم تسليم التكليف الفعلي خارج المنصة.
 
-The platform only provides a manual tracking mechanism.
+توفر المنصة آلية تتبع يدوية فقط.
 
-Students use the Mark as Submitted action to record that they have submitted the assignment.
+يستخدم الطلاب إجراء تحديد كـ «تم التسليم» (`Mark as Submitted`) لتسجيل أنهم سلّموا التكليف.
 
-This status is not official proof of submission and is not verified by the platform.
+لا تُعد هذه الحالة إثباتًا رسميًا للتسليم ولا تتحقق منها المنصة.
 
-### 4.2 Assignment Statuses
+### 4.2 حالات التكليف
 
-Each student has one current status for each assignment.
+يمتلك كل طالب حالة حالية واحدة لكل تكليف.
 
-Status	Description
-Not Submitted	The student has not recorded submission.
-Submitted	The student has manually recorded submission.
-Missed	The deadline has passed without a recorded submission.
+الحالة	الوصف
+لم يتم التسليم (`Not Submitted`)	لم يسجّل الطالب تسليم التكليف.
+تم التسليم (`Submitted`)	سجّل الطالب تسليم التكليف يدويًا.
+فائت (`Missed`)	انقضى الموعد النهائي دون تسجيل تسليم.
 
-### 4.3 Status Rules
+### 4.3 قواعد الحالات
 
-* New assignments start with Not Submitted for eligible students.
-* Students can change Not Submitted to Submitted before the deadline.
-* Students can revert Submitted to Not Submitted before the deadline.
-* After the deadline, students cannot record submission or revert their status.
-* If the deadline passes while the status is Not Submitted, the status becomes Missed.
-* The system maintains the current status only.
-* No history of previous status changes is required.
+* تبدأ التكليفات الجديدة بحالة لم يتم التسليم (`Not Submitted`) للطلاب المؤهلين.
+* يمكن للطلاب تغيير الحالة من لم يتم التسليم (`Not Submitted`) إلى تم التسليم (`Submitted`) قبل الموعد النهائي.
+* يمكن للطلاب إعادة الحالة من تم التسليم (`Submitted`) إلى لم يتم التسليم (`Not Submitted`) قبل الموعد النهائي.
+* بعد الموعد النهائي، يُمنع الطلاب من تسجيل التسليم أو التراجع عن حالتهم.
+* إذا انقضى الموعد النهائي وكانت الحالة لم يتم التسليم (`Not Submitted`)، تصبح الحالة فائت (`Missed`).
+* يحتفظ النظام بالحالة الحالية فقط.
+* لا يُشترط حفظ سجل تاريخي لتغييرات الحالة السابقة.
 
-### 4.4 Deadline Changes
+### 4.4 تغييرات الموعد النهائي
 
-The Admin may change the deadline to a future instant, including reopening an expired assignment.
+يجوز للمسؤول (`Admin`) تغيير الموعد النهائي إلى لحظة مستقبلية، بما في ذلك إعادة فتح تكليف منتهي الصلاحية.
 
-When the deadline is extended:
+عند تمديد الموعد النهائي:
 
-* Students with Missed status return to Not Submitted.
-* They can record submission before the new deadline.
-* Students already marked Submitted retain their status.
+* يعود الطلاب ذوو حالة فائت (`Missed`) إلى حالة لم يتم التسليم (`Not Submitted`).
+* يمكنهم تسجيل التسليم قبل الموعد النهائي الجديد.
+* يحتفظ الطلاب المحدَّدون مسبقًا بحالة تم التسليم (`Submitted`) بحالتهم.
 
-When shortening a deadline, its new value must still be in the future. Retain explicit submissions.
+عند تقصير الموعد النهائي، يجب أن تبقى قيمته الجديدة في المستقبل، مع الاحتفاظ بحالات التسليم المسجّلة صراحةً.
 
-The system must apply the resulting status rules consistently after every deadline modification.
+يجب على النظام تطبيق قواعد الحالات الناتجة باتساق بعد كل تعديل للموعد النهائي.
 
-### 4.5 Course Enrollment Changes
+### 4.5 تغييرات التسجيل في المقررات الدراسية
 
-Submission records belong to the student and the assignment.
+تنتمي سجلات التسليم إلى الطالب والتكليف معًا.
 
-They are not dependent on how long the student remains enrolled in the course.
+ولا تعتمد على مدة بقاء الطالب مسجلًا في المقرر الدراسي.
 
-If a student removes a course from their confirmed schedule:
+إذا أزال الطالب مقررًا دراسيًا من جدوله المؤكد:
 
-* The student loses access to that course’s assignments.
-* Existing submission records are retained.
+* يفقد الطالب صلاحية الوصول إلى تكليفات ذلك المقرر.
+* يُحتفظ بسجلات التسليم القائمة.
 
-If the student adds the course again:
+إذا أضاف الطالب المقرر الدراسي مجددًا:
 
-* Previous submission statuses remain available.
+* تبقى حالات التسليم السابقة متاحة.
 
-## 5. Assignment Display
+## 5. عرض التكليفات
 
-The Assignments Page displays courses selected by the student in their confirmed schedule.
+تعرض صفحة التكليفات (`Assignments Page`) المقررات الدراسية التي اختارها الطالب في جدوله المؤكد.
 
-Under each course, the system displays its associated assignments.
+وتحت كل مقرر دراسي، يعرض النظام التكليفات المرتبطة به.
 
-Assignments are ordered by the nearest deadline first by default. Students can sort all accessible assignments by maximum marks or deadline, ascending or descending. Assignments with unknown maximum marks appear last in either direction. The default grouped-by-course view remains available; the exact presentation of global sorting is pending.
+تُرتَّب التكليفات افتراضيًا حسب أقرب موعد نهائي أولًا. ويمكن للطلاب فرز جميع التكليفات المتاحة لهم حسب الدرجة القصوى أو الموعد النهائي، تصاعديًا أو تنازليًا. وتظهر التكليفات ذات الدرجة القصوى غير المعروفة في النهاية في كلا الاتجاهين. ويبقى العرض الافتراضي المجمّع حسب المقرر الدراسي متاحًا؛ بينما يبقى الشكل الدقيق لعرض الفرز العام معلقًا لحين الاعتماد.
 
-Expired assignments remain visible.
+تبقى التكليفات المنتهية مرئية.
 
-Deleted assignments disappear permanently.
+تختفي التكليفات المحذوفة نهائيًا.
 
-Each assignment displays its relevant information, including:
+يعرض كل تكليف معلوماته ذات الصلة، بما في ذلك:
 
-* Assignment Title
-* Submission Requirements
-* Maximum Marks (optional)
-* Location
-* Deadline
-* Current Submission Status
+* عنوان التكليف
+* متطلبات التسليم
+* الدرجة القصوى (`Maximum Marks`) (اختياري)
+* المكان
+* الموعد النهائي
+* حالة التسليم الحالية
 
-The platform already includes student assignment statistics. These remain part of the existing design and are not treated as a new requirement.
+تتضمن المنصة بالفعل إحصاءات تكليفات الطالب، وتبقى جزءًا من التصميم القائم ولا تُعامَل كمتطلب جديد.
 
-## 6. Admin Assignment Monitoring
+## 6. متابعة المسؤول (`Admin`) للتكليفات
 
-The Admin can open an assignment and view the students associated with its course.
+يمكن للمسؤول (`Admin`) فتح أي تكليف وعرض الطلاب المرتبطين بمقرره الدراسي.
 
-The student list includes:
+تتضمن قائمة الطلاب:
 
-* Student Name
-* Student ID
-* Submission Status
+* اسم الطالب
+* الرقم الجامعي (`Student ID`)
+* حالة التسليم
 
-The Admin can inspect these statuses but cannot modify them.
+يمكن للمسؤول (`Admin`) الاطلاع على هذه الحالات لكن يُمنع من تعديلها.
 
-The submission status represents the student’s personal tracking record, not an officially verified submission.
+تمثّل حالة التسليم سجل التتبع الشخصي للطالب، وليست تسليمًا موثقًا رسميًا.
 
-## 7. Notifications
+## 7. الإشعارات
 
-The system sends notifications to students affected by the following operations:
+يرسل النظام إشعارات إلى الطلاب المتأثرين بالعمليات التالية:
 
-* Creating a new assignment.
-* Updating assignment information.
-* Updating the deadline.
-* Deleting an assignment.
+* إنشاء تكليف جديد.
+* تحديث معلومات التكليف.
+* تحديث الموعد النهائي.
+* حذف التكليف.
 
-Notifications are sent to students who have the associated course in their confirmed schedules.
+تُرسل الإشعارات إلى الطلاب الذين يضم جدولهم المؤكد المقرر الدراسي المرتبط بالتكليف.
 
-Changing the course association as an administrative correction does not trigger notifications.
+لا يؤدي تغيير المقرر الدراسي المرتبط كتصحيح إداري إلى إرسال إشعارات.
 
-The Notifications Module handles notification delivery and storage.
+تتولى وحدة الإشعارات (`Notifications Module`) توصيل الإشعارات وتخزينها.
 
-## 8. Audit Log
+## 8. سجل التدقيق (`Audit Log`)
 
-All administrative assignment operations must be recorded.
+يجب تسجيل جميع العمليات الإدارية المتعلقة بالتكليفات.
 
-The Audit Log includes:
+يتضمن سجل التدقيق (`Audit Log`):
 
-* Admin or Owner identifier.
-* Operation type: Create, Update, Delete.
-* Affected assignment identifier.
-* Date and time.
-* Previous values and new values for modifications.
+* معرّف المسؤول (`Admin`) أو المالك (`Owner`).
+* نوع العملية: إنشاء (`Create`)، تحديث (`Update`)، حذف (`Delete`).
+* معرّف التكليف المتأثر.
+* التاريخ والوقت.
+* القيم السابقة والقيم الجديدة عند التعديل.
 
-The Audit Log must retain administrative operation records even after the assignment and its submission records are permanently deleted.
+يجب أن يحتفظ سجل التدقيق (`Audit Log`) بسجلات العمليات الإدارية حتى بعد الحذف النهائي للتكليف وسجلات التسليم المرتبطة به.
 
-## 9. Out of Scope
+## 9. خارج النطاق (`Out of Scope`)
 
-The following are not included in the current Assignments Module requirements:
+لا تشمل متطلبات وحدة التكليفات الحالية ما يلي:
 
-* Uploading assignment solutions.
-* Downloading assignment submissions.
-* Official submission verification.
-* Admin modification of student submission statuses.
-* Assignment attachments.
-* Assignment version history.
-* Submission status history.
-* Optional or mandatory assignment classification.
-* Multiple deadlines for one assignment.
-* Separate pages for expired assignments.
+* رفع حلول التكليفات.
+* تنزيل تسليمات التكليفات.
+* التحقق الرسمي من التسليم.
+* تعديل المسؤول (`Admin`) لحالات تسليم الطلاب.
+* مرفقات التكليفات.
+* سجل إصدارات التكليف (`Assignment Version History`).
+* السجل التاريخي لتغييرات حالة التسليم.
+* تصنيف التكليفات إلى اختياري أو إجباري.
+* تعدد المواعيد النهائية لتكليف واحد.
+* صفحات منفصلة للتكليفات المنتهية.
 
-## 10. Data Requirements
+## 10. متطلبات البيانات
 
-The module requires the following logical entities:
+تتطلب الوحدة الكيانات المنطقية التالية:
 
-Assignment
+التكليف (`Assignment`)
 
-* Assignment ID
-* Course ID
-* Title
-* Submission Requirements
-* Maximum Marks (optional)
-* Location
-* Deadline
-* Created At
-* Updated At
+* معرّف التكليف (`Assignment ID`)
+* معرّف المقرر (`Course ID`)
+* العنوان (`Title`)
+* متطلبات التسليم (`Submission Requirements`)
+* الدرجة القصوى (`Maximum Marks`) (اختياري)
+* المكان (`Location`)
+* الموعد النهائي (`Deadline`)
+* تاريخ الإنشاء (`Created At`)
+* تاريخ التحديث (`Updated At`)
 
-Assignment Submission Status
+حالة تسليم التكليف (`Assignment Submission Status`)
 
-* Student ID
-* Assignment ID
-* Current Status
-* Submission Confirmation Time (nullable)
+* الرقم الجامعي / معرّف الطالب (`Student ID`)
+* معرّف التكليف (`Assignment ID`)
+* الحالة الحالية (`Current Status`)
+* وقت تأكيد التسليم (`Submission Confirmation Time`) (يقبل قيمة فارغة `nullable`)
 
-The student and assignment identifiers together must uniquely identify one submission tracking record.
+يجب أن يشكّل معرّف الطالب ومعرّف التكليف معًا معرّفًا فريدًا لسجل تتبع تسليم واحد.
 
-Administrative Audit Record
+سجل التدقيق الإداري (`Administrative Audit Record`)
 
-* Actor ID
-* Operation Type
-* Assignment Identifier
-* Previous Values
-* New Values
-* Timestamp
+* معرّف المنفّذ (`Actor ID`)
+* نوع العملية (`Operation Type`)
+* معرّف التكليف (`Assignment Identifier`)
+* القيم السابقة (`Previous Values`)
+* القيم الجديدة (`New Values`)
+* الطابع الزمني (`Timestamp`)
 
-These are logical data requirements, not a finalized database schema.
+تُمثل هذه متطلبات بيانات منطقية، وليست مخطط قاعدة بيانات نهائيًا.
 
-## 11. Module Dependencies
+## 11. اعتماديات الوحدات (`Module Dependencies`)
 
-Schedule Module
+وحدة الجدول الدراسي (`Schedule Module`)
 
-Provides the confirmed course selections for each student.
+توفّر اختيارات المقررات المؤكدة لكل طالب.
 
-Assignments uses this information to determine which assignments the student can access.
+تستخدم وحدة التكليفات هذه المعلومات لتحديد التكليفات التي يمكن للطالب الوصول إليها.
 
-Schedule remains the source of truth for course selections.
+تبقى وحدة الجدول الدراسي مصدر الحقيقة المعتمد (`Source of Truth`) لاختيارات المقررات.
 
-Courses Module
+وحدة المقررات الدراسية (`Courses Module`)
 
-Provides course information and course identifiers.
+توفّر معلومات المقررات الدراسية ومعرّفاتها.
 
-Notifications Module
+وحدة الإشعارات (`Notifications Module`)
 
-Handles notifications generated by assignment creation, modification, and deletion.
+تتولى الإشعارات الناتجة عن إنشاء التكليفات وتعديلها وحذفها.
 
-Identity Module
+وحدة الهوية (`Identity Module`)
 
-Provides student and administrator identity and role information.
+توفّر بيانات هوية الطلاب والمسؤولين وأدوارهم.
 
-Audit Log
+سجل التدقيق (`Audit Log`)
 
-Records administrative operations and changes.
+يسجّل العمليات والتغييرات الإدارية.
 
-## 12. Acceptance Criteria
+## 12. معايير القبول (`Acceptance Criteria`)
 
-* Students only see assignments associated with their confirmed courses.
-* Direct API access must enforce the same access rules.
-* Admins can create multiple assignments for one course.
-* Every assignment requires a title, submission requirements, course, location, and deadline. Maximum marks are optional.
-* All accessible assignments can be sorted by maximum marks or deadline in either direction; unknown marks appear last.
-* Assignments become visible immediately after creation.
-* Students can manually mark assignments as Submitted before the deadline.
-* Students can revert their status before the deadline.
-* The system automatically handles expired deadlines.
-* Deadline extensions restore Missed statuses to Not Submitted.
-* Deadline modifications apply the agreed status transition rules.
-* Students cannot modify statuses after the deadline.
-* Admins can edit all assignment fields.
-* Admins can permanently delete assignments.
-* Deleting an assignment also deletes its associated submission records.
-* Course enrollment changes do not delete historical submission statuses.
-* Admins can inspect student submission statuses but cannot change them.
-* Required notifications are sent to affected students.
-* Administrative operations and previous/new values are recorded in the Audit Log.
+* يرى الطلاب فقط التكليفات المرتبطة بمقرراتهم المؤكدة.
+* يجب أن يفرض الوصول المباشر عبر `API` قواعد الوصول نفسها.
+* يمكن للمسؤولين إنشاء عدة تكليفات لمقرر دراسي واحد.
+* يتطلب كل تكليف عنوانًا، ومتطلبات تسليم، ومقررًا دراسيًا، ومكانًا، وموعدًا نهائيًا؛ بينما تبقى الدرجة القصوى اختيارية.
+* يمكن فرز جميع التكليفات المتاحة حسب الدرجة القصوى أو الموعد النهائي في كلا الاتجاهين، وتظهر الدرجات غير المعروفة في النهاية.
+* تصبح التكليفات مرئية فور إنشائها.
+* يمكن للطلاب تحديد التكليفات كـ تم التسليم (`Submitted`) يدويًا قبل الموعد النهائي.
+* يمكن للطلاب التراجع عن حالتهم قبل الموعد النهائي.
+* يتعامل النظام تلقائيًا مع المواعيد النهائية المنتهية.
+* تعيد تمديدات الموعد النهائي حالات فائت (`Missed`) إلى لم يتم التسليم (`Not Submitted`).
+* تطبّق تعديلات الموعد النهائي قواعد انتقال الحالة المتفق عليها.
+* يُمنع الطلاب من تعديل الحالات بعد الموعد النهائي.
+* يمكن للمسؤولين تعديل جميع حقول التكليف.
+* يمكن للمسؤولين حذف التكليفات نهائيًا.
+* يؤدي حذف التكليف إلى حذف سجلات التسليم المرتبطة به أيضًا.
+* لا تؤدي تغييرات التسجيل في المقررات الدراسية إلى حذف حالات التسليم التاريخية.
+* يمكن للمسؤولين الاطلاع على حالات تسليم الطلاب لكن يُمنعون من تغييرها.
+* تُرسل الإشعارات المطلوبة إلى الطلاب المتأثرين.
+* تُسجَّل العمليات الإدارية والقيم السابقة والجديدة في سجل التدقيق (`Audit Log`).
 
-## 13. Engineering Considerations
+## 13. الاعتبارات الهندسية
 
-The following decisions belong to the Architecture Design phase:
+تنتمي القرارات التالية إلى مرحلة التصميم المعماري (`Architecture Design`):
 
-* Database relationships and constraints are documented in `SIM_Assignments_Database_Design.md`.
-* Whether submission status records are created for all eligible students at assignment creation or created lazily.
-* Efficient retrieval of assignments grouped by course.
-* Approved: store all three statuses and run Laravel Scheduler every minute to update expired Not Submitted records. The backend checks the deadline directly on reads and mutations.
-* Handling deadline changes across large numbers of students.
-* Reliable notification dispatch.
-* Timezone and deadline comparison rules.
-* Transaction boundaries for permanent assignment deletion.
-* Audit Log storage and retention policy.
-* Event handling and consistency between modules.
+* علاقات قاعدة البيانات وقيودها (`Constraints`) موثّقة في `SIM_Assignments_Database_Design.md`.
+* ما إذا كان يتم إنشاء سجلات حالة التسليم لجميع الطلاب المؤهلين عند إنشاء التكليف أو إنشاؤها عند الحاجة (`Lazily`).
+* استرجاع التكليفات المجمّعة حسب المقرر الدراسي بكفاءة.
+* معتمد: تخزين الحالات الثلاث جميعًا وتشغيل `Laravel Scheduler` كل دقيقة لتحديث سجلات لم يتم التسليم (`Not Submitted`) المنتهية الصلاحية، مع تحقق الواجهة الخلفية (`Backend`) من الموعد النهائي مباشرة عند القراءة والتعديل.
+* التعامل مع تغييرات الموعد النهائي لأعداد كبيرة من الطلاب.
+* إرسال الإشعارات بموثوقية.
+* قواعد المنطقة الزمنية ومقارنة المواعيد النهائية.
+* حدود معاملات قاعدة البيانات (`Transaction Boundaries`) عند الحذف النهائي للتكليف.
+* تخزين سجل التدقيق (`Audit Log`) وسياسة الاحتفاظ به.
+* معالجة الأحداث والاتساق بين الوحدات.
 
-These considerations do not change the confirmed product requirements.
+لا تغيّر هذه الاعتبارات متطلبات المنتج المؤكدة.
 
-D08 resolves past extensions and lazy creation. See the Open Decisions Register for materialization design.
+يحسم القرار `D08` مسألة التمديدات السابقة والإنشاء الكسول (`Lazy Creation`). راجع سجل القرارات المفتوحة (`Open Decisions Register`) للاطلاع على تصميم التجسيد (`Materialization Design`).
 
 ⸻
 
-End of Requirements Analysis
+نهاية تحليل المتطلبات
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-New or changed deadlines must be strictly future by authoritative server time. At or after the deadline, an eligible missing or unsubmitted status is effectively missed. Before the deadline, a missing status is not_submitted. Persist explicit student actions as needed without eager rows. Future extensions restore eligible missed statuses to not_submitted and retain explicit submissions. Recheck the current deadline under lock for writes, use a consistent clock for listings and statistics, and review existing-row scheduler semantics before implementation (D08).
+يجب أن تكون المواعيد النهائية الجديدة أو المعدّلة في المستقبل حصرًا وفق توقيت الخادم المعتمد. وعند حلول الموعد النهائي أو بعده، تُعد الحالة المؤهلة المفقودة أو غير المسلَّمة في حكم `missed` فعليًا. وقبل الموعد النهائي، تُعد الحالة المفقودة في حكم `not_submitted`. يجب حفظ إجراءات الطالب الصريحة عند الحاجة دون إنشاء صفوف مسبقة (`Eager Rows`). تعيد التمديدات المستقبلية الحالات المؤهلة من `missed` إلى `not_submitted` مع الاحتفاظ بالتسليمات الصريحة. يجب إعادة فحص الموعد النهائي الحالي تحت القفل (`Under Lock`) عند عمليات الكتابة، واستخدام ساعة موحّدة للقوائم والإحصاءات، ومراجعة دلالات المجدول (`Scheduler`) للصفوف القائمة قبل التنفيذ (`D08`).

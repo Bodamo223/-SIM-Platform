@@ -1,42 +1,42 @@
-# SIM Platform – Admin Dashboard PRD
+# منصة SIM – وثيقة متطلبات المنتج (PRD) للوحة تحكم المسؤولين (`Admin Dashboard`)
 
 PRD ID: 62841
-Status: Requirements Analysis Completed
+الحالة: اكتمل تحليل المتطلبات
 
-## Overview
-Central presentation/query layer for Admin and Owner. Both see the same dashboard data; only Owner manages Admin roles. Dashboard owns no business data and cannot override module permissions.
+## نظرة عامة
+طبقة عرض واستعلام مركزية لكلٍّ من المسؤول (`Admin`) والمالك (`Owner`). يرى كلاهما بيانات لوحة التحكم نفسها؛ لكن المالك (`Owner`) وحده هو من يدير أدوار المسؤولين (`Admin`). لا تمتلك لوحة التحكم أي بيانات أعمال (`Business Data`) خاصة بها، ولا يجوز لها تجاوز صلاحيات الوحدات (`Modules`).
 
-## Statistics
-Total Students, Active Students, Banned Students, Total Courses, Total Assignments, Total Exams, Total Projects, Total Teams. Click through to details. Student registration statistics over time may be added. Exclude pending Student ID reviews and notification counts.
+## الإحصاءات
+إجمالي الطلاب، والطلاب النشطون، والطلاب المحظورون، وإجمالي المقررات الدراسية، وإجمالي التكليفات، وإجمالي الامتحانات، وإجمالي المشاريع، وإجمالي الفِرَق. إمكانية النقر للانتقال مباشرة إلى التفاصيل. يجوز إضافة إحصاءات تسجيل الطلاب عبر الزمن. تُستبعد مراجعات الرقم الجامعي (`Student ID`) المعلقة وعدد الإشعارات.
 
-## Global Search
-Students (name, Student ID), Courses (name, code), Assignments, Exams, Projects. Open results directly.
+## البحث الشامل (`Global Search`)
+الطلاب (الاسم، والرقم الجامعي `Student ID`)، والمقررات الدراسية (الاسم، والرمز)، والتكليفات، والامتحانات، والمشاريع. فتح النتائج مباشرة.
 
-## Quick Actions
-Direct links/forms for all permitted administrative operations, including student, course, assignment, exam, project/team and notification management.
+## الإجراءات السريعة (`Quick Actions`)
+روابط أو نماذج مباشرة لجميع العمليات الإدارية المصرّح بها، بما في ذلك إدارة الطلاب، والمقررات الدراسية، والتكليفات، والامتحانات، والمشاريع والفِرَق، والإشعارات.
 
-## Attention Required
-Examples: course missing lectures/sections, content missing files, project without teams, incomplete student schedules. Show problem type, related entity, reason and resolution link. Derive from current data; disappear automatically when resolved.
+## عناصر تتطلب الانتباه (`Attention Required`)
+أمثلة: مقرر دراسي يفتقر إلى محاضرات أو سكاشن، ومحتوى تعليمي يفتقر إلى ملفات، ومشروع بلا فِرَق، وجداول دراسية غير مكتملة للطلاب. يُعرض نوع المشكلة، والكيان المرتبط بها، والسبب، ورابط الحل. تُشتق هذه العناصر من البيانات الحالية، وتختفي تلقائيًا عند حلها.
 
-## Upcoming Events
-Upcoming exams and assignment deadlines, sourced from owning modules; open details.
+## الأحداث القادمة (`Upcoming Events`)
+الامتحانات القادمة والمواعيد النهائية للتكليفات، وتُستمد من الوحدات المالكة لها، مع إمكانية فتح التفاصيل.
 
-## Recent Activity
-Show administrative create/update/delete operations for courses/content, assignments, exams, projects/teams and notifications where supported by approved audit requirements. Exclude student bans from this view. Display admin name, action, entity, timestamp and details, including old/new values. Filter by action, admin and date range. All admins and Owner see all activity. Projects & Teams audit coverage remains a gate (D04).
+## النشاط الأخير (`Recent Activity`)
+عرض عمليات الإنشاء والتحديث والحذف الإدارية الخاصة بالمقررات/المحتوى، والتكليفات، والامتحانات، والمشاريع/الفِرَق، والإشعارات حيثما تدعمها متطلبات التدقيق المعتمدة. يُستبعد حظر الطلاب من هذا العرض. يُعرض اسم المسؤول (`Admin`)، والإجراء، والكيان، والطابع الزمني (`Timestamp`)، والتفاصيل بما في ذلك القيم القديمة والجديدة. إمكانية التصفية حسب الإجراء، والمسؤول (`Admin`)، والنطاق الزمني. يرى جميع المسؤولين (`Admin`) والمالك (`Owner`) كامل النشاط. وتبقى تغطية سجل التدقيق (`Audit Log`) لوحدة المشاريع والفِرَق شرطًا معلقًا للبوابة (`D04`).
 
-## Out of Scope
-Excel/PDF export, activity export, notification count, pending-review count, ban activity in Recent Activity, custom admin permissions, separate activity logs per admin.
+## خارج النطاق (`Out of Scope`)
+التصدير بصيغة Excel أو PDF، وتصدير سجل النشاط، وعدد الإشعارات، وعدد المراجعات المعلقة، ونشاط الحظر ضمن النشاط الأخير (`Recent Activity`)، وصلاحيات المسؤولين المخصصة، وسجلات النشاط المنفصلة لكل مسؤول.
 
-## Engineering Considerations and Open Decisions
-Query service, aggregate queries versus caching, global search boundaries and pagination, audit normalization, efficient attention queries, default activity/event periods, deleted entities, timezone, independent loading of dashboard sections and cache invalidation.
+## الاعتبارات الهندسية والقرارات المفتوحة
+خدمة الاستعلامات (`Query Service`)، والاستعلامات التجميعية (`Aggregate Queries`) مقابل التخزين المؤقت (`Caching`)، وحدود البحث الشامل وترقيم الصفحات (`Pagination`)، وتوحيد بنية سجلات التدقيق (`Audit Normalization`)، وكفاءة استعلامات العناصر التي تتطلب الانتباه، والفترات الزمنية الافتراضية للنشاط والأحداث، والكيانات المحذوفة، والمنطقة الزمنية، والتحميل المستقل لأقسام لوحة التحكم، وإبطال التخزين المؤقت (`Cache Invalidation`).
 
-## Acceptance Criteria
-Accurate statistics, working drill-down, search and quick actions; automatically updated attention items; accurate upcoming events; shared activity and working filters; old/new values; no permission escalation.
+## معايير القبول (`Acceptance Criteria`)
+إحصاءات دقيقة، وعمل الانتقال للتفاصيل (`Drill-down`) والبحث والإجراءات السريعة بكفاءة؛ وتحديث تلقائي لعناصر الانتباه؛ ودقة الأحداث القادمة؛ ومشاركة سجل النشاط وعمل الفلاتر؛ وعرض القيم القديمة والجديدة؛ وعدم حدوث أي تصعيد للصلاحيات (`Permission Escalation`).
 
 
-## AI summary management alignment 0.2
-Within Courses management, display current summary status, safe error, attempts and deferred time. Admin/Owner can retry failed or withdraw ready summaries under Courses rules. No independent AI dashboard table or student generation action.
+## مواءمة إدارة ملخصات الذكاء الاصطناعي — الإصدار 0.2
+ضمن إدارة المقررات الدراسية (`Courses`)، تُعرض حالة الملخص الحالية، ورسالة الخطأ الآمنة، وعدد المحاولات، ووقت التأجيل. يمكن للمسؤول (`Admin`) أو المالك (`Owner`) إعادة محاولة توليد الملخصات الفاشلة أو سحب الملخصات الجاهزة (`ready`) وفق قواعد وحدة المقررات الدراسية (`Courses`). لا يوجد جدول مستقل للذكاء الاصطناعي في لوحة التحكم، ولا يوجد إجراء لتوليد الملخصات من جهة الطالب (`Student`).
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-The Admin Dashboard remains read-only. Recent Activity reflects approved project and manual AI audits under D04/D05. Use module query contracts without granting operational access.
+تبقى لوحة تحكم المسؤولين (`Admin Dashboard`) للقراءة فقط (`Read-Only`). يعكس قسم النشاط الأخير (`Recent Activity`) سجلات التدقيق المعتمدة للمشاريع وعمليات الذكاء الاصطناعي اليدوية بموجب `D04`/`D05`. يجب استخدام عقود الاستعلام الخاصة بالوحدات (`Module Query Contracts`) دون منح صلاحية وصول تشغيلية.

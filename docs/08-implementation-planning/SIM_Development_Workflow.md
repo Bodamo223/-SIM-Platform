@@ -1,20 +1,20 @@
-# SIM development workflow
+# سير عمل التطوير في منصة SIM
 
-Use iterative and incremental development with Kanban and **one active implementation task**. Move Backlog → Ready → In Progress → Code Review → Testing → Done. Use Blocked when dependencies, decisions or evidence prevent progress.
+اعتمد التطوير التكراري والتدريجي (Iterative and Incremental Development) باستخدام لوحة Kanban والعمل على **مهمة تنفيذ نشطة واحدة فقط** في كل مرة. حرّك المهام عبر المراحل: `Backlog` → `Ready` → `In Progress` → `Code Review` → `Testing` → `Done`. واستخدم حالة `Blocked` عندما تحول التبعيات أو القرارات أو الأدلة دون التقدّم.
 
-1. Review requirements and dependencies.
-2. Confirm database and API contracts.
-3. Learn the engineering concepts needed.
-4. Define acceptance criteria and verification cases.
-5. Create the task branch.
-6. The Owner writes implementation manually.
-7. AI reviews and explains findings.
-8. The Owner fixes issues.
-9. The Owner writes tests manually.
-10. Run verification and quality checks.
-11. Review security and concurrency.
-12. Open the Pull Request.
-13. Merge after review and successful checks.
-14. Update traceability, evidence and task status.
+1. مراجعة المتطلبات والتبعيات.
+2. تأكيد عقود قاعدة البيانات وعقود واجهة البرمجة (API Contracts).
+3. تعلّم المفاهيم الهندسية اللازمة.
+4. تحديد معايير القبول وحالات التحقق.
+5. إنشاء فرع المهمة (Task Branch).
+6. كتابة المالك (`Owner`) للتنفيذ البرمجي يدويًا.
+7. مراجعة الذكاء الاصطناعي (AI) للكود وشرح النتائج والملاحظات.
+8. إصلاح المالك (`Owner`) للمشكلات المرصودة.
+9. كتابة المالك (`Owner`) للاختبارات يدويًا.
+10. تشغيل فحوصات التحقق والجودة.
+11. مراجعة الجوانب الأمنية والتزامن (Concurrency).
+12. فتح طلب الدمج (`Pull Request`).
+13. الدمج بعد المراجعة ونجاح جميع الفحوصات.
+14. تحديث مصفوفة التتبع (Traceability) والأدلة وحالة المهمة.
 
-Use GitHub Issues and Projects for live status once authorized. Retain task IDs, the initial baseline and evidence links in the repository. Record each blocker with its impacted tasks and owner. See the [Ready and Done definitions](SIM_Definition_of_Ready_and_Done.md) and [Git strategy](SIM_Git_Strategy.md).
+استخدم GitHub Issues وGitHub Projects لتتبع الحالة الحية فور الحصول على التفويض اللازم. احتفظ بمعرّفات المهام (Task IDs) وخط الأساس الأولي (Initial Baseline) وروابط الأدلة داخل المستودع. وسجّل كل معوّق (Blocker) مع المهام المتأثرة به والمسؤول عنه. راجع [تعريفي الجاهزية والاكتمال](SIM_Definition_of_Ready_and_Done.md) و[استراتيجية Git](SIM_Git_Strategy.md).

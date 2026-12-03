@@ -1,102 +1,102 @@
-# SIM Platform — Comprehensive Database Review
+# منصة SIM — المراجعة الشاملة لقاعدة البيانات
 
-> Historical review. For current decisions and blockers, use [Baseline Rules](../00-governance/BASELINE_RULES.md), [ADR Register](../00-governance/ADR_REGISTER.md) and [Open Decisions](../00-governance/OPEN_DECISIONS.md).
+> مراجعة تاريخية. للاطلاع على القرارات الحالية والعوائق القائمة، يُرجى الرجوع إلى [القواعد الأساسية (`Baseline Rules`)](../00-governance/BASELINE_RULES.md) و[سجل قرارات المعمارية (`ADR Register`)](../00-governance/ADR_REGISTER.md) و[القرارات المفتوحة (`Open Decisions`)](../00-governance/OPEN_DECISIONS.md).
 
-Date: 2026-11-25  
-Status: Logical design reviewed; requirements reconciliation and runtime verification pending  
-Architecture: Laravel modular monolith, MySQL/InnoDB, React, Redis
+التاريخ: 2026-11-25  
+الحالة: تمت مراجعة التصميم المنطقي؛ مطابقة المتطلبات والتحقق وقت التشغيل معلقان لحين الاعتماد  
+المعمارية: Laravel Modular Monolith (تطبيق أحادي معياري)، MySQL/InnoDB، React، Redis
 
-## 1. Scope and authority
+## 1. النطاق والصلاحية
 
-The Owner delegated engineering decisions for the review while requiring existing PRDs to remain unchanged. This report records logical findings, implementation decisions and unresolved issues. It does not amend any PRD, execute migrations or certify production readiness.
+فوّض المالك (`Owner`) القرارات الهندسية لهذه المراجعة مع اشتراط بقاء وثائق متطلبات المنتج (`PRDs`) الحالية دون تغيير. يوثّق هذا التقرير النتائج المنطقية والقرارات التنفيذية والمسائل غير المحسومة؛ وهو لا يُعدّل أي وثيقة `PRD`، ولا يُنفّذ ترحيلات (`Migrations`)، ولا يُعدّ شهادة جاهزية للإنتاج.
 
-Sources inspected: SIM_Identity_and_Access_Database_Design.md, SIM_Courses_Database_Design.md, SIM_Schedule_Builder_Database_Design.md, SIM_Assignments_Database_Design.md, SIM_Exams_Database_Design.md, SIM_Projects_and_Teams_Database_Design.md, SIM_Notifications_Database_Design.md and SIM_Audit_Log_Database_Design.md; relevant PRD excerpts and prior approved review decisions. Multiple document versions exist; a complete version-controlled PRD comparison has not been performed.
+المصادر التي تمت مراجعتها: `SIM_Identity_and_Access_Database_Design.md` و`SIM_Courses_Database_Design.md` و`SIM_Schedule_Builder_Database_Design.md` و`SIM_Assignments_Database_Design.md` و`SIM_Exams_Database_Design.md` و`SIM_Projects_and_Teams_Database_Design.md` و`SIM_Notifications_Database_Design.md` و`SIM_Audit_Log_Database_Design.md`؛ ومقتطفات ذات صلة من وثائق `PRD` وقرارات المراجعة المعتمدة سابقًا. توجد نسخ متعددة من الوثائق، ولم تُجرَ مقارنة شاملة خاضعة لإدارة الإصدارات لجميع وثائق `PRD`.
 
-## 2. Schema inventory
+## 2. جرد المخطط (`Schema Inventory`)
 
-| Design document | Tables | Count |
+| وثيقة التصميم | الجداول | العدد |
 |---|---|---:|
-| Identity & Access | users, otp_verifications, academic_levels, groups, ban_records | 5 |
-| Courses | courses, lectures, sections, educational_files, ai_summaries, content_views | 6 |
-| Schedule Builder | semesters, course_schedule_options, student_schedules, schedule_selections, one_time_schedule_changes, schedule_confirmation_history, schedule_modification_history | 7 |
-| Assignments | assignments, assignment_submission_statuses | 2 |
-| Exams | exams | 1 |
-| Projects & Teams | projects, teams, team_members, team_invitations, team_join_requests | 5 |
-| Notifications | notifications, notification_recipients, notification_preferences, push_subscriptions | 4 |
-| Audit Log | audit_logs | 1 |
-| Admin Dashboard | None | 0 |
-| Total | Logical business tables; excludes infrastructure | 31 |
+| الهوية والوصول (`Identity & Access`) | `users`, `otp_verifications`, `academic_levels`, `groups`, `ban_records` | 5 |
+| المقررات الدراسية (`Courses`) | `courses`, `lectures`, `sections`, `educational_files`, `ai_summaries`, `content_views` | 6 |
+| بناء الجدول (`Schedule Builder`) | `semesters`, `course_schedule_options`, `student_schedules`, `schedule_selections`, `one_time_schedule_changes`, `schedule_confirmation_history`, `schedule_modification_history` | 7 |
+| التكليفات (`Assignments`) | `assignments`, `assignment_submission_statuses` | 2 |
+| الامتحانات (`Exams`) | `exams` | 1 |
+| المشاريع والفرق (`Projects & Teams`) | `projects`, `teams`, `team_members`, `team_invitations`, `team_join_requests` | 5 |
+| الإشعارات (`Notifications`) | `notifications`, `notification_recipients`, `notification_preferences`, `push_subscriptions` | 4 |
+| سجل التدقيق (`Audit Log`) | `audit_logs` | 1 |
+| لوحة تحكم المسؤول (`Admin Dashboard`) | لا يوجد | 0 |
+| الإجمالي | جداول الأعمال المنطقية؛ باستثناء جداول البنية التحتية | 31 |
 
-Courses owns course_schedule_options and one_time_schedule_changes despite their documentation in Schedule Builder. Semester ownership remains an architecture decision. No new business table is presently recommended; infrastructure needs may change this assessment.
+تمتلك وحدة المقررات (`Courses`) الجدولين `course_schedule_options` و`one_time_schedule_changes` رغم توثيقهما ضمن تصميم وحدة بناء الجدول (`Schedule Builder`). وتبقى ملكية الفصل الدراسي (`Semester`) قرارًا معماريًا مفتوحًا. لا يُوصى حاليًا بإضافة أي جدول أعمال جديد، وقد تغيّر احتياجات البنية التحتية هذا التقييم.
 
-## 3. Review results and engineering decisions
+## 3. نتائج المراجعة والقرارات الهندسية
 
-### R01 — Requirements and access
-- Retain exam conflict checks on exam creation and applicable edits; do not add exam conflict validation to schedule confirmation. This intentionally does not guarantee that later course selections cannot introduce an exam overlap.
-- Confirmed weekly schedule totals: 13–21 hours, including zero-credit courses. Calculate totals from selections.
-- Retain course access when administrative changes make a previously confirmed schedule incomplete. Persisted course selections, not completeness, determine enrollment; enforce account and role authorization separately. This interpretation was approved during review, not written back to PRDs.
+### R01 — المتطلبات وصلاحيات الوصول
+- الإبقاء على فحوصات تعارض الامتحانات عند إنشاء الامتحان والتعديلات المطبّقة عليه؛ ويُمنع إضافة تحقق تعارض الامتحانات إلى عملية تأكيد الجدول الدراسي. هذا يعني عن قصد أنه لا يُضمن عدم تسبب اختيارات المقررات اللاحقة في تداخل مواعيد الامتحانات.
+- إجمالي ساعات الجدول الأسبوعي المؤكد: من 13 إلى 21 ساعة معتمدة، شاملة المقررات ذات الساعات المعتمدة الصفرية، على أن يُحسب الإجمالي من الاختيارات.
+- الإبقاء على وصول الطالب إلى المقرر الدراسي عندما تؤدي تغييرات إدارية إلى جعل جدول مؤكد سابقًا غير مكتمل. فالاختيارات المحفوظة للمقررات — لا اكتمال الجدول — هي التي تحدد التسجيل؛ مع فرض تفويض الحساب والدور بشكل منفصل. اعتُمد هذا التفسير أثناء المراجعة ولم يُكتب مرة أخرى داخل وثائق `PRD`.
 
-### R02 — Types and nullability
-Retain unsigned BIGINT identifiers, matching FK types, VARCHAR(11) student IDs and Egyptian phone numbers, unsigned credit hours and numbering, UTC DATETIME timestamps, and meaningful nullable fields. Use a supported MySQL release that enforces CHECK constraints; verify Laravel migration output rather than assuming timestamps() creates DATETIME. Use explicit dateTime definitions where required. Keep InnoDB and utf8mb4_unicode_ci. Validate lengths, unsigned ranges and strict SQL mode. TIME columns used for clock times require valid local clock ranges, not arbitrary MySQL duration values.
+### R02 — الأنواع وقابلية القيمة الفارغة (`Nullability`)
+الإبقاء على المعرّفات من نوع `BIGINT UNSIGNED`، وأنواع المفاتيح الأجنبية المطابقة لها، والرقم الجامعي (`Student ID`) وأرقام الهواتف المصرية من نوع `VARCHAR(11)`، والساعات المعتمدة والأرقام التسلسلية غير السالبة (`UNSIGNED`)، والطوابع الزمنية `DATETIME` بتوقيت `UTC`، والحقول القابلة للقيمة الفارغة ذات المعنى المحدد. يجب استخدام إصدار مدعوم من MySQL يفرض قيود `CHECK`، والتحقق من مخرجات Laravel Migrations بدلًا من افتراض أن `timestamps()` تنشئ أعمدة `DATETIME`؛ مع استخدام تعريفات `dateTime` صريحة عند الحاجة. الإبقاء على `InnoDB` و`utf8mb4_unicode_ci`، والتحقق من الأطوال والنطاقات غير السالبة ووضع SQL الصارم (`Strict SQL Mode`). وتتطلب أعمدة `TIME` المستخدمة لأوقات الساعة نطاقات ساعة محلية صالحة، لا قيم مدة MySQL عشوائية.
 
-### R03 — Relationships
-All FKs use ON UPDATE RESTRICT. Use RESTRICT for shared references requiring coordinated deletion, CASCADE for dependent records and SET NULL for historical references or invalidated schedule options. Replace standalone team_members.team_id FK with approved composite FK (team_id, project_id) -> teams(id, project_id), ON DELETE CASCADE, ON UPDATE RESTRICT. Retain UNIQUE teams(id, project_id) and child INDEX(team_id, project_id); remove redundant standalone team_id index. Retain separate project FK per existing design and explicitly delete memberships before deleting projects. No new columns needed for this change.
+### R03 — العلاقات
+تستخدم جميع المفاتيح الأجنبية القيد `ON UPDATE RESTRICT`. يُستخدم `RESTRICT` للمراجع المشتركة التي تتطلب حذفًا منسّقًا، و`CASCADE` للسجلات التابعة، و`SET NULL` للمراجع التاريخية أو خيارات الجدول المُبطلة. يجب استبدال المفتاح الأجنبي المستقل `team_members.team_id` بالمفتاح الأجنبي المركّب المعتمد `(team_id, project_id) -> teams(id, project_id)` مع `ON DELETE CASCADE` و`ON UPDATE RESTRICT`. يجب الاحتفاظ بقيد `UNIQUE teams(id, project_id)` وفهرس الجدول الابن `INDEX(team_id, project_id)`، وإزالة الفهرس المستقل المكرر على `team_id`. يُحتفظ بالمفتاح الأجنبي المنفصل للمشروع وفق التصميم الحالي، مع حذف العضويات صراحةً قبل حذف المشاريع. لا حاجة لأي أعمدة جديدة لهذا التغيير.
 
-### R04 — Constraints
-Preserve existing unique keys, XOR parent constraints for educational_files, ai_summaries and content_views, positive numbering/file size/capacity checks, assignment status/timestamp consistency, semester bounds and valid time ranges, and nonempty exam topics array. Laravel validates individual topic strings, schedule option course/type, role restrictions, team leader membership, eligibility and capacity. Unique keys are necessary but not sufficient for concurrency-sensitive invariants.
+### R04 — القيود (`Constraints`)
+الحفاظ على مفاتيح التفرد (`UNIQUE`) القائمة، وقيود `XOR` للأب في جداول `educational_files` و`ai_summaries` و`content_views`، وفحوصات إيجابية الأرقام التسلسلية وحجم الملف والسعة، واتساق الحالة والطابع الزمني في التكليفات، وحدود الفصل الدراسي ونطاقات الوقت الصالحة، وعدم فراغ مصفوفة موضوعات الامتحان. يتحقق Laravel من سلاسل الموضوعات الفردية، ومقرر/نوع خيار الجدول، وقيود الأدوار، وعضوية قائد الفريق، والأهلية، والسعة. مفاتيح التفرد ضرورية ولكنها غير كافية وحدها لضمان الثوابت الحساسة للتزامن (`Concurrency-Sensitive Invariants`).
 
-### R05 — Indexes
-Retain documented indexes; avoid duplicate leading-prefix FK indexes when already supported. Review schedule course-to-student lookup, recipient reads and counts, status scheduler scans, history queries and chronological ordering with EXPLAIN on representative data. Contains searches with leading wildcards and NULL-last marks sorting may require scans or sorting. Do not claim measured performance before testing.
+### R05 — الفهارس (`Indexes`)
+الاحتفاظ بالفهارس الموثّقة وتجنب فهارس البادئة المكررة للمفاتيح الأجنبية متى كانت مدعومة بالفعل. يجب مراجعة استعلامات البحث من المقرر إلى الطالب في الجدول، وقراءة المستلمين وعداداتهم في الإشعارات، وعمليات مسح مجدول الحالات، واستعلامات السجل التاريخي، والترتيب الزمني باستخدام `EXPLAIN` على بيانات تمثيلية. قد تتطلب عمليات البحث بالاحتواء ذات المحارف البدل البادئة (`Leading Wildcards`) وترتيب الدرجات بوضع `NULL` في النهاية عمليات مسح أو فرز إضافية. يُمنع ادعاء قياس الأداء قبل إجراء الاختبار الفعلي.
 
-### R06 — Atomicity and concurrency
-- Serialize competing schedule confirmations and administrative option/credit changes using a consistent lock order; revalidate within the transaction.
-- Lock teams for membership capacity and leadership operations. Unique(project_id,user_id) prevents duplicate memberships across teams. Recheck eligibility and capacity at commit time; handle deadlocks with bounded retries.
-- Protect exam checks against concurrent inserts even when no matching row exists; use a stable locking target and consistent ordering. Exact lock implementation belongs to detailed architecture.
-- Serialize semester start/end and term-scoped writes using a stable lifecycle lock, including when no active semester exists. Preserve one-active-term invariant.
-- Assignment deadline edits, confirmation and expiry jobs must use atomic conditional writes or locking and recheck deadline.
-- OTP issuance, consumption, attempts and rate limits must be concurrency-safe. Old codes must be unusable; no plaintext OTP storage.
-- Required administrative audit writes share the business mutation transaction. Dispatch external delivery only after commit.
+### R06 — الذرّية والتزامن (`Atomicity & Concurrency`)
+- تسلسل عمليات تأكيد الجدول المتنافسة وتغييرات الخيارات/الساعات الإدارية باستخدام ترتيب أقفال (`Lock Order`) متسق، مع إعادة التحقق داخل المعاملة.
+- قفل الفرق (`Lock Teams`) عند عمليات سعة العضوية والقيادة. يمنع القيد `UNIQUE(project_id,user_id)` العضويات المكررة عبر الفرق. يجب إعادة التحقق من الأهلية والسعة وقت اعتماد المعاملة (`Commit Time`)، ومعالجة حالات الجمود (`Deadlocks`) بمحاولات إعادة محدودة (`Bounded Retries`).
+- حماية فحوصات تعارض الامتحانات من الإدراجات المتزامنة حتى عند عدم وجود صف مطابق؛ باستخدام هدف قفل مستقر وترتيب متسق. تنتمي آلية القفل التفصيلية إلى مرحلة المعمارية التفصيلية.
+- تسلسل عمليتي بدء وإنهاء الفصل الدراسي والكتابات المرتبطة بالفصل باستخدام قفل دورة حياة مستقر، حتى عندما لا يوجد فصل دراسي نشط، للحفاظ على ثابت وجود فصل نشط واحد فقط.
+- يجب أن تستخدم تعديلات الموعد النهائي للتكليفات وعمليات التأكيد ومهام انتهاء المهلة كتابات شرطية ذرّية أو أقفالًا مع إعادة فحص الموعد النهائي.
+- يجب أن تكون عمليات إصدار `OTP` واستهلاكه ومحاولاته وتحديد المعدل (`Rate Limiting`) آمنة ضد التزامن، مع ضمان عدم قابلية استخدام الرموز القديمة، ومنع تخزين `OTP` كنص عادي (`Plaintext`).
+- تشترك كتابات سجل التدقيق الإداري الإلزامية في نفس معاملة تعديل البيانات. ويجب إرسال التسليم الخارجي فقط بعد اعتماد المعاملة (`After Commit`).
 
-### R07 — Ownership and derived data
-Schedule Builder owns persisted enrollment. Do not duplicate credit totals, team member counts or notification counters. Historical snapshots in ban_records and audit_logs and the team_members.project_id redundancy are intentional. Admin Dashboard remains a read/query layer, not an independent data owner.
+### R07 — الملكية والبيانات المشتقة
+تمتلك وحدة بناء الجدول (`Schedule Builder`) التسجيل المحفوظ. يُمنع تكرار تخزين إجمالي الساعات المعتمدة أو أعداد أعضاء الفرق أو عدادات الإشعارات. وتُعدّ اللقطات التاريخية في `ban_records` و`audit_logs` والتكرار المتعمد لعمود `team_members.project_id` مقصودة بالتصميم. وتبقى لوحة تحكم المسؤول (`Admin Dashboard`) طبقة قراءة/استعلام، لا مالكًا مستقلًا للبيانات.
 
-### R08 — Account deletion
-Hard delete only eligible accounts; respect the approved ban restriction and resolve conflicting older documents before coding. Identity coordinates cleanup of course views, schedules/history, assignment statuses, memberships/invitations/requests and leadership, notification recipients/preferences/subscriptions and OTPs. Preserve ban/audit snapshots; nullable historical references use SET NULL. All MySQL changes share one transaction. Redis revocation and external side effects need failure recovery; authentication must reject deleted/banned users even if session revocation fails. Prevent concurrent writes for the deleting account.
+### R08 — حذف الحساب
+يُحذف نهائيًا (`Hard Delete`) فقط الحساب المؤهل؛ مع احترام قيد الحظر المعتمد وحسم تعارض الوثائق الأقدم قبل البرمجة. تنسّق وحدة الهوية والوصول تنظيف مشاهدات المقررات، والجداول وسجلاتها التاريخية، وحالات التكليفات، والعضويات والدعوات والطلبات والقيادة، ومستلمي الإشعارات وتفضيلاتها واشتراكاتها، ورموز `OTP`. يُحتفظ بلقطات الحظر وسجل التدقيق، وتستخدم المراجع التاريخية القابلة للقيمة الفارغة القيد `SET NULL`. تشترك جميع تغييرات MySQL في معاملة واحدة. وتتطلب عملية إلغاء جلسات Redis والآثار الجانبية الخارجية آلية استرداد عند الفشل؛ ويجب أن ترفض المصادقة (`Authentication`) المستخدمين المحذوفين أو المحظورين حتى لو فشل إلغاء الجلسة. كما يجب منع الكتابات المتزامنة للحساب الجاري حذفه.
 
-### R09 — Semester lifecycle
-Retain users, lookup records, course definitions, ban history, audit records, notification preferences/subscriptions, and unexpired account/system/announcement notifications. Delete academic content, file/summary metadata, views, schedules and histories, regular options and exceptions, assignments and statuses, exams, projects and teams, and academic notification categories. Delete in dependency-safe order. Preserve ended semester rows pending retention decision. Gate writes and stale jobs by the active semester identity; do not allow queued work from an ended term to recreate operational data. Physical file removal is after commit with retry/reconciliation. Confirm any conflicting reset wording before destructive implementation.
+### R09 — دورة حياة الفصل الدراسي (`Semester Lifecycle`)
+يُحتفظ بالمستخدمين، وسجلات القيم المرجعية (`Lookup Records`)، وتعريفات المقررات، وسجل الحظر، وسجلات التدقيق، وتفضيلات واشتراكات الإشعارات، وإشعارات الحساب/النظام/الإعلانات غير المنتهية. وتُحذف المحتويات الأكاديمية، والبيانات الوصفية للملفات والملخصات، والمشاهدات، والجداول وسجلاتها التاريخية، والخيارات المنتظمة والاستثناءات، والتكليفات وحالاتها، والامتحانات، والمشاريع والفرق، وفئات الإشعارات الأكاديمية. يتم الحذف بترتيب آمن يراعي التبعيات (`Dependency-Safe Order`). ويُحتفظ بصفوف الفصول الدراسية المنتهية لحين البتّ في قرار الاحتفاظ بها. يجب تقييد الكتابات والمهام المتقادمة بهوية الفصل الدراسي النشط؛ ويُمنع السماح للمهام المصفوفة في الطابور (`Queued Work`) من فصل منتهٍ بإعادة إنشاء بيانات تشغيلية. تتم إزالة الملفات الفعلية بعد اعتماد المعاملة مع آليات إعادة المحاولة والتسوية (`Retry/Reconciliation`). يجب تأكيد أي صياغة متعارضة حول إعادة الضبط قبل أي تنفيذ مُدمّر للبيانات.
 
-### R10 — Time
-System timestamps/deadlines use UTC DATETIME; academic weekly times and occurrence/exam DATE/TIME values represent Africa/Cairo local civil time. Convert scheduled local dates/times to instants for expiry checks; test DST transitions and boundary conditions. This is an engineering convention selected for consistent implementation, not a new functional requirement.
+### R10 — التوقيت
+تستخدم الطوابع الزمنية للنظام والمواعيد النهائية نوع `DATETIME` بتوقيت `UTC`؛ بينما تمثل الأوقات الأسبوعية الأكاديمية وقيم `DATE`/`TIME` للاستثناءات والامتحانات التوقيت المدني المحلي (`Africa/Cairo`). يجب تحويل التواريخ والأوقات المحلية المجدولة إلى لحظات زمنية (`Instants`) عند فحوصات انتهاء الصلاحية، مع اختبار انتقالات التوقيت الصيفي (`DST`) والحالات الحدية. ويُعدّ هذا اصطلاحًا هندسيًا اختير لاتساق التنفيذ، وليس متطلبًا وظيفيًا جديدًا.
 
-### R11 — Storage and delivery
-Keep PDF and AI JSON files outside MySQL. Stage uploads, publish metadata only when valid, and compensate for failed storage or database operations. Delete or invalidate AI summaries when their source file disappears; regenerate only for the current source version. Exact file version/race handling belongs to architecture. Push delivery checks current user status, permission, preference and subscription ownership; remove confirmed invalid subscriptions. Do not expose endpoints or encryption secrets. Use after-commit dispatch and define retries, deduplication and durable recovery; after-commit alone is not a guarantee of delivery.
+### R11 — التخزين والتسليم
+يجب حفظ ملفات PDF وملخصات JSON الخاصة بالذكاء الاصطناعي خارج MySQL. تُجهَّز الرفوعات في منطقة مرحلية (`Stage Uploads`)، ولا تُنشر البيانات الوصفية إلا عند التحقق من صحتها، مع تنفيذ إجراءات تعويضية (`Compensate`) عند فشل عمليات التخزين أو قاعدة البيانات. يجب حذف أو إبطال ملخصات الذكاء الاصطناعي عند اختفاء ملفها المصدر، وإعادة التوليد فقط للإصدار المصدر الحالي؛ وتنتمي تفاصيل إدارة إصدارات الملفات وحالات التسابق إلى مرحلة المعمارية. يتحقق تسليم إشعارات الدفع (`Push Delivery`) من حالة المستخدم الحالية والصلاحية والتفضيلات وملكية الاشتراك، مع إزالة الاشتراكات غير الصالحة المؤكدة. يُمنع كشف نقاط النهاية (`Endpoints`) أو أسرار التشفير. يجب استخدام الإرسال بعد اعتماد المعاملة (`After-Commit Dispatch`) وتحديد سياسات إعادة المحاولة ومنع التكرار والاسترداد الدائم؛ فالإرسال بعد الاعتماد وحده لا يضمن التسليم.
 
-## 4. Module-specific remaining items
+## 4. البنود المتبقية الخاصة بكل وحدة
 
-| Module | Finding / next action |
+| الوحدة | النتيجة / الإجراء التالي |
 |---|---|
-| Identity & Access | Enforce one Owner and one active ban cycle using concurrency-safe services; verify role-dependent academic profile requirements and OTP retention. Older PRD wording about deleting banned accounts and ban reasons conflicts with documented later design decisions. Preserve files unchanged and resolve precedence explicitly before implementation. |
-| Courses | Required file on initial creation is application-enforced; independent file deletion must not expose stale AI summaries. Determine whether informational prerequisites and earlier ownership document's course attributes are represented in the authoritative PRD; do not invent schema fields. |
-| Schedule Builder | Exact lifecycle owner and ended-semester retention unresolved. Multiple active exceptions for one occurrence and exception history after deleting parent option require PRD-based clarification. Nullable option references are intentional. |
-| Assignments | Recommend lazy status creation: derive missing status from current deadline and persist on mutation, use left joins for admin lists. Confirm deadline-extension-to-still-expired behavior against PRD; no late confirmation. Scheduler cannot update missing rows. |
-| Exams | Retain schema and conflict scope. Define expiry boundary and course-change notification recipients from existing requirements. No new exam conflict rule for schedules. |
-| Projects & Teams | Composite FK cleanup specified in R03. Pending invitation/request handling and exact lock order remain open. Projects audit coverage differs between its design document and later delegated Audit Log PRD; do not silently expand scope. |
-| Notifications | Ensure promoted/demoted users have correct preference lifecycle; verify subscription re-registration, shared-browser ownership, queue retries and recipient snapshot consistency. Account/system event triggers not fully specified; do not add events arbitrarily. |
-| Audit Log | Preserve append-only behavior apart from retention and FK nullification. Retain 365-day policy. Reconcile exact audit coverage with each PRD; allowlist snapshots and exclude credentials, OTPs, tokens and push secrets. |
-| Admin Dashboard | Query existing module data. Older dashboard references project deadlines, absent from current project design; no new project deadline field authorized. |
+| الهوية والوصول (`Identity & Access`) | فرض وجود مالك (`Owner`) واحد فقط ودورة حظر نشطة واحدة عبر خدمات آمنة ضد التزامن؛ والتحقق من متطلبات الملف الأكاديمي المعتمدة على الدور وسياسة الاحتفاظ برموز `OTP`. تتعارض صياغة `PRD` أقدم بشأن حذف الحسابات المحظورة وأسباب الحظر مع قرارات التصميم الموثّقة لاحقًا؛ يجب الإبقاء على الملفات دون تغيير وحسم أولوية المرجعية صراحةً قبل التنفيذ. |
+| المقررات الدراسية (`Courses`) | إلزامية وجود ملف عند الإنشاء الأولي تُفرض في طبقة التطبيق؛ ويجب ألا يكشف الحذف المستقل للملف عن ملخصات ذكاء اصطناعي قديمة (`Stale`). يجب تحديد ما إذا كانت المتطلبات السابقة الإرشادية وسمات المقررات الواردة في وثيقة الملكية السابقة ممثّلة في وثيقة `PRD` المعتمدة، دون اختراع حقول جديدة في المخطط. |
+| بناء الجدول (`Schedule Builder`) | لم يُحسم بعد المالك الدقيق لدورة الحياة وسياسة الاحتفاظ بالفصول المنتهية. كما تتطلب مسألة تعدد الاستثناءات النشطة لحدوث واحد وسجل الاستثناءات بعد حذف الخيار الأب توضيحًا مستندًا إلى `PRD`. المراجع القابلة للقيمة الفارغة للخيارات مقصودة بالتصميم. |
+| التكليفات (`Assignments`) | يُوصى بالإنشاء الكسول (`Lazy Creation`) للحالات: استنتاج الحالة الغائبة من الموعد النهائي الحالي وحفظها عند التعديل، واستخدام `LEFT JOIN` لقوائم المسؤولين. يجب تأكيد سلوك تمديد الموعد النهائي إلى وقت لا يزال منتهيًا مقابل وثيقة `PRD`؛ ويُمنع التأكيد المتأخر. لا يستطيع المجدول تحديث الصفوف غير الموجودة. |
+| الامتحانات (`Exams`) | الاحتفاظ بالمخطط ونطاق فحص التعارض. تحديد الحد الفاصل لانتهاء الصلاحية ومستلمي إشعارات تغيير المقرر استنادًا إلى المتطلبات القائمة. لا توجد قاعدة جديدة لتعارض الامتحانات مع الجداول الدراسية. |
+| المشاريع والفرق (`Projects & Teams`) | تم تحديد تنظيف المفتاح الأجنبي المركّب في `R03`. تبقى معالجة الدعوات والطلبات المعلّقة وترتيب الأقفال الدقيق قرارات مفتوحة. وتختلف تغطية التدقيق للمشاريع بين وثيقة تصميمها ووثيقة `PRD` المفوّضة لاحقًا لسجل التدقيق؛ ويُمنع توسيع النطاق ضمنيًا. |
+| الإشعارات (`Notifications`) | ضمان دورة حياة صحيحة للتفضيلات عند ترقية المستخدمين أو خفض أدوارهم؛ والتحقق من إعادة تسجيل الاشتراكات، وملكية المتصفح المشترك، ومحاولات إعادة الطابور (`Queue Retries`)، واتساق لقطات المستلمين. محفّزات أحداث الحساب/النظام غير محددة بالكامل؛ ويُمنع إضافة أحداث بشكل عشوائي. |
+| سجل التدقيق (`Audit Log`) | الحفاظ على سلوك الإلحاق فقط (`Append-Only`) باستثناء سياسة الاحتفاظ وتصفير المفتاح الأجنبي. الإبقاء على سياسة 365 يومًا. مطابقة التغطية الدقيقة للتدقيق مع كل وثيقة `PRD`؛ واستخدام قوائم سماح للقطات واستبعاد بيانات الاعتماد ورموز `OTP` والرموز المميزة (`Tokens`) وأسرار إشعارات الدفع. |
+| لوحة تحكم المسؤول (`Admin Dashboard`) | الاستعلام من بيانات الوحدات القائمة. تشير وثائق أقدم للوحة التحكم إلى مواعيد نهائية للمشاريع، وهي غير موجودة في التصميم الحالي للمشاريع؛ ولا يُصرّح بإضافة حقل جديد لموعد نهائي للمشروع. |
 
-## 5. Final decision register
+## 5. سجل القرارات النهائي
 
-- KEEP: 31-table logical baseline, existing PRDs, approved key types, constraints, retention and module boundaries.
-- CHANGE AT MIGRATION DESIGN: remove redundant team_members standalone team FK/index in favor of approved composite relationship; explicitly declare DATETIME timestamps and nonduplicated supporting indexes.
-- IMPLEMENT: atomic mutations, lock ordering, authorization, safe file lifecycle and after-commit delivery with recovery.
-- DEFER: exact technical mechanisms and genuine ambiguities listed above. No PRD modifications authorized by this review.
+- `KEEP` (الإبقاء): خط الأساس المنطقي المكون من 31 جدولًا، ووثائق `PRD` الحالية، وأنواع المفاتيح المعتمدة، والقيود، وسياسات الاحتفاظ، وحدود الوحدات.
+- `CHANGE AT MIGRATION DESIGN` (التعديل عند تصميم الترحيلات): إزالة المفتاح الأجنبي والفهرس المستقل المكرر للفريق في `team_members` لصالح العلاقة المركّبة المعتمدة؛ والتصريح الصريح بأعمدة `DATETIME` للطوابع الزمنية والفهارس الداعمة غير المكررة.
+- `IMPLEMENT` (التنفيذ): التعديلات الذرّية (`Atomic Mutations`)، وترتيب الأقفال، والتفويض (`Authorization`)، ودورة حياة آمنة للملفات، والتسليم بعد اعتماد المعاملة مع آليات الاسترداد.
+- `DEFER` (التأجيل): الآليات التقنية التفصيلية وحالات الغموض الحقيقية المدرجة أعلاه. لا يُصرّح بأي تعديل على وثائق `PRD` بموجب هذه المراجعة.
 
-## 6. Verification gates
+## 6. بوابات التحقق (`Verification Gates`)
 
-Before release: reconcile authoritative PRD versions and conflicting requirements; generate consolidated ERD and migration dependency order; run migrations and rollbacks on the target MySQL version; test FK deletion paths, CHECK and UNIQUE violations, concurrent writes, account deletion rollback, term reset and stale jobs, timezone boundaries, authorization, retention and file/queue failures; inspect EXPLAIN plans using representative data.
+قبل الإطلاق: مطابقة نسخ وثائق `PRD` المعتمدة والمتطلبات المتعارضة؛ وإعداد مخطط علاقات الكيانات الموحّد (`Consolidated ERD`) وترتيب تبعيات الترحيلات؛ وتشغيل الترحيلات والتراجع عنها (`Rollbacks`) على إصدار MySQL المستهدف؛ واختبار مسارات حذف المفاتيح الأجنبية، وانتهاكات `CHECK` و`UNIQUE`، والكتابات المتزامنة، والتراجع عن حذف الحساب، وإعادة ضبط الفصل الدراسي والمهام المتقادمة، وحدود المناطق الزمنية، والتفويض، وسياسة الاحتفاظ، وأعطال الملفات والطوابير؛ وفحص خطط `EXPLAIN` باستخدام بيانات تمثيلية.
 
-## 7. Outcome and next phase
+## 7. النتيجة والمرحلة التالية
 
-Logical schema review documented. No runtime database, migration tests, benchmark or full line-by-line comparison of every PRD was performed. This is not a claim of full verification. Preserve the logical baseline; carry unresolved requirement conflicts into a decision register before affected implementation. Next: consolidated ERD and dependency map, then detailed Laravel modular architecture, API design, security design and implementation planning.
+تم توثيق المراجعة المنطقية للمخطط. لم يُجرَ تشغيل فعلي لقاعدة بيانات أو اختبارات ترحيل أو قياسات أداء (`Benchmarks`) أو مقارنة شاملة سطرًا بسطر لكل وثيقة `PRD`؛ ولا يُعدّ هذا ادعاءً بالتحقق الكامل. يجب الحفاظ على خط الأساس المنطقي ونقل تعارضات المتطلبات غير المحسومة إلى سجل القرارات قبل تنفيذ الأجزاء المتأثرة. المرحلة التالية: مخطط `ERD` الموحّد وخريطة التبعيات، ثم المعمارية المعيارية التفصيلية في Laravel، وتصميم واجهات برمجة التطبيقات (`API Design`)، والتصميم الأمني، وتخطيط التنفيذ.

@@ -1,18 +1,18 @@
-# SIM Platform — Detailed Software Architecture
+# منصة SIM — المعمارية البرمجية التفصيلية (`Detailed Software Architecture`)
 
-**Status:** Approved architectural direction; implementation and verification pending  
-**Date:** 2026-11-26  
-**Scope:** Laravel backend for the Software Industry & Multimedia (SIM) platform, Faculty of Science, Alexandria University.
+**الحالة:** توجه معماري معتمد؛ التنفيذ والتحقق معلّقان  
+**التاريخ:** 2026-11-26  
+**النطاق:** الواجهة الخلفية (`Laravel` backend) لمنصة صناعة البرمجيات والوسائط المتعددة (SIM)، كلية العلوم، جامعة الإسكندرية.
 
-## 0. Purpose and authority
+## 0. الغرض والمرجعية
 
-This document consolidates the twelve detailed architecture topics approved by the Owner. It is a code-organization and engineering reference, not a replacement for the module PRDs, database designs, module boundaries, communication rules, data ownership rules, or unified ERD. No business requirements or database tables are added or changed by this document. Where older documents conflict, resolve the authoritative requirement before implementing the affected operation; do not silently reinterpret it.
+تُوحّد هذه الوثيقة موضوعات المعمارية التفصيلية الاثني عشر التي اعتمدها المالك (`Owner`). وهي مرجع لتنظيم الشيفرة البرمجية والهندسة البرمجية، وليست بديلًا عن وثائق متطلبات الوحدات (`PRDs`)، أو تصاميم قواعد البيانات، أو حدود الوحدات (`Module Boundaries`)، أو قواعد التواصل، أو قواعد ملكية البيانات، أو مخطط `ERD` الموحّد. لا تُضاف أو تُعدَّل أي متطلبات عمل أو جداول قاعدة بيانات بموجب هذه الوثيقة. وعند وجود تعارض بين الوثائق الأقدم، يجب (إلزامي) حسم المتطلب المرجعي المعتمد قبل تنفيذ العملية المتأثرة؛ ولا يجوز إعادة تفسيره بصمت.
 
-The platform uses React (Arabic RTL interface), a single Laravel backend, MySQL/InnoDB, Redis, Laravel Reverb and external integrations for email, web push and Gemini. Students, Admins and the single Owner use the same application. There is no university registration-system integration.
+تعتمد المنصة على `React` (واجهة عربية بنمط `RTL`)، وواجهة خلفية واحدة مبنية بـ `Laravel`، و`MySQL/InnoDB`، و`Redis`، و`Laravel Reverb`، بالإضافة إلى تكاملات خارجية للبريد الإلكتروني وإشعارات الويب (`Web Push`) و`Gemini`. يستخدم الطلاب (`Students`) والمسؤولون (`Admins`) والمالك الوحيد (`Owner`) التطبيق نفسه. ولا يوجد تكامل مع نظام التسجيل الجامعي.
 
-## 1. Laravel Modular Monolith Structure
+## 1. هيكل `Laravel Modular Monolith`
 
-Use native Laravel facilities, PHP namespaces, Composer autoloading, service providers and the service container. No third-party modular framework is required. Deploy one backend application with supporting worker and realtime processes; these are not separate business microservices.
+تُستخدم إمكانات `Laravel` الأصلية، ومساحات الأسماء في PHP (`PHP namespaces`)، والتحميل التلقائي عبر `Composer autoloading`، ومزودو الخدمات (`Service Providers`)، وحاوية الخدمات (`Service Container`). لا حاجة لاستخدام أي إطار عمل خارجي للوحدات (`Modular framework`). يُنشَر تطبيق واجهة خلفية واحد مع عمليات مساندة للعمال (`Worker`) والاتصال الفوري (`Realtime`)؛ وهذه ليست خدمات مصغّرة مستقلة للأعمال (`Microservices`).
 
 ```text
 app/
@@ -43,24 +43,24 @@ composer.json
 artisan
 ```
 
-| Business module | Ownership |
+| الوحدة التجارية (`Business module`) | الملكية |
 |---|---|
-| IdentityAccess | Accounts, authentication, authorization, OTP, levels/groups, bans, sessions and presence |
-| Courses | Course definitions, learning content, weekly options, one-time changes, files, AI summaries and content analytics |
-| UserSchedule | Student course selections, weekly schedule, confirmation, validity and history |
-| Assignments | Assignments, deadlines and submission tracking |
-| Exams | Exams, time conflicts and exam visibility |
-| ProjectsTeams | Projects, teams, membership, leaders, invitations and requests |
-| Notifications | Notifications, recipients, read state, preferences and push subscriptions |
-| AuditLog | Administrative history and historical snapshots |
+| `IdentityAccess` | الحسابات، المصادقة (`Authentication`)، التفويض (`Authorization`)، رموز `OTP`، المستويات/المجموعات، الحظر (`Bans`)، الجلسات (`Sessions`)، والحضور المتصل (`Presence`) |
+| `Courses` | تعريفات المقررات الدراسية، المحتوى التعليمي، الخيارات الأسبوعية، التغييرات لمرة واحدة، الملفات، ملخصات الذكاء الاصطناعي (`AI summaries`)، وتحليلات المحتوى |
+| `UserSchedule` | اختيارات الطالب للمقررات الدراسية، الجدول الأسبوعي، الاعتماد (`Confirmation`)، الصلاحية (`Validity`)، والسجل التاريخي |
+| `Assignments` | التكليفات، المواعيد النهائية، وتتبع التسليم |
+| `Exams` | الامتحانات، التعارضات الزمنية، وظهور الامتحانات |
+| `ProjectsTeams` | المشروعات، الفرق، العضويات، القادة، الدعوات، وطلبات الانضمام |
+| `Notifications` | الإشعارات، المستلمون، حالة القراءة، التفضيلات، واشتراكات الدفع (`Push subscriptions`) |
+| `AuditLog` | السجل التاريخي الإداري واللقطات التاريخية (`Snapshots`) |
 
-AdminDashboard is read-only and owns no business tables. SemesterManagement is the ninth business module and owns semesters. Shared provides technical capabilities. The 31-table logical baseline remains unchanged.
+وحدة `AdminDashboard` مخصصة للقراءة فقط ولا تمتلك أي جداول أعمال. وتُعد `SemesterManagement` الوحدة التجارية التاسعة وتمتلك جدول `semesters`. أما `Shared` فتوفّر القدرات التقنية. ويبقى الخط الأساسي المنطقي المكوّن من 31 جدولًا دون تغيير.
 
-Load each module routes.php exactly once from routes/api.php under the v1 prefix; Laravel supplies the api prefix and middleware group. Module providers register bindings, policies and listeners, not duplicate routes. The application registers providers using the mechanism appropriate to the selected Laravel version. Central migrations follow the dependency order in SIM_ERD.md. Namespaces identify classes but do not enforce isolation; dependency rules and tests must enforce it.
+يُحمَّل ملف `routes.php` الخاص بكل وحدة مرة واحدة بالضبط من `routes/api.php` تحت البادئة `v1`؛ حيث يوفّر `Laravel` بادئة `api` ومجموعة `Middleware`. تتولى `Module providers` تسجيل الربط (`Bindings`)، والسياسات (`Policies`)، والمستمعين (`Listeners`)، وليس تكرار المسارات (`Routes`). يُسجّل التطبيق المزوّدين (`Providers`) باستخدام الآلية المناسبة لإصدار `Laravel` المختار. وتتبع ملفات `Migrations` المركزية ترتيب الاعتماديات الوارد في `SIM_ERD.md`. تُعرّف مساحات الأسماء (`Namespaces`) الأصناف لكنها لا تفرض العزل تلقائيًا؛ لذلك يجب (إلزامي) أن تفرض قواعد الاعتمادية والاختبارات الآلية (`Automated Testing`) هذا العزل.
 
-## 2. Internal Module Structure
+## 2. الهيكل الداخلي للوحدة (`Internal Module Structure`)
 
-Illustrative standard layout (create directories only when required):
+مخطط قياسي توضيحي (تُنشأ المجلدات عند الحاجة فقط):
 
 ```text
 Assignments/
@@ -78,60 +78,60 @@ Assignments/
 └── routes.php
 ```
 
-| Component | Responsibility |
+| المكوّن | المسؤولية |
 |---|---|
-| Controllers | HTTP coordination |
-| Models | Eloquent persistence and relationships |
-| Services | Business rules, use cases, orchestration and transactions |
-| Requests | Input validation; may delegate authorization to a policy |
-| Resources | Explicit API response representation |
-| Policies | Resource and operation authorization |
-| Events | Facts about business changes |
-| Listeners | React to events and delegate work to services |
-| Jobs | Queue-executed operations |
-| Exceptions | Meaningful business failures |
-| Providers | Registration and module initialization |
-| routes.php | Module endpoint definitions |
+| `Controllers` | تنسيق طلبات HTTP |
+| `Models` | تخزين `Eloquent` والعلاقات (`Relationships`) |
+| `Services` | قواعد العمل (`Business Rules`)، حالات الاستخدام، التنسيق (`Orchestration`)، والمعاملات (`Transactions`) |
+| `Requests` | التحقق من صحة المدخلات (`Validation`)؛ ويجوز لها تفويض التفويض (`Authorization`) إلى `Policy` |
+| `Resources` | تمثيل استجابة `API` بشكل صريح |
+| `Policies` | تفويض الوصول إلى الموارد والعمليات (`Authorization`) |
+| `Events` | حقائق حول تغييرات الأعمال التي وقعت |
+| `Listeners` | الاستجابة للأحداث وتفويض العمل إلى الخدمات (`Services`) |
+| `Jobs` | العمليات التي تُنفَّذ عبر قوائم الانتظار (`Queues`) |
+| `Exceptions` | حالات الفشل التجارية ذات الدلالة الواضحة |
+| `Providers` | التسجيل وتهيئة الوحدة |
+| `routes.php` | تعريف نقاط النهاية (`API Endpoints`) الخاصة بالوحدة |
 
-Controllers, Models, Services, Requests, Resources and Policies are standard components where relevant. Events, Listeners, Jobs and Exceptions are used for actual requirements rather than generated for every feature. Actions, DTOs, repositories, interfaces and enums are optional, justified by a concrete need. No compulsory separate domain entity or strict four-layer directory hierarchy.
+تُعد `Controllers` و`Models` و`Services` و`Requests` و`Resources` و`Policies` مكوّنات قياسية حيثما كانت ذات صلة. أما `Events` و`Listeners` و`Jobs` و`Exceptions` فتُستخدم للمتطلبات الفعلية بدلًا من توليدها لكل ميزة تلقائيًا. وتُعد `Actions` و`DTOs` و`Repositories` و`Interfaces` و`Enums` اختيارية، وتُبرَّر بوجود حاجة ملموسة. لا يُلزم وجود كيان نطاق منفصل (`Domain Entity`) أو تسلسل مجلدات صارم من أربع طبقات.
 
-## 3. Architectural Patterns
+## 3. الأنماط المعمارية (`Architectural Patterns`)
 
-| Pattern | Decision |
+| النمط (`Pattern`) | القرار |
 |---|---|
-| Modular Monolith | Adopt |
-| Service Layer | Adopt |
-| Active Record | Adopt through Eloquent |
-| Event-driven communication | Adopt for relevant business changes |
-| Dependency Injection | Adopt through Laravel's container |
-| Middleware | Adopt for common request concerns |
-| Repository Pattern | Not required by default |
-| Strict Clean Architecture / full DDD | Not adopted |
-| CQRS / Event Sourcing / Microservices | Not adopted |
+| `Modular Monolith` (التطبيق الأحادي المعياري) | معتمد (`Adopt`) |
+| `Service Layer` (طبقة الخدمات) | معتمد (`Adopt`) |
+| `Active Record` (السجل النشط) | معتمد عبر `Eloquent` |
+| التواصل المعتمد على الأحداث (`Event-driven communication`) | معتمد لتغييرات الأعمال ذات الصلة |
+| حقن الاعتماديات (`Dependency Injection`) | معتمد عبر حاوية `Laravel` |
+| البرمجيات الوسيطة (`Middleware`) | معتمد للشؤون المشتركة للطلبات |
+| نمط المستودع (`Repository Pattern`) | غير مطلوب افتراضيًا |
+| `Strict Clean Architecture` / `Full DDD` | غير معتمد |
+| `CQRS` / `Event Sourcing` / `Microservices` | غير معتمد |
 
-Apply separation of concerns, cohesion, loose coupling, SOLID where useful, KISS and YAGNI. Avoid speculative abstraction and optimization. Events do not constitute event sourcing; MySQL tables remain the source of truth.
+تُطبَّق مبادئ فصل الاهتمامات (`Separation of Concerns`)، والتماسك (`Cohesion`)، والاقتران الضعيف (`Loose Coupling`)، ومبادئ `SOLID` حيثما أفادت، و`KISS` و`YAGNI`. يجب تجنّب التجريد أو التحسين الاستباقي غير المبرَّر. لا تُشكّل الأحداث (`Events`) نظام `Event Sourcing`؛ إذ تبقى جداول `MySQL` هي المصدر الوحيد للحقيقة.
 
-## 4. Dependency Management
+## 4. إدارة الاعتماديات (`Dependency Management`)
 
-Normal HTTP path: Route and middleware → authorization/validation → Controller → Service → owning Model → MySQL. A Resource formats the response. Exact authorization/validation order depends on the route and Form Request configuration.
+مسار طلب HTTP الاعتيادي: المسار و`Middleware` ← التفويض والتحقق (`Authorization/Validation`) ← `Controller` ← `Service` ← `Model` المالك ← `MySQL`. وتقوم `Resource` بتنسيق الاستجابة. يعتمد الترتيب الدقيق بين التفويض والتحقق على تهيئة المسار و`Form Request`.
 
-- Use constructor injection. Laravel resolves concrete classes when possible; register interface bindings only when needed. No custom dependency container.
-- Controllers may use services; services use their own models and explicitly exposed services of other modules. Policies may use relevant data/services. Listeners and jobs delegate to services. Resources format already-loaded data rather than performing hidden queries or mutations.
-- Cross-module queries and required coordinated actions use public service methods. A public service is a defined contract even if no PHP interface is needed. Do not import another module's internal persistence implementation to read or modify its tables.
-- Cross-module foreign keys remain part of the schema. They do not authorize arbitrary cross-module data access. Any cross-owner Eloquent relation used as a navigation mechanism must respect ownership and the public service boundary; no cross-owner writes through relationships.
-- AdminDashboard consumes read services; Shared technical facilities must not depend on business modules. Business rules remain in their owning modules.
-- Prohibit circular constructor/service dependencies. Split a service by responsibility or use an event where the semantics permit it; never use an asynchronous event to hide a required atomic invariant.
-- Test dependencies and event mappings as code becomes available. This is an architectural rule set, not a verified runtime dependency graph.
+- يُستخدم حقن الباني (`Constructor Injection`). يقوم `Laravel` بحل الأصناف الملموسة (`Concrete classes`) متى أمكن؛ ولا تُسجَّل روابط الواجهات (`Interface bindings`) إلا عند الحاجة. لا تُستخدم حاوية اعتماديات مخصّصة.
+- يجوز لـ `Controllers` استخدام `Services`؛ وتستخدم `Services` نماذجها (`Models`) الخاصة والخدمات المُعلَنة صراحةً للوحدات الأخرى. يجوز لـ `Policies` استخدام البيانات أو الخدمات ذات الصلة. تفوّض `Listeners` و`Jobs` العمل إلى `Services`. وتقوم `Resources` بتنسيق البيانات المحمّلة مسبقًا بدلًا من تنفيذ استعلامات مخفية أو تعديلات.
+- تستخدم الاستعلامات عبر الوحدات والإجراءات المنسّقة المطلوبة دوال الخدمات العامة (`Public service methods`). وتُعد الخدمة العامة عقدًا محددًا حتى لو لم تكن هناك حاجة إلى `PHP interface`. يُمنع استيراد طبقة التخزين الداخلية لوحدة أخرى لقراءة جداولها أو تعديلها.
+- تبقى المفاتيح الأجنبية عبر الوحدات (`Cross-module Foreign Keys`) جزءًا من مخطط قاعدة البيانات، لكنها لا تُجيز الوصول العشوائي إلى البيانات عبر الوحدات. وأي علاقة `Eloquent` عبر مالكين تُستخدم كآلية تنقّل يجب (إلزامي) أن تحترم الملكية وحدود الخدمة العامة؛ ويُمنع إجراء أي كتابة عبر المالكين من خلال العلاقات.
+- تستهلك `AdminDashboard` خدمات القراءة؛ ويُمنع أن تعتمد القدرات التقنية في `Shared` على الوحدات التجارية. وتبقى قواعد العمل (`Business Rules`) داخل وحداتها المالكة.
+- يُمنع وجود اعتماديات دائرية (`Circular dependencies`) بين البوانِي أو الخدمات. عند حدوث ذلك، قسّم الخدمة حسب المسؤولية أو استخدم حدثًا حيثما سمحت دلالات العمل بذلك؛ ولا يجوز أبدًا استخدام حدث غير متزامن لإخفاء ثابت ذري (`Atomic invariant`) مطلوب.
+- يجب اختبار الاعتماديات وارتباطات الأحداث مع توفر الشيفرة البرمجية. تمثل هذه القواعد مجموعة قواعد معمارية وليست مخطط اعتماديات تم التحقق منه وقت التشغيل.
 
-Example: Assignments calls a public UserSchedule service to retrieve persisted course IDs; it queries its own assignment records. It does not query schedule selections directly. Course access follows the existing approved schedule semantics, including the distinction between enrollment and schedule validity.
+مثال: تستدعي `Assignments` خدمة عامة في `UserSchedule` لاسترجاع معرّفات المقررات الدراسية المخزّنة؛ ثم تستعلم عن سجلات التكليفات الخاصة بها. ولا تستعلم مباشرة عن اختيارات الجدول. ويتبع الوصول إلى المقررات دلالات الجدول المعتمدة الحالية، بما في ذلك التمييز بين التسجيل في المقرر وصلاحية الجدول.
 
-## 5. Controllers and Services
+## 5. وحدات التحكم والخدمات (`Controllers and Services`)
 
-Use thin controllers: accept validated input, authorize through policies, call a service and return a resource with the appropriate HTTP status. Do not place business rules or transactions in controllers.
+تُستخدم وحدات تحكم رفيعة (`Thin Controllers`): تقبل المدخلات المتحقّق من صحتها، وتُفوّض عبر `Policies`، وتستدعي `Service`، وتُعيد `Resource` مع رمز حالة HTTP المناسب. يُمنع وضع قواعد العمل أو `Database Transactions` داخل `Controllers`.
 
-Services implement cohesive business operations, coordinate other owning services, access Eloquent, manage transactions, and dispatch events/jobs appropriately. Split services by responsibility, not mechanically by table. For example, IdentityAccess may contain authentication, registration, OTP, password, ban, account, session and online presence services. Names are illustrative, not a final class inventory. The approved Session Management Service owns revocation of Redis sessions.
+تُنفّذ `Services` عمليات أعمال متماسكة، وتُنسّق مع الخدمات المالكة الأخرى، وتصل إلى `Eloquent`، وتُدير المعاملات (`Transactions`)، وتُرسل الأحداث والمهام (`Events/Jobs`) بالشكل المناسب. تُقسّم الخدمات حسب المسؤولية وليس آليًا حسب كل جدول. على سبيل المثال، قد تحتوي `IdentityAccess` على خدمات للمصادقة، والتسجيل، و`OTP`، وكلمات المرور، والحظر، والحسابات، والجلسات، والحضور المتصل. هذه الأسماء توضيحية وليست قائمة أصناف نهائية. وتمتلك خدمة إدارة الجلسات المعتمدة (`Session Management Service`) مسؤولية إبطال جلسات `Redis`.
 
-Use validated arrays and typed parameters by default. Add a DTO or Action only when it improves a concrete use case. Avoid god services and unnecessary pass-through wrappers. Controllers, listeners, jobs and scheduled tasks reuse the same business rules rather than implementing separate versions.
+تُستخدم المصفوفات المتحقّق من صحتها (`Validated arrays`) والمعاملات المحددة النوع (`Typed parameters`) افتراضيًا. لا تُضاف `DTO` أو `Action` إلا عندما تُحسّن حالة استخدام ملموسة. يجب تجنّب الخدمات الضخمة الشاملة (`God services`) والمغلّفات التمريرية غير الضرورية (`Pass-through wrappers`). وتُعيد `Controllers` و`Listeners` و`Jobs` والمهام المجدولة (`Scheduled Tasks`) استخدام قواعد العمل نفسها بدلًا من تنفيذ نسخ منفصلة منها.
 
 ```php
 // Illustrative only; imports and final authorization/error contracts omitted.
@@ -148,42 +148,42 @@ class AssignmentController extends Controller
 }
 ```
 
-The real service must apply course checks, audit and consistency rules in the PRD. The route and response above are not final API specifications.
+يجب (إلزامي) على الخدمة الفعلية تطبيق فحوصات المقرر الدراسي، والتدقيق (`Audit`)، وقواعد الاتساق الواردة في وثيقة متطلبات الوحدة (`PRD`). المسار والاستجابة أعلاه ليستا مواصفات `API` نهائية.
 
-## 6. Models and Database Access
+## 6. النماذج والوصول إلى قاعدة البيانات (`Models and Database Access`)
 
-Use Eloquent Active Record directly; no generic repository wrapper. Models define table mapping, fillable/guarded attributes, casts, hidden serialization fields, relationships and reusable query scopes. Business rules spanning records or modules belong in services. Hidden fields are not a substitute for Resource allowlists or authorization.
+يُستخدم نمط `Eloquent Active Record` مباشرة دون غلاف مستودع عام (`Generic repository wrapper`). تُعرّف `Models` ربط الجدول، والسمات القابلة أو المحمية من التعبئة (`fillable`/`guarded`)، والتحويلات (`Casts`)، والحقول المخفية عند التسلسل (`Hidden serialization fields`)، والعلاقات (`Relationships`)، ونطاقات الاستعلام القابلة لإعادة الاستخدام (`Query scopes`). أما قواعد العمل التي تمتد عبر عدة سجلات أو وحدات فتوضع في `Services`. ولا تُعد الحقول المخفية بديلًا عن قوائم السماح في `Resource` (`Resource allowlists`) أو عن التفويض (`Authorization`).
 
-- Use Eloquent and Query Builder for most queries; parameterized SQL when justified.
-- Use eager loading to avoid N+1, appropriate pagination, selective columns and database aggregation. Avoid unbounded retrieval for large lists. Preserve PRD-specific pagination, filters and sorting.
-- Keep the approved PK/FK types, constraints, indexes and delete policies. Verify actual generated DDL, including explicit UTC DATETIME timestamps rather than assuming Laravel defaults match the design.
-- Use UTC system timestamps/deadlines; display Africa/Cairo time. Academic clock/date fields use Cairo local civil time under the existing database-review convention. Test DST and expiry boundaries.
-- Enforce data integrity both in application validation and MySQL constraints. Use EXPLAIN and representative workloads before adding performance indexes or caches.
-- Derive counts and totals unless the existing design explicitly stores a snapshot. No new duplicated operational data.
+- يُستخدم `Eloquent` و`Query Builder` لمعظم الاستعلامات، و`SQL` المُعَلَّم (`Parameterized SQL`) عند وجود مبرر لذلك.
+- يُستخدم التحميل المسبق (`Eager loading`) لتجنّب مشكلة `N+1`، مع الترقيم المناسب (`Pagination`)، واختيار الأعمدة المطلوبة، والتجميع على مستوى قاعدة البيانات (`Database aggregation`). يجب تجنّب الجلب غير المقيّد للقوائم الكبيرة، والحفاظ على الترقيم والفلاتر والترتيب المحددة في وثائق `PRD`.
+- يجب الحفاظ على أنواع المفاتيح الأساسية والأجنبية (`PK`/`FK`)، والقيود (`Constraints`)، والفهارس (`Indexes`)، وسياسات الحذف المعتمدة. كما يجب التحقق من أوامر `DDL` المُولّدة فعليًا، بما في ذلك الطوابع الزمنية الصريحة من نوع `DATETIME` بتوقيت `UTC` بدلًا من افتراض تطابق إعدادات `Laravel` الافتراضية مع التصميم.
+- تُستخدم طوابع `UTC` الزمنية للطوابع النظامية والمواعيد النهائية (`Deadlines`)، مع العرض بتوقيت `Africa/Cairo`. أما حقول الساعة والتاريخ الأكاديمية فتستخدم التوقيت المدني المحلي للقاهرة وفق اتفاقية مراجعة قاعدة البيانات القائمة. يجب اختبار حدود التوقيت الصيفي (`DST`) وانتهاء الصلاحية.
+- تُفرض سلامة البيانات في كلٍّ من التحقق على مستوى التطبيق وقيود `MySQL`. يُستخدم `EXPLAIN` وأحمال عمل تمثيلية قبل إضافة فهارس أداء أو طبقات تخزين مؤقت (`Caches`).
+- تُستنتج الأعداد والإجماليات (`Counts and totals`) ما لم ينص التصميم الحالي صراحة على تخزين لقطة (`Snapshot`). يُمنع إنشاء بيانات تشغيلية مكررة جديدة.
 
 ```php
 // Example inside the Courses module.
 $courses = Course::query()->with('lectures')->paginate(20);
 ```
 
-The page size in this snippet is illustrative, not a new Courses requirement.
+حجم الصفحة في هذا المقتطف توضيحي فقط، وليس متطلبًا جديدًا لوحدة `Courses`.
 
-## 7. Domain Events and Listeners
+## 7. أحداث النطاق والمستمعون (`Domain Events and Listeners`)
 
-Use native Laravel Events and Listeners. The source module owns its event; the receiving module owns its listener. Name facts in past tense, such as AssignmentCreated. Carry only the information needed (identifiers or necessary immutable snapshots); never expose secrets. A listener delegates business work to its own service.
+تُستخدم أحداث ومستمعو `Laravel` الأصلية (`Laravel Events and Listeners`). تمتلك الوحدة المصدر حدثها، وتمتلك الوحدة المستقبلة مستمعها (`Listener`). تُسمّى الحقائق بصيغة الماضي مثل `AssignmentCreated`. يحمل الحدث المعلومات الضرورية فقط (المعرّفات أو اللقطات غير القابلة للتغيير عند الحاجة)، ويُمنع كشف أي أسرار فيه. ويُفوّض المستمع العمل التجاري إلى خدمته الخاصة.
 
-| Event examples | Receiving responsibility |
+| أمثلة للأحداث | مسؤولية الاستقبال |
 |---|---|
-| AssignmentCreated / Updated / Deleted | Notifications: approved affected audience |
-| ExamCreated / Updated / Deleted | Notifications: approved affected audience |
-| ScheduleOptionUpdated / Deleted | UserSchedule: required validity updates; Notifications: approved delivery |
-| One-time schedule change created/updated/revoked | Notifications and required schedule processing |
-| CourseRemovedFromSchedule | ProjectsTeams: required membership/leadership cleanup |
-| Team invitation/request/leadership changes | Notifications: approved project events |
+| `AssignmentCreated` / `Updated` / `Deleted` | `Notifications`: الجمهور المتأثر المعتمد |
+| `ExamCreated` / `Updated` / `Deleted` | `Notifications`: الجمهور المتأثر المعتمد |
+| `ScheduleOptionUpdated` / `Deleted` | `UserSchedule`: تحديثات الصلاحية المطلوبة؛ `Notifications`: التوصيل المعتمد |
+| إنشاء/تعديل/إلغاء تغيير استثنائي لمرة واحدة في الجدول | `Notifications` ومعالجة الجدول المطلوبة |
+| `CourseRemovedFromSchedule` | `ProjectsTeams`: التنظيف المطلوب للعضوية/القيادة |
+| تغييرات دعوة/طلب/قيادة الفريق | `Notifications`: أحداث المشروعات المعتمدة |
 
-Examples are not an exhaustive event catalog or new notification triggers. Map the actual event set to the approved module PRDs. Do not generate events for every CRUD operation.
+هذه الأمثلة ليست قائمة حصرية للأحداث ولا محفّزات إشعارات جديدة. يجب ربط مجموعة الأحداث الفعلية بوثائق `PRD` المعتمدة للوحدات، وعدم توليد أحداث لكل عملية `CRUD`.
 
-Use synchronous service calls or synchronous listeners inside the same transaction for mandatory consistency changes (e.g. membership cleanup when a course is removed). Use after-commit events/listeners or jobs for non-atomic side effects and external delivery. Required audit records are written synchronously within the business transaction, not queued after it. Avoid double recording. Never broadcast a change that rolled back.
+تُستخدم استدعاءات الخدمات المتزامنة أو المستمعون المتزامنون داخل المعاملة (`Transaction`) نفسها لتغييرات الاتساق الإلزامية (مثل تنظيف العضوية عند إزالة مقرر دراسي). وتُستخدم الأحداث/المستمعون أو المهام بعد الاعتماد (`After-commit`) للآثار الجانبية غير الذرية والتوصيل الخارجي. تُكتب سجلات التدقيق المطلوبة (`Audit records`) بشكل متزامن داخل معاملة العمل نفسها وليس عبر قائمة انتظار بعدها. يجب تجنّب التسجيل المزدوج، ويُمنع بث أي تغيير تم التراجع عنه (`Rolled back`).
 
 ```php
 // Illustrative event payload.
@@ -196,26 +196,26 @@ class AssignmentCreated
 }
 ```
 
-Register listener mappings explicitly or using the chosen Laravel version's discovery mechanism. A queued listener can be retried; it must tolerate repeated delivery. After-commit dispatch does not alone guarantee durable delivery if a process fails between commit and enqueue. Define recovery and deduplication during implementation; no additional business table or message broker is authorized here.
+تُسجَّل ارتباطات المستمعين صراحةً أو باستخدام آلية الاكتشاف الخاصة بإصدار `Laravel` المختار. يمكن إعادة محاولة المستمع الموجود في قائمة الانتظار (`Queued listener`)؛ لذا يجب (إلزامي) أن يتحمّل التسليم المتكرر. ولا يضمن الإرسال بعد الاعتماد (`After-commit dispatch`) وحده توصيلًا دائمًا إذا فشلت العملية بين اعتماد المعاملة وإدراج المهمة في قائمة الانتظار (`Enqueue`). تُحدَّد آليات الاستعادة وإزالة التكرار (`Deduplication`) أثناء التنفيذ؛ ولا يُصرّح هنا بإضافة جدول أعمال جديد أو وسيط رسائل (`Message broker`).
 
-## 8. Transactions and Concurrency
+## 8. المعاملات والتزامن (`Transactions and Concurrency`)
 
-Services own transaction boundaries. Use Laravel DB::transaction with MySQL InnoDB for multi-step mutations. Each module operates on its own data through public services; participating operations must share the transaction connection. Required audit writes participate in the same transaction. Rollback undoes database changes, not external operations.
+تمتلك `Services` حدود المعاملات (`Transaction boundaries`). تُستخدم `DB::transaction` في `Laravel` مع `MySQL InnoDB` للعمليات التعديلية متعددة الخطوات. تعمل كل وحدة على بياناتها من خلال خدماتها العامة، ويجب (إلزامي) أن تتشارك العمليات المشاركة اتصال المعاملة نفسه. وتشارك كتابات التدقيق المطلوبة في المعاملة ذاتها. يُلغي التراجع (`Rollback`) تغييرات قاعدة البيانات فقط، ولا يُلغي العمليات الخارجية.
 
-Use pessimistic row locks (lockForUpdate), atomic conditional updates and database constraints where necessary. Acquire locks in consistent order; re-read relevant state after acquiring locks and before writes. Keep transactions short and retry deadlocks a bounded number of times. Do not perform email, push, Gemini calls or file deletion inside a transaction that may be retried.
+تُستخدم أقفال الصفوف التشاؤمية (`Row Lock` عبر `lockForUpdate`)، والتحديثات الشرطية الذرية، وقيود قاعدة البيانات عند الضرورة. يجب اكتساب الأقفال بترتيب متسق، وإعادة قراءة الحالة ذات الصلة بعد اكتساب الأقفال وقبل الكتابة. يجب إبقاء المعاملات قصيرة وإعادة محاولة حالات الجمود (`Deadlock`) عددًا محدودًا من المرات. يُمنع إجراء إرسال بريد إلكتروني، أو إشعارات `Push`، أو استدعاءات `Gemini`، أو حذف الملفات داخل معاملة قابلة لإعادة المحاولة.
 
-| Operation | Required protection |
+| العملية | الحماية المطلوبة |
 |---|---|
-| Registration / OTP / roles / bans | Unique identifiers, atomic OTP issuance/consumption, single Owner and active ban cycle; consistent account locks |
-| Account deletion | One coordinated database transaction, block competing writes, preserve historical snapshots, reject banned account deletion; revoke sessions and clean external state with recovery |
-| Schedule confirmation | Serialize competing confirmations and administrative option/credit changes; revalidate hours, option ownership and conflicts |
-| Assignment confirmation / deadline changes / expiry | Recheck current deadline and status atomically; serialize competing writes |
-| Exam creation or editing | Protect conflict check and insert/update against concurrent operations, including when no existing conflicting row exists; stable lock target required |
-| Team creation / membership / leadership | Lock appropriate team and other relevant records, recheck eligibility and capacity; unique(project_id,user_id); resolve invitation/request atomically |
-| Notifications | Atomic creation of related records as required; prevent duplicate delivery effects and respect current account/subscription state |
-| Semester lifecycle | Serialize start/end/reset and term-scoped writes; stable lifecycle guard even when no term is active; reject stale jobs |
+| التسجيل / `OTP` / الأدوار / الحظر | معرّفات فريدة، إصدار واستهلاك ذري لرموز `OTP`، مالك (`Owner`) واحد فقط ودورة حظر نشطة واحدة؛ أقفال متسقة للحسابات |
+| حذف الحساب | معاملة قاعدة بيانات واحدة منسّقة، منع الكتابات المتنافسة، الحفاظ على اللقطات التاريخية، رفض حذف الحساب المحظور؛ إبطال الجلسات وتنظيف الحالة الخارجية مع آلية استعادة |
+| اعتماد الجدول الدراسي | تسلسل (`Serialize`) عمليات الاعتماد المتنافسة والتغييرات الإدارية للخيارات/الساعات المعتمدة؛ إعادة التحقق من الساعات، وملكية الخيارات، والتعارضات |
+| تأكيد التكليف / تغييرات الموعد النهائي / انتهاء الصلاحية | إعادة فحص الموعد النهائي الحالي والحالة بشكل ذري؛ تسلسل الكتابات المتنافسة |
+| إنشاء أو تعديل امتحان | حماية فحص التعارض والإدراج/التحديث ضد العمليات المتزامنة، بما في ذلك عند عدم وجود صف متعارض مسبقًا؛ يلزم هدف قفل ثابت (`Stable lock target`) |
+| إنشاء فريق / العضوية / القيادة | قفل الفريق المناسب والسجلات الأخرى ذات الصلة، وإعادة فحص الأهلية والسعة؛ قيد `unique(project_id,user_id)`؛ حسم الدعوة/الطلب بشكل ذري |
+| الإشعارات | إنشاء ذري للسجلات المرتبطة حسب المطلوب؛ منع آثار التسليم المكرر واحترام الحالة الحالية للحساب/الاشتراك |
+| دورة حياة الفصل الدراسي (`Semester lifecycle`) | تسلسل عمليات البدء/الإنهاء/التصفير والكتابات المرتبطة بالفصل الدراسي؛ حارس دورة حياة ثابت حتى عندما لا يوجد فصل نشط؛ رفض المهام القديمة (`Stale jobs`) |
 
-Team example (partial, not a complete acceptance use case):
+مثال للفريق (جزئي، وليس حالة قبول مكتملة):
 
 ```php
 DB::transaction(function () use ($teamId, $userId) {
@@ -234,58 +234,58 @@ DB::transaction(function () use ($teamId, $userId) {
 }, 3);
 ```
 
-The retry count is an illustrative bounded policy. Ensure the count reads current committed state under the selected isolation level/locking protocol; earlier consistent reads must not cause a stale snapshot. Test the full protocol against real MySQL. The example alone is not concurrency proof.
+عدد المحاولات في المثال سياسة محدودة توضيحية. يجب التأكد من أن العدّ يقرأ الحالة المعتمدة الحالية ضمن مستوى العزل (`Isolation level`) وبروتوكول القفل المختار، وألا تتسبب قراءات متسقة سابقة في لقطة قديمة (`Stale snapshot`). يجب اختبار البروتوكول الكامل على `MySQL` حقيقي؛ إذ لا يُعد المثال وحده برهانًا على سلامة التزامن (`Concurrency`).
 
-For account deletion, IdentityAccess coordinates removal of dependent schedules/history, content views, assignment statuses, memberships/invitations/requests, notification data and other owned records; then removes the user. Banned accounts must first be unbanned. Historical ban/audit snapshots survive. File deletion follows commit. Redis revocation must be retried/reconciled if it fails; authentication must reject banned or deleted users even if a stale session survives.
+في عملية حذف الحساب، تُنسّق `IdentityAccess` إزالة الجداول والسجل التاريخي التابع، ومشاهدات المحتوى، وحالات التكليفات، والعضويات/الدعوات/الطلبات، وبيانات الإشعارات، والسجلات الأخرى المملوكة؛ ثم تحذف المستخدم. يجب (إلزامي) فك حظر الحسابات المحظورة أولًا. وتبقى لقطات الحظر وسجل التدقيق التاريخية محفوظة. ويأتي حذف الملفات بعد اعتماد المعاملة (`Commit`). ويجب إعادة محاولة إبطال جلسات `Redis` أو تسويتها إذا فشلت؛ كما يجب أن ترفض المصادقة (`Authentication`) المستخدمين المحظورين أو المحذوفين حتى لو بقيت جلسة قديمة نشطة.
 
-Exact cross-module lock ordering, exam serialization target, lifecycle gate and failure recovery protocols remain implementation-design tasks. No new schedule-versus-exam conflict requirement is introduced.
+تبقى التفاصيل الدقيقة لترتيب الأقفال عبر الوحدات، وهدف تسلسل الامتحانات، وبوابة دورة الحياة، وبروتوكولات الاستعادة من الفشل مهامًا ضمن تصميم التنفيذ. ولا يُستحدث أي متطلب جديد للتعارض بين الجدول الدراسي والامتحانات.
 
-## 9. Jobs and Queues
+## 9. المهام وقوائم الانتظار (`Jobs and Queues`)
 
-Use Laravel Queues with Redis and managed queue workers. Jobs belong to the responsible module and invoke its services. Suitable uses: Gemini summaries, PowerPoint conversion where consistent with content availability requirements, push delivery, email, and scheduled cleanup. OTP mail delivery must respect expiration and invalidation; queue delays must not undermine verification.
+تُستخدم `Laravel Queues` مع `Redis` وعمال قوائم انتظار مُدارين (`Managed queue workers`). تنتمي المهام (`Jobs`) إلى الوحدة المسؤولة وتستدعي خدماتها. الاستخدامات المناسبة: ملخصات `Gemini`، وتحويل ملفات PowerPoint حيثما توافق ذلك مع متطلبات توفر المحتوى، وتوصيل `Push`، والبريد الإلكتروني، والتنظيف المجدول. ويجب (إلزامي) أن يحترم إرسال بريد `OTP` انتهاء الصلاحية والإبطال، وألا تُقوّض تأخيرات قائمة الانتظار عملية التحقق.
 
-- Dispatch dependent jobs after successful database commit. Distinguish scheduling from actual delivery.
-- Pass minimal identifiers and required version/term context; re-fetch current state and check authorization/business prerequisites when relevant.
-- Use bounded retries, backoff, timeouts and failed-job logging. Configure worker timeout and retry visibility appropriately; test process restart and failure recovery.
-- Design jobs for idempotency; repeated execution must not duplicate notifications, overwrite a newer summary, or recreate ended-term data. Check current semester identity, source file identity/version and account state before applying results.
-- Use Laravel Scheduler for periodic work; protect overlapping runs where necessary. Preserve existing retention and expiry rules (OTP cleanup, assignment expiry, notification retention, audit retention).
-- Do not move mandatory atomic business changes into a queue merely to reduce response time. Queue names, worker counts, retry limits and infrastructure sizing are to be determined during deployment/implementation planning.
+- تُرسل المهام المعتمدة على قاعدة البيانات بعد نجاح الاعتماد (`After-commit`). ويجب التمييز بين الجدولة (`Scheduling`) والتوصيل الفعلي (`Actual delivery`).
+- يُمرَّر الحد الأدنى من المعرّفات وسياق الإصدار/الفصل الدراسي المطلوب؛ ثم تُعاد قراءة الحالة الحالية ويُتحقَّق من التفويض والمتطلبات التجارية المسبقة عند الحاجة.
+- تُستخدم إعادة محاولة محدودة، وتباعد زمني (`Backoff`)، ومهل زمنية (`Timeouts`)، وتسجيل للمهام الفاشلة (`Failed-job logging`). يجب تهيئة مهلة العامل ورؤية إعادة المحاولة (`Retry visibility`) بشكل مناسب، واختبار إعادة تشغيل العمليات والاستعادة من الفشل.
+- تُصمَّم المهام لتحقيق التكرار الآمن (`Idempotency` — أي أن إعادة التنفيذ لا تُنتج آثارًا مكررة أو خاطئة)؛ بحيث لا يؤدي التنفيذ المتكرر إلى تكرار الإشعارات، أو الكتابة فوق ملخص أحدث، أو إعادة إنشاء بيانات لفصل دراسي منتهٍ. يجب التحقق من هوية الفصل الدراسي الحالي، وهوية/إصدار الملف المصدر، وحالة الحساب قبل تطبيق النتائج.
+- يُستخدم `Laravel Scheduler` للعمل الدوري، مع حماية التشغيلات المتداخلة (`Overlapping runs`) عند الضرورة. ويجب الحفاظ على قواعد الاحتفاظ وانتهاء الصلاحية الحالية (تنظيف `OTP`، انتهاء التكليفات، الاحتفاظ بالإشعارات، الاحتفاظ بسجل التدقيق).
+- يُمنع نقل التغييرات التجارية الذرية الإلزامية إلى قائمة انتظار لمجرد تقليل زمن الاستجابة. وتُحدَّد أسماء قوائم الانتظار، وعدد العمال، وحدود إعادة المحاولة، وحجم البنية التحتية أثناء تخطيط النشر والتنفيذ.
 
-## 10. Shared Infrastructure
+## 10. البنية التحتية المشتركة (`Shared Infrastructure`)
 
-| Capability | Technology and boundary |
+| القدرة (`Capability`) | التقنية والحدود |
 |---|---|
-| Sessions | Laravel Redis session driver; IdentityAccess owns session policy |
-| Cache / rate limits / locks | Redis through Laravel APIs; owning module manages keys/invalidation |
-| Queues | Laravel Queues + Redis; modules own job logic |
-| Realtime | Laravel Reverb; authorized channels, module-owned event decisions |
-| Scheduling | Laravel Scheduler; modules own scheduled business operations |
-| File storage | Laravel Storage; module owns metadata and file lifecycle |
-| Email | Laravel Mail; IdentityAccess owns OTP rules |
-| Push | Web Push/VAPID and service worker; Notifications owns recipients, preferences and subscriptions |
-| Logging | Laravel Logging; operational telemetry separate from Audit Log |
-| Exceptions | Central Laravel exception handling |
+| الجلسات (`Sessions`) | مشغّل جلسات `Redis` في `Laravel`؛ تمتلك `IdentityAccess` سياسة الجلسات |
+| التخزين المؤقت / تحديد المعدل / الأقفال (`Cache / rate limits / locks`) | `Redis` عبر واجهات `Laravel`؛ تدير الوحدة المالكة المفاتيح والإبطال |
+| قوائم الانتظار (`Queues`) | `Laravel Queues` + `Redis`؛ تمتلك الوحدات منطق المهام (`Jobs`) |
+| الاتصال الفوري (`Realtime`) | `Laravel Reverb`؛ قنوات مفوّضة، وقرارات الأحداث مملوكة للوحدات |
+| الجدولة (`Scheduling`) | `Laravel Scheduler`؛ تمتلك الوحدات العمليات التجارية المجدولة |
+| تخزين الملفات (`File storage`) | `Laravel Storage`؛ تمتلك الوحدة البيانات الوصفية ودورة حياة الملف |
+| البريد الإلكتروني (`Email`) | `Laravel Mail`؛ تمتلك `IdentityAccess` قواعد `OTP` |
+| إشعارات الدفع (`Push`) | `Web Push`/`VAPID` و`Service Worker`؛ تمتلك `Notifications` المستلمين والتفضيلات والاشتراكات |
+| التسجيل التقني (`Logging`) | `Laravel Logging`؛ قياس تشغيلي منفصل عن `Audit Log` |
+| الاستثناءات (`Exceptions`) | المعالجة المركزية للاستثناءات في `Laravel` |
 
-Use Laravel primitives directly rather than wrapping every facade. Keep GeminiClient and AI summary generation in Courses, not Shared. Store PDF and AI JSON files outside MySQL and keep metadata in the owning module. Stage uploads and conversion outputs, publish valid metadata, compensate on failure, and remove obsolete files after commit. Verify file authorization on access. Storage disk/provider, mail provider, deployment configuration and scaling thresholds remain open.
+تُستخدم إمكانات `Laravel` الأساسية مباشرة بدلًا من تغليف كل `Facade`. يبقى `GeminiClient` وتوليد ملخصات الذكاء الاصطناعي داخل وحدة `Courses` وليس في `Shared`. تُخزَّن ملفات `PDF` وملفات `JSON` الخاصة بالذكاء الاصطناعي خارج `MySQL` وتبقى البيانات الوصفية داخل الوحدة المالكة. تُمرَّر الملفات المرفوعة ومخرجات التحويل عبر مرحلة تجهيز مؤقتة (`Stage`)، ثم تُنشر البيانات الوصفية الصالحة، مع التعويض (`Compensate`) عند الفشل، وحذف الملفات المتقادمة بعد الاعتماد (`Commit`). يجب التحقق من تفويض الوصول إلى الملف عند كل وصول. وتبقى تفاصيل قرص/مزود التخزين، ومزود البريد، وإعدادات النشر، وحدود التوسع مفتوحة.
 
-Shared infrastructure must contain technical functionality, not academic rules, access decisions or notification audience rules. Redis is not the authoritative store for academic business data. No independent caching or infrastructure business module.
+يُمنع أن تحتوي البنية التحتية المشتركة على قواعد أكاديمية أو قرارات وصول أو قواعد لجمهور الإشعارات، إذ تقتصر على الوظائف التقنية فقط. ولا يُعد `Redis` المخزن المرجعي لبيانات الأعمال الأكاديمية. ولا توجد وحدة تجارية مستقلة للتخزين المؤقت أو البنية التحتية.
 
-## 11. Exception and Error Handling
+## 11. معالجة الاستثناءات والأخطاء (`Exception and Error Handling`)
 
-Use Laravel's central exception configuration appropriate to the selected framework version. Map expected business exceptions into stable, safe API responses. Controllers should not repeatedly catch and reformat the same errors. Unexpected exceptions are logged with a correlation/request identifier where available; do not return stack traces, SQL or secrets.
+تُستخدم التهيئة المركزية للاستثناءات في `Laravel` بما يتناسب مع إصدار الإطار المختار. وتُحوَّل استثناءات الأعمال المتوقعة إلى استجابات `API` مستقرة وآمنة. يُوصى ألا تُكرّر `Controllers` التقاط الأخطاء نفسها وإعادة تنسيقها. تُسجَّل الاستثناءات غير المتوقعة مع معرّف الترابط/الطلب (`Correlation/request identifier`) متى توفّر؛ ويُمنع إرجاع تتبّعات المكدس (`Stack traces`) أو استعلامات `SQL` أو الأسرار في الاستجابات.
 
-| HTTP status | General meaning |
+| رمز حالة HTTP | المعنى العام |
 |---|---|
-| 400 | Malformed or otherwise invalid request syntax |
-| 401 | Authentication required or invalid |
-| 403 | Authorization denied |
-| 404 | Resource not found (or concealed according to API policy) |
-| 409 | Business/state conflict |
-| 422 | Input validation failed |
-| 429 | Rate limit exceeded |
-| 500 | Unexpected internal failure |
+| `400` | صياغة طلب غير صالحة أو مشوّهة |
+| `401` | المصادقة مطلوبة أو غير صالحة |
+| `403` | التفويض مرفوض |
+| `404` | المورد غير موجود (أو مخفي وفق سياسة `API`) |
+| `409` | تعارض في حالة العمل (`Business/state conflict`) |
+| `422` | فشل التحقق من صحة المدخلات (`Input validation failed`) |
+| `429` | تم تجاوز حد معدل الطلبات (`Rate limit exceeded`) |
+| `500` | فشل داخلي غير متوقع |
 
-Example, not a final API contract:
+مثال (وليس عقد `API` نهائيًا):
 
 ```json
 {
@@ -294,65 +294,65 @@ Example, not a final API contract:
 }
 ```
 
-Use Policies for authorization and Form Requests for validation; enforce critical business invariants again at mutation time. Avoid exposing credentials, OTPs, tokens, push subscription secrets and unrelated personal data in logs or error messages. The API Design phase will specify exact status codes, error structure, localization and validation details per endpoint.
+تُستخدم `Policies` للتفويض و`Form Requests` للتحقق من الصحة؛ مع إعادة فرض الثوابت التجارية الحرجة وقت التعديل. يجب تجنّب كشف بيانات الاعتماد، ورموز `OTP`، والرموز المميزة (`Tokens`)، وأسرار اشتراكات `Push`، والبيانات الشخصية غير ذات الصلة في السجلات التقنية أو رسائل الأخطاء. وستُحدّد مرحلة تصميم واجهات البرمجة (`API Design`) رموز الحالة الدقيقة، وبنية الأخطاء، والتوطين (`Localization`)، وتفاصيل التحقق لكل نقطة نهاية.
 
-## 12. Architecture Documentation and verification
+## 12. توثيق المعمارية والتحقق (`Architecture Documentation and verification`)
 
-This document completes the twelve-topic architecture decision consolidation. It does not assert that code has been written, migrations run, security controls verified, or performance measured.
+تُكمل هذه الوثيقة توحيد قرارات المعمارية للموضوعات الاثني عشر. وهي لا تزعم أنه قد كُتبت شيفرة برمجية، أو نُفّذت `Migrations`، أو تم التحقق من الضوابط الأمنية، أو قِيس الأداء.
 
-### Existing references
+### المراجع الحالية (`Existing references`)
 
-- SIM_Module_Boundaries.md
-- SIM_Module_Communication.md
-- SIM_Data_Ownership.md
-- Module PRDs and their companion Database Design documents (including Admin Dashboard and Audit Log)
-- SIM_Database_Review.md
-- SIM_ERD.md / SIM_ERD.mmd / SIM_ERD.svg
+- `SIM_Module_Boundaries.md`
+- `SIM_Module_Communication.md`
+- `SIM_Data_Ownership.md`
+- وثائق `PRD` للوحدات ووثائق تصميم قواعد البيانات المرافقة لها (بما في ذلك `Admin Dashboard` و`Audit Log`)
+- `SIM_Database_Review.md`
+- `SIM_ERD.md` / `SIM_ERD.mmd` / `SIM_ERD.svg`
 
-### Deferred decisions and reconciliation register
+### القرارات المؤجلة وسجل التسوية (`Deferred decisions and reconciliation register`)
 
-The approved planning decisions supersede older conflicts. Consult BASELINE_RULES and OPEN_DECISIONS for exact lock/worker settings, privacy, schema checks and remaining implementation gates.
+تنسخ قرارات التخطيط المعتمدة التعارضات الأقدم. راجع `BASELINE_RULES` و`OPEN_DECISIONS` لمعرفة إعدادات الأقفال والعمال الدقيقة، والخصوصية، وفحوصات المخطط (`Schema checks`)، وبوابات التنفيذ المتبقية.
 
-Engineering details still to verify: exact lock order and isolation behavior, stale job gating, after-commit delivery recovery and deduplication, file replacement consistency, session invalidation recovery, route/policy/listener registration, exact error envelope, infrastructure settings, and integration-level event mapping. Use existing schema first; any necessary schema or requirement change must be handled explicitly rather than silently introduced.
+التفاصيل الهندسية التي لا تزال بحاجة إلى تحقق: الترتيب الدقيق للأقفال وسلوك العزل، وحجب المهام القديمة (`Stale job gating`)، واستعادة التسليم وإزالة التكرار بعد الاعتماد (`After-commit`)، واتساق استبدال الملفات، واستعادة إبطال الجلسات، وتسجيل المسارات والسياسات والمستمعين، والغلاف الدقيق للأخطاء (`Error envelope`)، وإعدادات البنية التحتية، وربط الأحداث على مستوى التكامل. يُستخدم المخطط الحالي أولًا؛ وأي تغيير ضروري في المخطط أو المتطلبات يجب (إلزامي) التعامل معه صراحةً بدلًا من إدخاله بصمت.
 
-### Verification gates
+### بوابات التحقق (`Verification gates`)
 
-- Run migrations and rollbacks on the target MySQL version and validate PK, FK, UNIQUE and CHECK enforcement.
-- Unit-test business rules, policies and validation; feature-test API responses and access boundaries.
-- Integration-test cross-module calls, event listeners, rollback behavior and audit consistency.
-- Concurrently test team capacity, duplicate membership, OTP consumption, assignment expiry, schedule changes, exam conflicts, account deletion and semester reset.
-- Test Redis/session failure, queue retries and stale jobs, file conversion/replacement failures and cleanup recovery.
-- Test timezone and DST boundaries, retention jobs, push/realtime authorization and sensitive data handling.
-- Profile representative queries, validate indexes and measure capacity/latency before claiming scalability or production readiness.
+- تشغيل `Migrations` وعمليات التراجع (`Rollbacks`) على إصدار `MySQL` المستهدف، والتحقق من فرض قيود `PK` و`FK` و`UNIQUE` و`CHECK`.
+- اختبار الوحدة (`Unit-test`) لقواعد العمل والسياسات والتحقق؛ واختبار الميزات (`Feature-test`) لاستجابات `API` وحدود الوصول.
+- اختبار التكامل (`Integration-test`) للاستدعاءات عبر الوحدات، ومستمعي الأحداث، وسلوك التراجع (`Rollback`)، واتساق سجل التدقيق (`Audit`).
+- الاختبار المتزامن (`Concurrent testing`) لسعة الفريق، والعضوية المكررة، واستهلاك `OTP`، وانتهاء التكليفات، وتغييرات الجدول، وتعارضات الامتحانات، وحذف الحساب، وتصفير الفصل الدراسي.
+- اختبار فشل `Redis`/الجلسات، وإعادة محاولة قوائم الانتظار والمهام القديمة، وإخفاقات تحويل/استبدال الملفات، واستعادة التنظيف.
+- اختبار حدود المناطق الزمنية والتوقيت الصيفي (`DST`)، ومهام الاحتفاظ (`Retention jobs`)، وتفويض `Push`/الاتصال الفوري، والتعامل مع البيانات الحساسة.
+- تحليل أداء الاستعلامات التمثيلية (`Profile representative queries`)، والتحقق من الفهارس، وقياس السعة وزمن الاستجابة (`Capacity/latency`) قبل ادعاء القابلية للتوسع أو الجاهزية للإنتاج.
 
-### Next phases
+### المراحل التالية (`Next phases`)
 
-1. API Design — module endpoints, methods, payloads, response contracts, pagination, validation, access and status codes.
-2. Security Design — authentication, authorization, session security, rate limiting, data protection and threat review.
-3. Implementation Planning — module dependency order, migration plan, work breakdown and acceptance tests.
-4. Backend Implementation and Frontend Integration — implement with continuous testing.
-5. Release verification, Deployment & DevOps, and Production Operations.
+1. تصميم واجهات البرمجة (`API Design`) — نقاط نهاية الوحدات، والطرق (`Methods`)، والحمولات (`Payloads`)، وعقود الاستجابة، والترقيم (`Pagination`)، والتحقق، والوصول، ورموز الحالة.
+2. التصميم الأمني (`Security Design`) — المصادقة، والتفويض، وأمن الجلسات، وتحديد معدل الطلبات (`Rate Limiting`)، وحماية البيانات، ومراجعة التهديدات.
+3. تخطيط التنفيذ (`Implementation Planning`) — ترتيب اعتماديات الوحدات، وخطة `Migrations`، وتفكيك العمل، واختبارات القبول.
+4. تنفيذ الواجهة الخلفية والتكامل مع الواجهة الأمامية (`Backend Implementation and Frontend Integration`) — التنفيذ مع الاختبار المستمر.
+5. التحقق من الإصدار، والنشر و`DevOps`، وعمليات الإنتاج (`Production Operations`).
 
-**Outcome:** Pragmatic Laravel Modular Monolith with clear module ownership, a service layer, native Eloquent, explicit authorization and API representation, controlled event communication, transactions and queue execution. No speculative architectural layers. Approved design direction; production readiness remains unverified.
+**المحصلة:** معمارية `Laravel Modular Monolith` عملية بملكية واضحة للوحدات، وطبقة خدمات (`Service Layer`)، و`Eloquent` أصيل، وتفويض وتمثيل `API` صريحين، وتواصل مضبوط عبر الأحداث، ومعاملات (`Transactions`)، وتنفيذ عبر قوائم الانتظار (`Queues`). دون طبقات معمارية افتراضية غير مبررة. توجه تصميمي معتمد؛ ولا تزال الجاهزية للإنتاج غير مُتحقَّق منها.
 
-## Approved security amendments (2026-11-28)
+## التعديلات الأمنية المعتمدة (2026-11-28)
 
-- Sign in with `student_id` (1–11 digits, string, leading zeros preserved) and password. Student receives a full session after successful authentication; Admin/Owner must first complete registered-email OTP. Self-registration email verification and manual student creation exemption remain unchanged. Email OTP is two-step verification, not phishing-resistant MFA.
-- Idle timeout 7 days; absolute lifetime 30 days for every role; no remember-me. Only eligible authenticated user activity extends idle expiry; background polling, push and WebSocket heartbeats must not extend it. Both limits enforced server-side. Long privileged sessions increase residual takeover risk.
-- Global logout, password reset/change, ban and role transition increment `users.auth_version` atomically with the authoritative account mutation, then delete indexed Redis sessions and invalidate pending authentication/proofs; retry failed cleanup. Compare session version to current authoritative user on every protected request and sensitive mutation; fail closed on store errors. Unban never resurrects sessions. Account deletion rejects missing identities. No extra query when current user already fetched. Disconnect revoked WebSockets and reauthorize subscriptions; in-flight responses cannot be retroactively withdrawn.
-- Owner must verify registered-email OTP before semester start, semester reset/end, promotion or demotion. Self-account deletion remains current-password verified for Students. Self-email change requires OTP to both old and new addresses before commit; existing role permissions otherwise remain unchanged. No expansion of Admin/Owner profile-edit rights is implied; exact scope must be confirmed against the PRD. Admin and Owner cannot directly edit a student email address. A student verifies the old and new email addresses through OTP. Revoke all sessions after successful commit. Recovery without the old email and unspecified privileged self-profile or administrative fields remain denied pending clarification (D06–D07).
-- Engineering contract: reuse unified OTP routes. Add `login_verification` and `sensitive_operation` purposes; the latter binds proof to exact action and target. Email change uses the existing `email_change` purpose with server-side stage `old` then `new`, shared issuance quota; new address is the validated target, never arbitrary recipient. All proof/challenge states bind actor, purpose, target, auth_version and initiating browser context; 5-minute single-use proof, 5-minute login challenge, atomic consume and fail closed. No extra SQL OTP table. Resend does not restart password verification indefinitely. Require a new password login when pending login expires; recheck role, ban and epoch before issuing full session. No privileged session before OTP success.
-- Password policy: Password: 8–128 Unicode characters, uppercase, lowercase, digit and non-whitespace punctuation/symbol required; reject all whitespace and common/breached passwords; Argon2id salted hash only; no plaintext or reversible password storage.
-- Password recovery uses registered email and existing proof flow, with all-device revocation after success; no automatic login. Email-only recovery and email OTP are not independent phishing-resistant factors; stronger authenticator remains a future recommendation, not approved requirement. No new Owner recovery bypass.
-
-
-## AI Summary alignment 0.2
-Courses owns GeminiClient (REST), AISummaryGenerationService, AISummaryValidator, GeminiQuotaService, GenerateAISummaryJob and upload event/listener. Durable pending row, after-commit enqueue, one Redis AI worker initially, scheduled reconciliation, atomic quota reservation and generation-token fencing. Keep network calls outside transactions. Check source identity/version/term before call and publication; write immutable private JSON, publish ready in DB, clean orphans after grace period. Admin retry/withdraw endpoints use existing Courses authorization and audit. React registry renders 28 typed blocks, no generated executable content; source PDF references authorized. Provider and quality testing after backend implementation; disable AI until terms/eligibility and runtime acceptance pass. See revised AI design and Courses contracts.
+- يتم تسجيل الدخول باستخدام `student_id` (من 1 إلى 11 رقمًا، بصيغة نصية `string`، مع الحفاظ على الأصفار البادئة) وكلمة المرور. يحصل الطالب (`Student`) على جلسة كاملة بعد نجاح المصادقة؛ أما المسؤول (`Admin`) والمالك (`Owner`) فيجب (إلزامي) عليهما أولًا إتمام التحقق عبر `OTP` المُرسل إلى البريد الإلكتروني المسجّل. يبقى التحقق من البريد الإلكتروني عند التسجيل الذاتي وإعفاء إنشاء الطالب يدويًا دون تغيير. يُعد البريد الإلكتروني `OTP` تحققًا من خطوتين (`Two-step verification`) وليس مصادقة متعددة العوامل مقاومة للتصيد (`Phishing-resistant MFA`).
+- مهلة الخمول (`Idle timeout`) 7 أيام؛ والعمر المطلق (`Absolute lifetime`) للجلسة 30 يومًا لكل دور؛ دون خيار "تذكرني" (`Remember-me`). يمدّد نشاط المستخدم المصادق عليه المؤهَّل وحده انتهاء مهلة الخمول؛ ويُمنع أن يمدّدها الاستطلاع الخلفي (`Background polling`) أو `Push` أو نبضات `WebSocket` (`Heartbeats`). يُفرض الحدان على جانب الخادم (`Server-side`). وتزيد الجلسات المميزة الطويلة من المخاطر المتبقية للاستيلاء على الجلسة.
+- يؤدي تسجيل الخروج الشامل (`Global logout`)، وإعادة تعيين/تغيير كلمة المرور، والحظر (`Ban`)، وتغيير الدور (`Role transition`) إلى زيادة `users.auth_version` بشكل ذري (`Atomically`) مع التعديل المرجعي للحساب، ثم حذف جلسات `Redis` المفهرسة وإبطال المصادقات/الإثباتات المعلّقة، مع إعادة محاولة التنظيف الفاشل. تُقارَن نسخة الجلسة بالنسخة المرجعية الحالية للمستخدم في كل طلب محمي وتعديل حساس؛ مع تطبيق مبدأ الإغلاق الآمن عند الفشل (`Fail-Closed` — رفض الوصول عند تعطل المخزن). لا يُعيد فك الحظر (`Unban`) إحياء الجلسات أبدًا. ويرفض حذف الحساب الهويات غير الموجودة. لا يُجرى استعلام إضافي عندما يكون المستخدم الحالي قد جُلب بالفعل. تُفصل اتصالات `WebSockets` المُبطَلة ويُعاد تفويض الاشتراكات؛ ولا يمكن سحب الاستجابات قيد الإرسال بأثر رجعي.
+- يجب (إلزامي) على المالك (`Owner`) التحقق عبر `OTP` للبريد الإلكتروني المسجّل قبل بدء الفصل الدراسي، أو تصفير/إنهاء الفصل الدراسي، أو الترقية، أو التخفيض (`Step-Up Verification` — تحقق إضافي للعمليات الحساسة). ويبقى حذف الطالب لحسابه بنفسه متطلبًا للتحقق بكلمة المرور الحالية. ويتطلب تغيير البريد الإلكتروني الذاتي إرسال `OTP` إلى كل من العنوان القديم والجديد قبل الاعتماد (`Commit`)؛ وتبقى صلاحيات الأدوار القائمة دون تغيير فيما عدا ذلك. لا يعني ذلك توسيع صلاحيات تعديل الملف الشخصي للمسؤول أو المالك؛ ويجب تأكيد النطاق الدقيق مقابل وثيقة `PRD`. لا يمكن للمسؤول (`Admin`) والمالك (`Owner`) تعديل عنوان البريد الإلكتروني للطالب مباشرة؛ بل يتحقق الطالب من العنوانين القديم والجديد عبر `OTP`. وتُبطل جميع الجلسات بعد نجاح الاعتماد. تبقى الاستعادة دون البريد الإلكتروني القديم وحقول الملف الشخصي الذاتي المميز أو الحقول الإدارية غير المحددة مرفوضة لحين التوضيح (`D06`–`D07`).
+- العقد الهندسي: إعادة استخدام مسارات `OTP` الموحدة. إضافة الغرضين `login_verification` و`sensitive_operation`؛ بحيث يربط الأخير الإثبات بالإجراء الدقيق والهدف. يستخدم تغيير البريد الإلكتروني الغرض القائم `email_change` مع مرحلتين على جانب الخادم: `old` ثم `new`، ضمن حصة إصدار مشتركة؛ ويكون العنوان الجديد هو الهدف المتحقَّق من صحته وليس مستلمًا عشوائيًا. تربط جميع حالات الإثبات والتحدي (`Proof/challenge states`) الفاعل (`Actor`)، والغرض (`Purpose`)، والهدف (`Target`)، و`auth_version`، وسياق المتصفح المُنشئ؛ مع إثبات صالح لمرة واحدة لمدة 5 دقائق، وتحدي تسجيل دخول لمدة 5 دقائق، واستهلاك ذري، وسياسة `Fail-Closed`. دون إضافة جدول `SQL` جديد لرموز `OTP`. لا تُعيد إعادة الإرسال تشغيل التحقق من كلمة المرور إلى ما لا نهاية. يُشترط تسجيل دخول جديد بكلمة المرور عند انتهاء صلاحية تسجيل الدخول المعلّق؛ مع إعادة فحص الدور والحظر وحقبة الجلسة (`Session Epoch`) قبل إصدار الجلسة الكاملة. يُمنع إصدار أي جلسة مميزة قبل نجاح `OTP`.
+- سياسة كلمة المرور: يجب أن تتكون كلمة المرور من 8 إلى 128 محرف `Unicode`، وتتضمن حرفًا كبيرًا وحرفًا صغيرًا ورقمًا وعلامة ترقيم/رمزًا غير مسافة؛ مع رفض جميع المسافات البيضاء وكلمات المرور الشائعة/المسرّبة؛ والتجزئة باستخدام `Argon2id` مع ملح (`Salted hash`) فقط؛ ويُمنع تخزين كلمات المرور بنص صريح أو بصيغة قابلة للعكس.
+- تستخدم استعادة كلمة المرور البريد الإلكتروني المسجّل وتدفق الإثبات القائم، مع إبطال جميع الأجهزة بعد النجاح ودون تسجيل دخول تلقائي. لا تُعد الاستعادة عبر البريد الإلكتروني وحده ولا `OTP` عبر البريد الإلكتروني عاملين مستقلين مقاومين للتصيد؛ ويبقى استخدام مُصادِق أقوى توصية مستقبلية وليس متطلبًا معتمدًا. ولا يوجد تجاوز استعادة جديد للمالك (`Owner`).
 
 
-## Baseline precedence
-See `../00-governance/BASELINE_RULES.md` and `OPEN_DECISIONS.md`. Older conflicting statements are not implementation authority.
+## مواءمة ملخص الذكاء الاصطناعي (`AI Summary alignment`) 0.2
+تمتلك `Courses` كلًا من `GeminiClient` (`REST`) و`AISummaryGenerationService` و`AISummaryValidator` و`GeminiQuotaService` و`GenerateAISummaryJob` وحدث/مستمع الرفع. تعتمد الآلية على صف دائم بحالة `pending`، والإدراج في قائمة الانتظار بعد الاعتماد (`After-commit enqueue`)، وعامل `Redis` واحد للذكاء الاصطناعي مبدئيًا، وتسوية مجدولة (`Scheduled reconciliation`)، وحجز ذري للحصة (`Atomic quota reservation`)، وتسييج برمز التوليد (`Generation-token fencing` — آلية لمنع كتابة نتائج مهمة قديمة فوق مهمة أحدث). يجب إبقاء استدعاءات الشبكة خارج `Database Transactions`. يُتحقَّق من هوية المصدر وإصداره والفصل الدراسي قبل الاستدعاء وقبل النشر؛ ثم يُكتب ملف `JSON` خاص غير قابل للتعديل، وتُنشر حالة `ready` في قاعدة البيانات، وتُنظَّف الملفات اليتيمة بعد فترة السماح. تستخدم نقاط نهاية إعادة المحاولة والسحب الخاصة بالمسؤول (`Admin`) تفويض `Courses` وتدقيقها القائمين. يعرض سجل `React` عدد 28 كتلة ذات أنواع محددة (`28 typed blocks`) دون أي محتوى تنفيذي مُولّد، مع تفويض الإحالات إلى ملف `PDF` المصدر. يُجرى اختبار المزوّد والجودة بعد تنفيذ الواجهة الخلفية؛ ويجب تعطيل ميزة الذكاء الاصطناعي حتى تجتاز الشروط/الأهلية وقبول وقت التشغيل. راجع تصميم الذكاء الاصطناعي المُنقّح وعقود `Courses`.
 
-## Implementation planning alignment — 2026-12-02
 
-**SemesterManagement** owns `semesters`, active-term reads and lifecycle guarding. It coordinates reset through owning module services. Completed semester IDs, numbers and dates are retained permanently. Audit records the successful administrative lifecycle mutation atomically. Projects audits administrative project CRUD and leader reassignment. AI retry and withdrawal audit through Courses. See the [dependency map](../08-implementation-planning/SIM_Module_Dependency_Map.md) for the phased graph.
+## أسبقية الخط الأساسي (`Baseline precedence`)
+راجع `../00-governance/BASELINE_RULES.md` و`OPEN_DECISIONS.md`. لا تُعد العبارات الأقدم المتعارضة معها مرجعية للتنفيذ.
+
+## مواءمة تخطيط التنفيذ — 2026-12-02
+
+تمتلك **`SemesterManagement`** جدول `semesters`، وقراءات الفصل الدراسي النشط، وحماية دورة حياة الفصل الدراسي (`Lifecycle guarding`). كما تُنسّق عملية التصفير من خلال خدمات الوحدات المالكة. يتم الاحتفاظ بمعرّفات الفصول الدراسية المكتملة وأرقامها وتواريخها بشكل دائم. يُسجّل `Audit Log` تغييرات دورة الحياة الإدارية الناجحة بشكل ذري (`Atomically`). تُدقّق `Projects` عمليات `CRUD` الإدارية للمشروعات وإعادة تعيين القائد في `Audit Log`. كما تُدقّق عمليات إعادة محاولة الذكاء الاصطناعي وسحب الملخصات من خلال `Courses`. راجع [خريطة الاعتماديات](../08-implementation-planning/SIM_Module_Dependency_Map.md) للاطلاع على المخطط المرحلي.

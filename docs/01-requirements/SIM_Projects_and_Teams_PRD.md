@@ -1,92 +1,92 @@
-# SIM Platform — Projects & Teams PRD
+# منصة SIM — وثيقة متطلبات المنتج للمشاريع والفِرق (`Projects & Teams`)
 
-Status: Requirements updated; structural database design completed
+الحالة (`Status`): تم تحديث المتطلبات؛ واكتمل التصميم الهيكلي لقاعدة البيانات
 
-## 1. Overview
+## 1. نظرة عامة
 
-The module enables students to form teams for courses in their confirmed schedules. It does not manage project submissions, marks, deadlines, titles, descriptions or attachments. One project may exist per course per term; each project supports unlimited teams.
+تتيح هذه الوحدة للطلاب تكوين فِرق للمقررات الدراسية المدرجة في جداولهم الدراسية المؤكدة. ولا تدير الوحدة تسليمات المشاريع أو الدرجات أو المواعيد النهائية أو العناوين أو الأوصاف أو المرفقات. يجوز وجود مشروع واحد فقط لكل مقرر دراسي في كل فصل دراسي (ترم)؛ ويدعم كل مشروع عددًا غير محدود من الفِرق.
 
-## 2. Roles and permissions
+## 2. الأدوار والصلاحيات
 
-Students may view eligible projects and all teams in those projects, including full teams, create teams, invite students when leading a team, request to join teams with vacancies, respond to their own invitations, and leave teams without approval. The current leader may remove other members, accept or reject join requests and delete the team, regardless of who created it.
+يجوز للطلاب عرض المشاريع المؤهلين لها وجميع الفِرق داخل تلك المشاريع، بما في ذلك الفِرق المكتملة، وإنشاء الفِرق، ودعوة الطلاب عند قيادة فريق، وطلب الانضمام إلى الفِرق التي تتوفر بها أماكن شاغرة، والرد على الدعوات الموجهة إليهم، ومغادرة الفِرق دون موافقة. ويجوز للقائد الحالي إزالة الأعضاء الآخرين، وقبول أو رفض طلبات الانضمام، وحذف الفريق، بغض النظر عمّن أنشأه.
 
-Admin and Owner create, edit and permanently delete projects, view teams, members, leaders, pending invitations and requests, and change a team's leader. They cannot add/remove members, delete individual teams or accept/reject requests on behalf of leaders.
+يقوم المسؤول (`Admin`) والمالك (`Owner`) بإنشاء المشاريع وتعديلها وحذفها نهائيًا، وعرض الفِرق والأعضاء والقادة والدعوات والطلبات المعلقة، وتغيير قائد الفريق. ولا يجوز لهما إضافة أو إزالة الأعضاء، أو حذف فِرق فردية، أو قبول/رفض الطلبات نيابةً عن القادة.
 
-## 3. Project management
+## 3. إدارة المشاريع
 
-A project is associated with one course and is immediately available to eligible students upon creation. A course may have at most one project during the term. Projects have no separate title or submission-related fields. Project updates notify students with the relevant course in their confirmed schedules. Permanent project deletion removes all associated teams, memberships, invitations and requests; no restoration is available.
+يرتبط المشروع بمقرر دراسي واحد، ويصبح متاحًا فورًا للطلاب المؤهلين بمجرد إنشائه. ويجوز أن يكون للمقرر الدراسي مشروع واحد على الأكثر خلال الفصل الدراسي (الترم). ولا تحتوي المشاريع على عنوان منفصل أو حقول متعلقة بالتسليم. تؤدي تحديثات المشروع إلى إشعار الطلاب الذين يضم جدولهم الدراسي المؤكد المقرر المعني. ويؤدي الحذف النهائي للمشروع إلى إزالة جميع الفِرق والعضويات والدعوات والطلبات المرتبطة به؛ ولا تتوفر إمكانية الاستعادة.
 
-## 4. Access control
+## 4. التحكم في الوصول (`Access Control`)
 
-Students can access projects and perform team operations only for courses in their confirmed schedules. Enforce access on every API operation. A student may belong to at most one team per project, including a team they create. Removing a course from the confirmed schedule removes the student's membership in its project.
+يمكن للطلاب الوصول إلى المشاريع وتنفيذ عمليات الفِرق فقط للمقررات الدراسية المدرجة في جداولهم الدراسية المؤكدة. يجب (إلزامي) فرض التحقق من الوصول على كل عملية في `API`. يجوز للطالب الانتماء إلى فريق واحد على الأكثر في كل مشروع، بما في ذلك الفريق الذي ينشئه. وتؤدي إزالة مقرر دراسي من الجدول المؤكد إلى إزالة عضوية الطالب في مشروعه.
 
-## 5. Teams
+## 5. الفِرق
 
-Students create teams without administrative approval. The creator becomes the initial leader and is counted as a member. The creator selects the maximum number of members at creation; the capacity cannot subsequently be changed. The minimum capacity is one, permitting individual teams. No team may exceed its capacity, including during concurrent acceptance operations.
+يُنشئ الطلاب الفِرق دون موافقة إدارية. ويصبح المنشئ هو القائد الأولي ويُحتسب كأحد الأعضاء. يحدد المنشئ الحد الأقصى لعدد الأعضاء عند الإنشاء؛ ولا يمكن تعديل السعة لاحقًا. الحد الأدنى للسعة هو عضو واحد، مما يسمح بالفِرق الفردية. لا يجوز لأي فريق تجاوز سعته، بما في ذلك أثناء عمليات القبول المتزامنة (`Concurrent Acceptance Operations`).
 
-The team's displayed name is the current leader's name; no independent team name is stored. Leadership changes automatically change the displayed name.
+الاسم المعروض للفريق هو اسم القائد الحالي؛ ولا يُخزَّن اسم مستقل للفريق. وتؤدي تغييرات القيادة تلقائيًا إلى تغيير الاسم المعروض.
 
-## 6. Membership and leadership
+## 6. العضوية والقيادة
 
-Students can leave without approval. The current leader can remove other members and delete the team. A student who already belongs to a team cannot join another team in the same project.
+يمكن للطلاب المغادرة دون موافقة. ويمكن للقائد الحالي إزالة الأعضاء الآخرين وحذف الفريق. ولا يمكن للطالب المنتمي بالفعل إلى فريق الانضمام إلى فريق آخر في المشروع نفسه.
 
-If the leader leaves, loses membership through a schedule change, or has their account deleted, the system selects the oldest remaining member by membership creation time, then membership identifier. If no members remain, the team and its dependent records are deleted. Pending invitations and join requests remain attached to surviving teams. Only the new current leader can manage them. Admin/Owner may change leadership to an existing member.
+إذا غادر القائد، أو فقد عضويته بسبب تغيير في الجدول الدراسي، أو تم حذف حسابه، يختار النظام أقدم عضو متبقٍ وفقًا لوقت إنشاء العضوية، ثم معرّف العضوية (`Membership Identifier`). وإذا لم يبقَ أي أعضاء، يُحذف الفريق وسجلاته التابعة. وتبقى الدعوات وطلبات الانضمام المعلقة مرتبطة بالفِرق الباقية، ولا يمكن إدارتها إلا بواسطة القائد الحالي الجديد. ويجوز للمسؤول (`Admin`) أو المالك (`Owner`) نقل القيادة إلى أحد الأعضاء الحاليين.
 
-## 7. Invitations
+## 7. الدعوات (`Invitations`)
 
-The current leader sends invitations to eligible students. An invited student must accept before becoming a member. The invited student may reject the invitation. Only pending invitations are stored; acceptance or rejection deletes the invitation record. Acceptance adds membership and deletes the invitation atomically. Multiple pending invitations from different teams are allowed. Joining cancels other same-project pending invitations and join requests. Duplicate pending invitations for the same team and student are prohibited.
+يرسل القائد الحالي الدعوات إلى الطلاب المؤهلين. يجب (إلزامي) على الطالب المدعو القبول قبل أن يصبح عضوًا، ويجوز للطالب المدعو رفض الدعوة. تُخزَّن الدعوات المعلقة (`Pending`) فقط؛ ويؤدي القبول أو الرفض إلى حذف سجل الدعوة. ويضيف القبول العضوية ويحذف الدعوة بشكل ذري (`Atomically`). يُسمح بوجود عدة دعوات معلقة من فِرق مختلفة. ويؤدي الانضمام إلى إلغاء الدعوات وطلبات الانضمام المعلقة الأخرى الخاصة بالمشروع نفسه. وتُمنع الدعوات المعلقة المكررة لنفس الفريق ونفس الطالب.
 
-## 8. Join requests
+## 8. طلبات الانضمام (`Join Requests`)
 
-Eligible students can request to join teams with vacancies. A student already in a team cannot send a join request in the same project. Only the current team leader can accept or reject requests. Acceptance adds membership and deletes the request atomically; rejection deletes the request. Only pending requests are stored. Duplicate pending requests for the same team and student are prohibited. Leadership changes do not delete pending requests.
+يمكن للطلاب المؤهلين إرسال طلب للانضمام إلى الفِرق التي تتوفر بها أماكن شاغرة. ولا يمكن للطالب المنتمي بالفعل إلى فريق إرسال طلب انضمام في المشروع نفسه. ويقتصر حق قبول أو رفض الطلبات على القائد الحالي للفريق فقط. يضيف القبول العضوية ويحذف الطلب بشكل ذري (`Atomically`)، بينما يحذف الرفض الطلب. تُخزَّن الطلبات المعلقة (`Pending`) فقط. وتُمنع الطلبات المعلقة المكررة لنفس الفريق ونفس الطالب. ولا تؤدي تغييرات القيادة إلى حذف الطلبات المعلقة.
 
-## 9. Notifications
+## 9. الإشعارات
 
-The Notifications Module handles project updates, invitations, join requests, request acceptance/rejection, invitation acceptance, member removal, leadership changes and member departures. Departure notifications go to remaining members. Notification storage and delivery belong to Notifications.
+تتولى وحدة الإشعارات (`Notifications Module`) معالجة إشعارات تحديثات المشروع، والدعوات، وطلبات الانضمام، وقبول/رفض الطلبات، وقبول الدعوات، وإزالة الأعضاء، وتغييرات القيادة، ومغادرة الأعضاء. تُوجَّه إشعارات المغادرة إلى الأعضاء المتبقين. وينتمي تخزين الإشعارات وتسليمها إلى وحدة الإشعارات (`Notifications`).
 
-## 10. Administrative monitoring and audit
+## 10. المراقبة الإدارية والتدقيق
 
-Admin and Owner may inspect teams, members, leaders and pending invitations/requests. They may change the leader but may not perform student membership operations on behalf of leaders. Audit successful administrative project creation, modification, deletion and leader reassignment.
+يجوز للمسؤول (`Admin`) والمالك (`Owner`) معاينة الفِرق والأعضاء والقادة والدعوات والطلبات المعلقة. ويجوز لهما تغيير القائد، ولكن لا يجوز لهما تنفيذ عمليات عضوية الطلاب نيابةً عن القادة. يجب (إلزامي) تسجيل العمليات الإدارية الناجحة لإنشاء المشروع وتعديله وحذفه وإعادة تعيين القائد في سجل التدقيق (`Audit Log`).
 
-## 11. Data requirements
+## 11. متطلبات البيانات
 
-| Entity | Data |
+| الكيان (`Entity`) | البيانات (`Data`) |
 |---|---|
-| Project | ID, course ID, timestamps |
-| Team | ID, project ID, current leader ID, fixed maximum members, timestamps |
-| Membership | ID, project ID, team ID, user ID, timestamps |
-| Pending invitation | ID, team ID, invited user ID, creation time |
-| Pending join request | ID, team ID, requesting user ID, creation time |
+| المشروع (`Project`) | المعرّف (`ID`)، معرّف المقرر الدراسي (`course ID`)، الطوابع الزمنية (`timestamps`) |
+| الفريق (`Team`) | المعرّف (`ID`)، معرّف المشروع (`project ID`)، معرّف القائد الحالي (`current leader ID`)، الحد الأقصى الثابت للأعضاء، الطوابع الزمنية (`timestamps`) |
+| العضوية (`Membership`) | المعرّف (`ID`)، معرّف المشروع (`project ID`)، معرّف الفريق (`team ID`)، معرّف المستخدم (`user ID`)، الطوابع الزمنية (`timestamps`) |
+| دعوة معلقة (`Pending invitation`) | المعرّف (`ID`)، معرّف الفريق (`team ID`)، معرّف المستخدم المدعو (`invited user ID`)، وقت الإنشاء |
+| طلب انضمام معلق (`Pending join request`) | المعرّف (`ID`)، معرّف الفريق (`team ID`)، معرّف المستخدم الطالب (`requesting user ID`)، وقت الإنشاء |
 
-The companion database design specifies data types, foreign keys, constraints and indexes. Team names are derived from leader names. Accepted/rejected invitations and requests are not retained as history.
+تحدد وثيقة تصميم قاعدة البيانات المرافقة أنواع البيانات والمفاتيح الأجنبية (`Foreign Keys`) والقيود (`Constraints`) والفهارس (`Indexes`). وتُشتق أسماء الفِرق من أسماء القادة. ولا يُحتفظ بالدعوات والطلبات المقبولة أو المرفوضة كسجل تاريخي.
 
-## 12. Dependencies and lifecycle
+## 12. الاعتماديات ودورة الحياة
 
-Courses provides course identifiers. Schedule Builder is the source of truth for confirmed course selections. Identity & Access provides user identities, roles and account deletion orchestration. Notifications handles approved events. The module cleans its owned records during account deletion and term reset. Term reset removes projects, teams, memberships, invitations and requests.
+توفر وحدة المقررات (`Courses`) معرّفات المقررات الدراسية. وتُعد وحدة منشئ الجدول الدراسي (`Schedule Builder`) مصدر الحقيقة (`Source of Truth`) لاختيارات المقررات المؤكدة. وتوفر وحدة الهوية والصلاحيات (`Identity & Access`) هويات المستخدمين والأدوار وتنسيق حذف الحسابات. وتتعامل وحدة الإشعارات (`Notifications`) مع الأحداث المعتمدة. وتنظّف هذه الوحدة سجلاتها المملوكة لها أثناء حذف الحساب وإعادة تعيين الفصل الدراسي (الترم). وتزيل إعادة تعيين الفصل الدراسي المشاريع والفِرق والعضويات والدعوات والطلبات.
 
-## 13. Acceptance criteria
+## 13. معايير القبول (`Acceptance Criteria`)
 
-- At most one project exists per course per term.
-- Students cannot access projects outside their confirmed courses.
-- Team creation inserts the creator as leader and member atomically.
-- Capacity is selected by the creator, includes the leader, is at least one and cannot be edited.
-- The displayed team name follows the current leader's name.
-- No student belongs to two teams in one project.
-- Concurrent acceptances cannot exceed capacity or violate membership uniqueness.
-- Only the invited student can accept or reject their invitation.
-- Only the current leader can accept or reject join requests, remove other members or delete the team.
-- Resolved invitations and requests are deleted; duplicates are prevented.
-- Joining cancels other same-project pending invitations and join requests.
-- Leadership transfers to the oldest remaining member when necessary; empty teams are deleted.
-- Pending invitations and requests survive leadership changes in surviving teams.
-- Admin/Owner may change the leader but cannot directly manage membership or resolve join requests.
-- Course removal and account deletion trigger membership cleanup and leadership handling.
-- Project deletion and term reset remove dependent records.
+- وجود مشروع واحد على الأكثر لكل مقرر دراسي في الفصل الدراسي (الترم).
+- عدم تمكن الطلاب من الوصول إلى مشاريع خارج مقرراتهم المؤكدة.
+- إدراج المنشئ كقائد وعضو بشكل ذري (`Atomically`) عند إنشاء الفريق.
+- تحديد السعة بواسطة المنشئ، شاملةً القائد، بحيث لا تقل عن واحد ولا يمكن تعديلها.
+- تبعية الاسم المعروض للفريق لاسم القائد الحالي.
+- عدم انتماء أي طالب إلى فريقين في مشروع واحد.
+- عدم تجاوز عمليات القبول المتزامنة (`Concurrent Acceptances`) للسعة أو انتهاكها لتفرد العضوية.
+- اقتصار حق قبول أو رفض الدعوة على الطالب المدعو فقط.
+- اقتصار حق قبول أو رفض طلبات الانضمام أو إزالة الأعضاء الآخرين أو حذف الفريق على القائد الحالي فقط.
+- حذف الدعوات والطلبات المحسومة، ومنع التكرارات.
+- إلغاء الدعوات وطلبات الانضمام المعلقة الأخرى في نفس المشروع عند الانضمام.
+- انتقال القيادة إلى أقدم عضو متبقٍ عند الحاجة؛ وحذف الفِرق الفارغة.
+- بقاء الدعوات والطلبات المعلقة بعد تغييرات القيادة في الفِرق الباقية.
+- إمكانية تغيير القائد بواسطة المسؤول (`Admin`) أو المالك (`Owner`)، دون قدرتهما على إدارة العضوية مباشرة أو البت في طلبات الانضمام.
+- تفعيل تنظيف العضويات ومعالجة القيادة عند إزالة مقرر دراسي أو حذف حساب.
+- إزالة السجلات التابعة عند حذف المشروع أو إعادة تعيين الفصل الدراسي (الترم).
 
-## 14. Open implementation and policy decisions
+## 14. قرارات التنفيذ والسياسات المفتوحة
 
-No automatic time-based expiration. Confirm atomic cancellation semantics and exact locking before enabling acceptance. No new policies are assumed. The earlier project-wide administrator-set capacity and creator-only team deletion rules are superseded by the approved creator-set fixed capacity and current-leader deletion rules.
+لا يوجد انتهاء صلاحية تلقائي معتمد على الوقت. يجب تأكيد دلالات الإلغاء الذري (`Atomic Cancellation Semantics`) وآلية القفل الدقيق (`Exact Locking`) قبل تفعيل عمليات القبول. ولا تُفترض أي سياسات جديدة. وقد تم استبدال القواعد السابقة الخاصة بالسعة المحددة إداريًا على مستوى المشروع وحصر حذف الفريق بالمنشئ فقط بالقواعد المعتمدة حاليًا المتمثلة في السعة الثابتة المحددة من قِبل المنشئ وحذف الفريق من قِبل القائد الحالي.
 
-## Implementation planning alignment — 2026-12-02
+## مواءمة تخطيط التنفيذ — 2026-12-02
 
-Successful membership cancels all other pending invitations and join requests for that student in the same project. Students may request again after leaving and rechecking eligibility. No time-based expiration. Upcoming work must confirm how the pending-only contract represents cancellation and stale concurrent accepts before enabling it. No new status, table or endpoint is approved. Audit only successful administrative project create/update/delete and leader reassignment. Student actions and automatic succession stay outside the Administrative Audit Log (D04/D10).
+يؤدي الحصول على عضوية ناجحة إلى إلغاء جميع الدعوات وطلبات الانضمام المعلقة الأخرى لذلك الطالب في المشروع نفسه. ويجوز للطلاب إرسال طلب مجددًا بعد المغادرة وإعادة التحقق من الأهلية. لا يوجد انتهاء صلاحية معتمد على الوقت. ويجب في العمل القادم تأكيد كيفية تمثيل عقد السجلات المعلقة فقط (`Pending-Only Contract`) لعمليات الإلغاء وعمليات القبول المتزامنة المتقادمة (`Stale Concurrent Accepts`) قبل تفعيلها. لم يُعتمد أي حالة جديدة أو جدول جديد أو نقطة نهاية (`API Endpoint`) جديدة. يُسجَّل في سجل التدقيق فقط عمليات الإنشاء والتعديل والحذف الإدارية الناجحة للمشروع وإعادة تعيين القائد. وتبقى إجراءات الطلاب والخلافة التلقائية للقيادة خارج سجل التدقيق الإداري (`Administrative Audit Log`) (`D04/D10`).

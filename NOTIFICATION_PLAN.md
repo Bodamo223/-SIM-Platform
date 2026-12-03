@@ -1,6 +1,6 @@
 # خطة وتصميم صفحة الإشعارات (Notifications Page) — منصة SIM
 
-> Historical workspace note. Use [the current engineering baseline](docs/00-governance/BASELINE_RULES.md) and [implementation plan](docs/08-implementation-planning/SIM_Implementation_Plan.md) for current work.
+> ملاحظة تاريخية حول مساحة العمل. استخدم [الخط المرجعي الهندسي الحالي](docs/00-governance/BASELINE_RULES.md) و[خطة التنفيذ](docs/08-implementation-planning/SIM_Implementation_Plan.md) للعمل الحالي.
 
 ## 1. الهدف والمفهوم العام (Goal & Concept)
 توفير مركز إشعارات متكامل وسلس لطلاب قسم **صناعة البرمجيات والوسائط المتعددة (SIM)**، يضمن عدم تفويت أي موعد تسليم، تعديل في الجداول، نزول درجات، أو إعلانات رسمية من إدارة القسم وأعضاء هيئة التدريس.

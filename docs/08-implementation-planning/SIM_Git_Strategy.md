@@ -1,13 +1,13 @@
-# SIM Git and GitHub strategy
+# استراتيجية Git وGitHub في منصة SIM
 
-The approved target is one private SIM-Platform Monorepo with one root .git directory, frontend/, backend/, docs/, infra/, .github/, .gitignore, AGENTS.md and README.md. Preserve historical documentation and backups.
+الهدف المعتمد هو مستودع أحادي خاص واحد (`SIM-Platform` `Monorepo`) يضم مجلد `.git` جذريًا واحدًا، إلى جانب: `frontend/`، و`backend/`، و`docs/`، و`infra/`، و`.github/`، و`.gitignore`، و`AGENTS.md`، و`README.md`. يجب الحفاظ على التوثيق التاريخي والنسخ الاحتياطية.
 
-## Owner decision and acceptance
+## قرار المالك (`Owner`) والقبول
 
-The Owner approved importing the current frontend files without importing the independent frontend commit history. This supersedes the earlier history-preserving migration plan. The existing root commit history remains authoritative. Keep rollback copies outside the repository.
+وافق المالك (`Owner`) على استيراد ملفات الواجهة الأمامية (Frontend) الحالية دون استيراد سجل الـ Commits المستقل الخاص بالواجهة الأمامية. ويُلغي هذا القرار خطة الترحيل السابقة الحافظة للسجل التاريخي ويحلّ محلها. ويظل سجل الـ Commits الجذري الحالي هو المرجع المعتمد. يجب الاحتفاظ بنسخ التراجع (Rollback Copies) خارج المستودع.
 
-Verify that both application directories resolve to the same Git root, contain ordinary tracked files, and have zero gitlinks. Compare the frontend contents with the approved source snapshot, preserve working changes, review sensitive assets and confirm the push destination is private. After an authorized commit, verify the resulting tree in a fresh clone.
+تحقّق من أن كلا مجلدَي التطبيق يشيران إلى الجذر نفسه في Git، ويحتويان على ملفات متتبَّعة اعتيادية، ولا يضمّان أي روابط مستودعات فرعية (`gitlinks` تساوي صفرًا). قارن محتويات الواجهة الأمامية مع لقطة المصدر (`Snapshot`) المعتمدة، وحافظ على التغييرات الجارية، وراجع الأصول الحساسة، وتأكّد من أن وجهة الرفع (Push Destination) خاصة (Private). وبعد إجراء Commit مصرح به، تحقّق من شجرة الملفات الناتجة داخل نسخة جديدة (`fresh clone`).
 
-## GitHub Flow
+## منهجية GitHub Flow
 
-Use one permanent main branch and short-lived task branches such as task/fnd-01-repository-tracking. Use atomic changes and English Conventional Commits. Open a PR per task, review code, require successful checks, squash merge and delete merged branches. Use SemVer release tags. Enable MFA and secret protection. Confirm private-plan support for branch controls. Run CI with GitHub Actions and add deployment automation in M15. GitHub Issues and Projects hold future live status. The backlog and RTM preserve the engineering baseline. Planning did not run Git commands, migrate the repo or change GitHub.
+استخدم فرعًا دائمًا واحدًا هو `main` وفروع مهام قصيرة العمر مثل `task/fnd-01-repository-tracking`. التزم بتغييرات ذرية (Atomic Changes) ورسائل `Conventional Commits` باللغة الإنجليزية. افتح طلب دمج (`PR`) واحدًا لكل مهمة، وراجع الكود، واشترط نجاح الفحوصات، ونفّذ الدمج بالتقليص (`Squash Merge`)، ثم احذف الفروع المدمجة. استخدم وسوم الإصدارات وفق المعيار الدلالي (`SemVer`). فعّل المصادقة متعددة العوامل (`MFA`) وحماية الأسرار (Secret Protection). وتحقّق من دعم الخطة الخاصة (Private Plan) لضوابط حماية الفروع. شغّل التكامل المستمر (`CI`) عبر `GitHub Actions` وأضف أتمتة النشر في المرحلة `M15`. ستتولى `GitHub Issues` و`GitHub Projects` تتبع الحالة الحية مستقبلًا، بينما تحفظ قائمة المهام (`Backlog`) ومصفوفة تتبع المتطلبات (`RTM`) خط الأساس الهندسي. ولم تتضمن مرحلة التخطيط تنفيذ أي أوامر Git أو ترحيل المستودع أو تعديل إعدادات GitHub.

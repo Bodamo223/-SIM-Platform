@@ -1,17 +1,17 @@
-# Target workspace structure
+# هيكل مساحة العمل المستهدف
 
-The private Monorepo tracks frontend and backend files directly. The Owner approved importing the React files without their independent Git history.
+يتتبع المستودع الأحادي (`Monorepo`) الخاص ملفات الواجهة الأمامية (`frontend`) والخلفية (`backend`) مباشرةً. وقد اعتمد المالك (`Owner`) استيراد ملفات React دون سجل Git المستقل الخاص بها.
 
 ```text
 SIM-Platform/
-├── .git/                     # single target Git root
-├── frontend/                 # tracked React sources and assets
-├── backend/                  # Laravel application
-├── infra/                    # deployment assets (planned)
-├── .github/                  # future CI and repository workflow
+├── .git/                     # الجذر الوحيد المستهدف لمستودع Git
+├── frontend/                 # ملفات مصدر React والأصول المتتبَّعة
+├── backend/                  # تطبيق Laravel
+├── infra/                    # أصول النشر (Deployment) (مخطط لها)
+├── .github/                  # التكامل المستمر (CI) وسير عمل المستودع مستقبلاً
 ├── .gitignore
 ├── AGENTS.md
-├── _archive/                 # preserve existing historical documentation
+├── _archive/                 # الحفاظ على التوثيق التاريخي الموجود
 ├── README.md
 ├── CODEX_ORGANIZE.md
 ├── PROJECT_STRUCTURE.md
@@ -79,7 +79,7 @@ SIM-Platform/
         └── SIM 132 Study Plan.pdf
 ```
 
-## Future Laravel structure (logical, not created)
+## هيكل Laravel المستقبلي (منطقي، غير مُنشأ بعد)
 ```text
 backend/app/
 ├── Modules/
@@ -96,4 +96,4 @@ backend/app/
 ├── Shared/
 └── Providers/
 ```
-See [Laravel Project Structure](docs/08-implementation-planning/SIM_Laravel_Project_Structure.md) and the [Git Strategy](docs/08-implementation-planning/SIM_Git_Strategy.md). AdminDashboard is read-only. Preserve Laravel native directories and existing React layout.
+راجع [هيكل مشروع Laravel](docs/08-implementation-planning/SIM_Laravel_Project_Structure.md) و[استراتيجية Git](docs/08-implementation-planning/SIM_Git_Strategy.md). وحدة `AdminDashboard` للقراءة فقط (read-only). حافظ على المجلدات الأصلية لـ Laravel وتخطيط React الحالي.
