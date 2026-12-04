@@ -2,20 +2,20 @@
 
 namespace Database\Factories;
 
-use App\Models\User;
+use App\Modules\IdentityAccess\Models\AcademicLevel;
+use App\Modules\IdentityAccess\Models\Group;
+use App\Modules\IdentityAccess\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 /**
  * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
-    protected static ?string $password;
+    protected $model = User::class;
+
+    protected static ?string $password = null;
 
     /**
      * Define the model's default state.
@@ -26,20 +26,12 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->name(),
+            'student_id' => fake()->unique()->numerify('###########'),
             'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
-            'remember_token' => Str::random(10),
+            'phone_number' => fake()->unique()->numerify('010########'),
+            'password' => static::$password ??= Hash::make('Test@123456'),
+            'academic_level_id' => AcademicLevel::factory(),
+            'group_id' => Group::factory(),
         ];
-    }
-
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
-    public function unverified(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
-        ]);
     }
 }
