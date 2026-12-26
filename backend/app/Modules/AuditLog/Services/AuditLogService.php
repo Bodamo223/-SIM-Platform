@@ -15,7 +15,10 @@ use LogicException;
 
 final class AuditLogService
 {
-    /** The producer must pass server-derived entity data in its active write transaction. */
+    /**
+     * Pass server-derived entity data in the active write transaction.
+     * D16 lock order is actor before domain rows. Lock the actor first if the producer takes domain locks.
+     */
     public function record(
         User $actor,
         string $module,
@@ -38,8 +41,8 @@ final class AuditLogService
 
         [$oldValues, $newValues] = AuditSnapshots::encode($module, $action, $entityType, $oldValues, $newValues);
         $storedActor = $this->loadActor($connection, $actor);
-        if (in_array($action, ['start', 'end'], true) && $storedActor->role !== UserRole::Owner) {
-            throw new InvalidArgumentException('Only the owner can record semester lifecycle actions.');
+        if (in_array($action, ['start', 'end', 'promote', 'demote'], true) && $storedActor->role !== UserRole::Owner) {
+            throw new InvalidArgumentException('Only the owner can record this audit action.');
         }
 
         // The producer owns the transaction and must let write errors propagate.
@@ -66,7 +69,8 @@ final class AuditLogService
             throw new InvalidArgumentException('Invalid audit actor.');
         }
 
-        $storedActor = User::on($connection->getName())->useWritePdo()->find($actorId);
+        // A locking read sees current actor state instead of the transaction's earlier read snapshot.
+        $storedActor = User::on($connection->getName())->sharedLock()->find($actorId);
         if ($storedActor === null || $storedActor->account_status !== AccountStatus::Active
             || ! in_array($storedActor->role, [UserRole::Admin, UserRole::Owner], true)) {
             throw new InvalidArgumentException('Invalid audit actor.');

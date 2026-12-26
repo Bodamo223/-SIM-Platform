@@ -129,6 +129,54 @@ class AuditLogTest extends TestCase
         });
     }
 
+    #[DataProvider('actorChanges')]
+    public function test_writer_rejects_actor_changed_after_the_read_snapshot_was_opened(array $change): void
+    {
+        $actor = $this->admin();
+        $connection = DB::connection();
+        $peerName = 'audit_role_peer';
+
+        try {
+            $peer = DB::build(array_replace($connection->getConfig(), ['name' => $peerName]));
+            $this->assertNotSame($connection->getPdo(), $peer->getPdo());
+            $connection->statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+
+            try {
+                $connection->transaction(function () use ($actor, $peer, $change): void {
+                    $query = DB::table('users')->where('id', $actor->id);
+                    $columns = ['role', 'account_status'];
+                    $before = $query->sole($columns);
+                    $this->assertSame('admin', $before->role);
+                    $this->assertSame('active', $before->account_status);
+
+                    $peer->transaction(function () use ($peer, $actor, $change): void {
+                        $this->assertSame(1, $peer->table('users')->where('id', $actor->id)->update($change));
+                    });
+
+                    $this->assertEquals($before, $query->sole($columns));
+                    $this->recordBan($actor, '42');
+                    $this->fail('The audit writer accepted an actor from a stale read snapshot.');
+                });
+            } catch (InvalidArgumentException $error) {
+                $this->assertSame('Invalid audit actor.', $error->getMessage());
+            }
+
+            $this->assertDatabaseHas('users', ['id' => $actor->id] + $change);
+            $this->assertDatabaseMissing('audit_logs', ['actor_id' => $actor->id]);
+        } finally {
+            DB::purge($peerName);
+            $actor->delete();
+        }
+    }
+
+    public static function actorChanges(): array
+    {
+        return [
+            'role revoked' => [['role' => 'student']],
+            'actor banned' => [['account_status' => 'banned']],
+        ];
+    }
+
     #[DataProvider('invalidSnapshots')]
     public function test_unapproved_operations_or_fields_cannot_be_written(
         string $module, string $action, string $entity, ?array $before, ?array $after,
@@ -248,7 +296,7 @@ class AuditLogTest extends TestCase
     {
         $this->withinRollback(function () use ($action, $before, $after): void {
             $this->expectException(InvalidArgumentException::class);
-            $this->expectExceptionMessage('Only the owner can record semester lifecycle actions.');
+            $this->expectExceptionMessage('Only the owner can record this audit action.');
             app(AuditLogService::class)->record($this->admin(), 'schedule_builder', $action, 'semester', '20', $before, $after);
         });
     }
@@ -278,6 +326,39 @@ class AuditLogTest extends TestCase
         return [
             'start' => ['start', null, ['number' => 2, 'started_at' => '2026-09-20T08:00:00Z']],
             'end' => ['end', ['ended_at' => null], ['ended_at' => '2027-01-20T08:00:00Z']],
+        ];
+    }
+
+    #[DataProvider('roleTransitions')]
+    public function test_admin_cannot_record_role_changes(string $action, array $before, array $after): void
+    {
+        $this->withinRollback(function () use ($action, $before, $after): void {
+            $this->expectException(InvalidArgumentException::class);
+            $this->expectExceptionMessage('Only the owner can record this audit action.');
+            app(AuditLogService::class)->record($this->admin(), 'identity_access', $action, 'user', '42', $before, $after);
+        });
+    }
+
+    #[DataProvider('roleTransitions')]
+    public function test_owner_can_record_role_changes(string $action, array $before, array $after): void
+    {
+        $this->withinRollback(function () use ($action, $before, $after): void {
+            $owner = User::factory()->create(['role' => UserRole::Owner]);
+            app(AuditLogService::class)->record($owner, 'identity_access', $action, 'user', '42', $before, $after);
+
+            $record = DB::table('audit_logs')->where('actor_id', $owner->id)->sole();
+            $this->assertSame('owner', $record->actor_role);
+            $this->assertSame($action, $record->action);
+            $this->assertSame($before, json_decode($record->old_values, true));
+            $this->assertSame($after, json_decode($record->new_values, true));
+        });
+    }
+
+    public static function roleTransitions(): array
+    {
+        return [
+            'promote' => ['promote', ['role' => 'student'], ['role' => 'admin']],
+            'demote' => ['demote', ['role' => 'admin'], ['role' => 'student']],
         ];
     }
 
