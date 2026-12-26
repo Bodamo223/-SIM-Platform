@@ -7,6 +7,18 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## OTP configuration
+
+Set a private `OTP_HMAC_KEY` with 32 random bytes encoded as 64 hexadecimal characters.
+Use a key separate from `APP_KEY`. Rotation invalidates existing challenges and proofs.
+Set positive integer limits for `OTP_IDENTITY_HOURLY_LIMIT` (one account across all purposes)
+and `OTP_PROVIDER_HOURLY_LIMIT` (all sends across workers, within the provider budget).
+Issuance fails closed until these settings are configured. Use separate keys, Redis
+and MySQL databases for tests. Never use a production mail transport in tests.
+The OTP job uses the encrypted queue payload and the `high` queue. Configure
+workers to process `high` first and monitor latency. Log and failover mailers
+are rejected to prevent plaintext delivery data from entering logs.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

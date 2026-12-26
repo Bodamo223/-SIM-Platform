@@ -11,8 +11,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
+/**
+ * @property AccountStatus $account_status
+ * @property UserRole $role
+ */
 #[UseFactory(UserFactory::class)]
-
 class User extends Authenticatable
 {
     use HasFactory;
