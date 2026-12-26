@@ -43,4 +43,4 @@
 
 ## مواءمة تخطيط التنفيذ — 2026-12-02
 
-يتضمن حقل `audit_logs.module` من نوع `ENUM` حالياً القيمة `schedule_builder` ولا يحتوي على قيمة `SemesterManagement`. يُغيّر القرار `D01` الملكية، ولا يُغيّر القراران `D04`/`D05` هذا الـ `ENUM`. قبل تفعيل مُنتجي تدقيق دورة الحياة (Lifecycle Audit Producers)، يجب الاتفاق حول ما إذا كانت سجلات `start`/`end` القائمة ستستخدم الرمز المُسلسَل القديم مع تسمية `SemesterManagement` في الواجهة، أم سيتم اعتماد تغيير في `ENUM`/API. يجب الحفاظ على المرشّحات واللقطات التاريخية. راجع `OD-09`.
+وفق [OD-09](../00-governance/ADR_REGISTER.md#od-09)، تستمر قيمة `module` والمرشح على `schedule_builder`. تعرض الواجهة صفوف `schedule_builder` ذات `entity_type = semester` و`action = start` أو `end` باسم `Semester Management`. لا تتغيّر تسمية سجلات الجدول الأخرى أو بنية الرد.
