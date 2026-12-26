@@ -8,6 +8,7 @@ use App\Modules\IdentityAccess\Enums\UserRole;
 use App\Modules\IdentityAccess\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -24,6 +25,11 @@ class AuditLogTest extends TestCase
         $this->assertSame('sim_test', DB::connection()->getDatabaseName());
         $this->assertSame('127.0.0.1', config('database.connections.mysql.host'));
         $this->assertSame(0, DB::transactionLevel());
+
+        // The audit tests need real commits and can run before any other schema tests.
+        if (! Schema::hasTable('audit_logs')) {
+            $this->artisan('migrate', ['--no-interaction' => true])->assertSuccessful();
+        }
     }
 
     public function test_writer_requires_a_producer_transaction(): void
